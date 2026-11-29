@@ -336,6 +336,10 @@ plan_after_blank="$tmp/plan-stamp-after-blank.md"; build_plan "$plan_after_blank
 check "stamp after a blank line fails naming its line" "$guide_stamp" 1 "$plan_after_blank" "$plan_after_blank:8: $stamp"
 plan_after_content="$tmp/plan-stamp-after-content.md"; build_plan "$plan_after_content" "## Ready" "$stamp" "${body_lines[@]:1}"
 check "stamp after a content line fails naming its line" "$guide_stamp" 1 "$plan_after_content" "$plan_after_content:8: $stamp"
+plan_restart="$tmp/plan-stamp-after-restart.md"; build_plan "$plan_restart" "## Ready" "$start" "$stamp" "${body_lines[@]:1}"
+check "stamp after a repeated start marker fails naming its line" "$guide_stamp" 1 "$plan_restart" "$plan_restart:9: $stamp"
+plan_restart_end="$tmp/plan-stamp-after-end-restart.md"; build_plan "$plan_restart_end" "## Ready" "$end" "$start" "$stamp" "${body_lines[@]:1}"
+check "stamp after an end marker and a repeated start marker fails naming its line" "$guide_stamp" 1 "$plan_restart_end" "$plan_restart_end:10: $stamp"
 plan_two="$tmp/plan-two-stamps.md"; build_plan "$plan_two" "$stamp" "${body_lines[@]}" "$stamp"
 check "a second stamp after a valid first one fails naming the duplicate" "$guide_stamp" 1 "$plan_two" "$plan_two:13: $stamp"
 

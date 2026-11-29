@@ -88,13 +88,16 @@ out="$(awk -v s="$start" -v e="$end" -v aware="$stamp_aware" '
     return 1
   }
   { sub(/\r$/, "") }
-  $0 == s { seen_s = 1; inr = 1; rln = 0; next }
+  # The Guide strips a stamp only from the first line of the whole extracted
+  # body, so only the first start marker anchors an eligible stamp; a repeated
+  # start marker (inside or after a region) makes later lines ineligible.
+  $0 == s { if (seen_s) { later = 1 } else { rln = 0 } seen_s = 1; inr = 1; next }
   $0 == e { seen_e = 1; inr = 0; next }
   inr {
     rln++
     if ($0 !~ /^_Generated:/) next
     stamps++
-    if (!aware || stamps > 1 || rln != 1 || !valid_stamp()) {
+    if (!aware || stamps > 1 || later || rln != 1 || !valid_stamp()) {
       printf "%s:%d: %s\n", f, NR, $0; bad = 1
     } else stamp_nr = NR
   }
