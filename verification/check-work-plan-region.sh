@@ -1,33 +1,97 @@
 #!/usr/bin/env bash
-# Fail if WORK_PLAN.md's guide:plan-body region contains a line starting
-# "_Generated:". The region is rendered by the Guide's render_plan_body, which
-# emits no timestamp; such a line defeats the byte-for-byte "current" skip.
+# Gate on `_Generated:` lines inside WORK_PLAN.md's guide:plan-body region.
+# The rule follows the installed Guide's renderer, because such a line matters
+# only through the Guide's "is the plan current?" comparison (#264, #337):
+#   whole-region -- update_work_plan() compares the entire region, so any
+#     in-region stamp defeats the byte-for-byte "current" skip (recurring
+#     docs-churn defect, #262) and fails.
+#   stamp-aware -- update_work_plan() pipes old_body through strip_plan_stamp:
+#     its splice step writes exactly one stamp,
+#     `_Generated: <UTC instant> (snapshot; compare against live labels)_`, as
+#     the region's FIRST line and the strip removes exactly that line, so the
+#     canonical stamp passes there and nowhere else. A misplaced, duplicate or
+#     malformed stamp is not stripped, so it fails.
+# Exit 0: the region conforms. Exit 1: at least one offending `_Generated:`
+# line, each reported as `<file>:<line>: <text>`. Exit 2: plan file missing or
+# marker pair incomplete. Text outside a complete region is never checked.
+#
+# Test hooks (used by verification/test-check-work-plan-region.sh):
+#   GUIDE_MD  installed Guide role file whose update_work_plan() selects the
+#             rule (default: <repo>/.loom/roles/guide.md). A missing file, or
+#             a renderer the guard cannot recognise, falls back to the
+#             stricter whole-region rule.
 # Usage: check-work-plan-region.sh [path/to/WORK_PLAN.md]
 set -euo pipefail
 
 file="${1:-WORK_PLAN.md}"
 start='<!-- guide:plan-body:start -->'
 end='<!-- guide:plan-body:end -->'
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+guide="${GUIDE_MD:-$repo/.loom/roles/guide.md}"
 
 [[ -f "$file" ]] || { echo "ERROR: $file not found" >&2; exit 2; }
 
-hits=$(tr -d '\r' < "$file" | awk -v f="$file" -v s="$start" -v e="$end" '
-  $0 == s { if (seen_s) dup = 1; seen_s = 1; inr = 1; next }
-  $0 == e { seen_e = 1; inr = 0; next }
-  inr && /^_Generated:/ { printf "%s:%d: %s\n", f, NR, $0; bad = 1 }
-  END {
-    if (!seen_s || !seen_e) { print "MARKERS_MISSING"; exit 0 }
-    if (inr) { print "MARKERS_MISSING"; exit 0 }
-  }')
+# The renderer is stamp-aware only when update_work_plan()'s own old_body
+# assignment ends in a strip_plan_stamp pipeline stage. A mention in a comment,
+# or a helper definition nothing calls, does not establish that the renderer
+# uses it.
+stamp_aware=0
+if [[ ! -f "$guide" ]]; then
+  echo "WARNING: installed Guide not found at $guide; applying the whole-region rule" >&2
+elif awk '
+  /^update_work_plan\(\) \{/ { in_fn = 1 }
+  in_fn && /^\}/ { exit }
+  in_fn && /^[[:space:]]*#/ { next }
+  in_fn && !acc && /old_body="\$\(/ { acc = 1 }
+  acc {
+    stmt = stmt " " $0
+    if ($0 ~ /\)"[[:space:]]*(#.*)?$/) { found = (stmt ~ /\|[[:space:]]*strip_plan_stamp[[:space:]]*\)/); exit }
+  }
+  END { exit found ? 0 : 1 }
+' "$guide"; then
+  stamp_aware=1
+fi
 
-if [[ "$hits" == *MARKERS_MISSING* ]]; then
+if [[ "$stamp_aware" == 1 ]]; then
+  echo "rule: stamp-aware (installed Guide strips a first-line stamp before comparing: $guide)"
+else
+  echo "rule: whole-region (installed Guide compares the entire region: $guide)"
+fi
+
+out="$(tr -d '\r' < "$file" | awk -v f="$file" -v s="$start" -v e="$end" -v aware="$stamp_aware" '
+  $0 == s { if (seen_s) dup = 1; seen_s = 1; inr = 1; rln = 0; next }
+  $0 == e { seen_e = 1; inr = 0; next }
+  inr {
+    rln++
+    if ($0 !~ /^_Generated:/) next
+    stamps++
+    if (!aware) { printf "%s:%d: %s\n", f, NR, $0; bad = 1 }
+    else if (stamps > 1 || rln != 1 || $0 !~ /^_Generated: [0-9][0-9][0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z \(snapshot; compare against live labels\)_$/) {
+      printf "%s:%d: %s\n", f, NR, $0; bad = 1
+    } else stamp_nr = NR
+  }
+  END {
+    if (!seen_s || !seen_e || inr) { print "MARKERS_MISSING"; exit }
+    if (bad) exit
+    if (aware && stamps) printf "OK: _Generated: stamp at %s:%d is the canonical first-line stamp the installed Guide writes\n", f, stamp_nr
+    else printf "OK: no _Generated: line inside guide:plan-body region of %s\n", f
+  }')"
+
+if grep -qx 'MARKERS_MISSING' <<<"$out"; then
   echo "ERROR: $file lacks a complete $start ... $end marker pair" >&2
   exit 2
 fi
-if [[ -n "$hits" ]]; then
-  echo "ERROR: _Generated: line inside guide:plan-body region of $file:" >&2
-  echo "$hits" >&2
-  echo "render_plan_body never emits it; remove the line (see #262)." >&2
-  exit 1
+if [[ "$out" == "OK:"* ]]; then
+  echo "$out"
+  exit 0
 fi
-echo "OK: no _Generated: line inside guide:plan-body region of $file"
+if [[ "$stamp_aware" == 1 ]]; then
+  echo "ERROR: _Generated: stamp misplaced, duplicated, or malformed inside guide:plan-body region of $file:" >&2
+  echo "$out" >&2
+  echo "the installed Guide strips only one canonical first-line stamp, \`_Generated: <UTC instant> (snapshot; compare against live labels)_\`; fix or remove the line (see #337)." >&2
+else
+  echo "ERROR: _Generated: line inside guide:plan-body region of $file:" >&2
+  echo "$out" >&2
+  echo "render_plan_body never emits it; remove the line (see #262)." >&2
+fi
+exit 1
