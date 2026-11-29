@@ -42,10 +42,21 @@ elif awk '
   /^update_work_plan\(\) \{/ { in_fn = 1 }
   in_fn && /^\}/ { exit }
   in_fn && /^[[:space:]]*#/ { next }
-  in_fn && !acc && /old_body="\$\(/ { acc = 1 }
-  acc {
-    stmt = stmt " " $0
-    if ($0 ~ /\)"[[:space:]]*(#.*)?$/) { found = (stmt ~ /\|[[:space:]]*strip_plan_stamp[[:space:]]*\)/); exit }
+  in_fn && sub(/^[[:space:]]*old_body="\$\(/, "") { reading = 1 }
+  reading {
+    closed = sub(/\)"([[:space:]]+#.*)?[[:space:]]*$/, "")
+    # Mask quoted arguments and escapes before inspecting shell operators.
+    gsub(/\\.|"([^"\\]|\\.)*"|\047[^\047]*\047/, "arg")
+    sub(/(^|[[:space:]])#.*/, "")
+    sub(/\\$/, "")
+    # The Guides use a simple pipeline. Stop at any other closing parenthesis
+    # so an unfamiliar assignment cannot absorb a later command.
+    if (index($0, ")")) exit
+    pipeline = pipeline " " $0
+    if (closed) {
+      found = (pipeline ~ /(^|[^|])\|[[:space:]]*strip_plan_stamp[[:space:]]*$/)
+      exit
+    }
   }
   END { exit found ? 0 : 1 }
 ' "$guide"; then
@@ -58,30 +69,47 @@ else
   echo "rule: whole-region (installed Guide compares the entire region: $guide)"
 fi
 
-out="$(tr -d '\r' < "$file" | awk -v f="$file" -v s="$start" -v e="$end" -v aware="$stamp_aware" '
-  $0 == s { if (seen_s) dup = 1; seen_s = 1; inr = 1; rln = 0; next }
+rc=0
+# Pass the diagnostic path literally; awk -v interprets backslash escapes.
+export PLAN_PATH="$file"
+out="$(awk -v s="$start" -v e="$end" -v aware="$stamp_aware" '
+  BEGIN { f = ENVIRON["PLAN_PATH"] }
+  function valid_stamp(    date, year, month, day, leap) {
+    if ($0 !~ /^_Generated: [0-9][0-9][0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z \(snapshot; compare against live labels\)_$/) return 0
+    split($2, date, /[-T]/)
+    year = date[1] + 0
+    month = date[2] + 0
+    day = date[3] + 0
+    if (month == 2) {
+      leap = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))
+      return day <= 28 + leap
+    }
+    if (month == 4 || month == 6 || month == 9 || month == 11) return day <= 30
+    return 1
+  }
+  { sub(/\r$/, "") }
+  $0 == s { seen_s = 1; inr = 1; rln = 0; next }
   $0 == e { seen_e = 1; inr = 0; next }
   inr {
     rln++
     if ($0 !~ /^_Generated:/) next
     stamps++
-    if (!aware) { printf "%s:%d: %s\n", f, NR, $0; bad = 1 }
-    else if (stamps > 1 || rln != 1 || $0 !~ /^_Generated: [0-9][0-9][0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z \(snapshot; compare against live labels\)_$/) {
+    if (!aware || stamps > 1 || rln != 1 || !valid_stamp()) {
       printf "%s:%d: %s\n", f, NR, $0; bad = 1
     } else stamp_nr = NR
   }
   END {
-    if (!seen_s || !seen_e || inr) { print "MARKERS_MISSING"; exit }
-    if (bad) exit
+    if (!seen_s || !seen_e || inr) exit 2
+    if (bad) exit 1
     if (aware && stamps) printf "OK: _Generated: stamp at %s:%d is the canonical first-line stamp the installed Guide writes\n", f, stamp_nr
     else printf "OK: no _Generated: line inside guide:plan-body region of %s\n", f
-  }')"
+  }' < "$file")" || rc=$?
 
-if grep -qx 'MARKERS_MISSING' <<<"$out"; then
+if [[ "$rc" == 2 ]]; then
   echo "ERROR: $file lacks a complete $start ... $end marker pair" >&2
   exit 2
 fi
-if [[ "$out" == "OK:"* ]]; then
+if [[ "$rc" == 0 ]]; then
   echo "$out"
   exit 0
 fi

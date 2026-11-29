@@ -276,6 +276,16 @@ guide_helper="$tmp/guide-helper-only.md"
 sed -n '/^update_work_plan() {/q;p' "$guide_stamp" > "$guide_helper"
 cat "$guide_whole" >> "$guide_helper"
 
+guide_trailing_comment="$tmp/guide-trailing-comment.md"
+sed '/2>\/dev\/null | sed /s/$/ # newer Guides use: | strip_plan_stamp)"/' "$guide_whole" > "$guide_trailing_comment"
+guide_preview="$tmp/guide-preview.md"
+# shellcheck disable=SC2016  # this is literal Guide source
+sed '/^  old_body=/i\  preview_old_body="$(render_plan_body | strip_plan_stamp)"' "$guide_whole" > "$guide_preview"
+guide_quoted_pipe="$tmp/guide-quoted-pipe.md"
+sed 's/| strip_plan_stamp)"/| printf "%s" \\| strip_plan_stamp)"/' "$guide_stamp" > "$guide_quoted_pipe"
+guide_stamp_comment="$tmp/guide-stamp-comment.md"
+sed '/| strip_plan_stamp)"/s/$/ # strip the first-line stamp/' "$guide_stamp" > "$guide_stamp_comment"
+
 # --- Plan fixtures: the committed header of WORK_PLAN.md at main and at PR
 # #336 head (b754255) puts the start marker on line 6, so the region's first
 # line is line 7.
@@ -303,7 +313,7 @@ build_plan() { # build_plan OUT [region line...] -> header, markers, region
 
 check() { # name guide want_rc plan [want_substring]
   local name="$1" guide="$2" want="$3" plan="$4" sub="${5:-}" out rc
-  out="$(GUIDE_MD="$guide" bash "$gate" "$plan" 2>&1)"; rc=$?
+  out="$(cd "$tmp" && GUIDE_MD="$guide" bash "$gate" "$plan" 2>&1)"; rc=$?
   if [[ "$rc" == "$want" && ( -z "$sub" || "$out" == *"$sub"* ) ]]; then
     ok "$name"
   else
@@ -343,11 +353,20 @@ _Generated: 2026-11-28T18:55:35 (snapshot; compare against live labels)_
 _Generated: 2026-11-28 18:55:35Z (snapshot; compare against live labels)_
 _Generated: 2026-11-28T18:55:35.123Z (snapshot; compare against live labels)_
 _Generated: 2026-13-28T24:55:35Z (snapshot; compare against live labels)_
+_Generated: 2026-02-29T18:55:35Z (snapshot; compare against live labels)_
+_Generated: 1900-02-29T18:55:35Z (snapshot; compare against live labels)_
+_Generated: 2024-02-30T18:55:35Z (snapshot; compare against live labels)_
+_Generated: 2026-04-31T18:55:35Z (snapshot; compare against live labels)_
 _Generated: 26-11-28T18:55:35Z (snapshot; compare against live labels)_
 _Generated: 2026-11-28T18:55:35Z (snapshot; compare with live labels)_
 _Generated: 2026-11-28T18:55:35Z (snapshot; compare against live labels)
 _Generated: hand-written just now_
 MALFORMED_EOF
+for date in 2024-02-29 2000-02-29 2026-04-30 2026-12-31; do
+  plan_date="$tmp/plan-$date.md"
+  build_plan "$plan_date" "${stamp/2026-11-28/$date}"
+  check "valid calendar date $date passes" "$guide_stamp" 0 "$plan_date"
+done
 plan_trailing="$tmp/plan-stamp-trailing-space.md"; build_plan "$plan_trailing" "$stamp " "${body_lines[@]}"
 check "a canonical stamp with a trailing space fails naming line 7" "$guide_stamp" 1 "$plan_trailing" "$plan_trailing:7: $stamp "
 
@@ -364,8 +383,17 @@ plan_no_start="$tmp/plan-no-start.md"
 plan_end_first="$tmp/plan-end-first.md"
 { printf '%s\n\n' "$header"; printf '%s\n' "$end"; printf '%s\n' "$start" "${body_lines[@]}"; } > "$plan_end_first"
 rules=("$guide_whole:whole-region" "$guide_stamp:stamp-aware")
+stamp_offset="${stamp/Z/+00:00}"
+build_plan "$tmp/OK:plan.md" "$stamp_offset"
+marker_path=$'notes\nMARKERS_MISSING\n\\plan.md'
+build_plan "$tmp/$marker_path" "$stamp_offset"
+stamp_cr="${stamp/snapshot/$'snap\rshot'}"
+build_plan "$tmp/plan-interior-cr.md" "$stamp_cr"
 for entry in "${rules[@]}"; do
   g="${entry%:*}"; label="${entry##*:}"
+  check "relative OK: filename preserves failure ($label)" "$g" 1 "OK:plan.md" "OK:plan.md:7: $stamp_offset"
+  check "marker text and backslashes in a filename preserve its diagnostic ($label)" "$g" 1 "$marker_path" "$marker_path:7: $stamp_offset"
+  check "interior CR survives in the rejected stamp ($label)" "$g" 1 "$tmp/plan-interior-cr.md" "$tmp/plan-interior-cr.md:7: $stamp_cr"
   check "missing plan file exits 2 ($label)" "$g" 2 "$tmp/absent.md" "not found"
   check "start without end exits 2 ($label)" "$g" 2 "$plan_no_end" "lacks a complete"
   check "end without start exits 2 ($label)" "$g" 2 "$plan_no_start" "lacks a complete"
@@ -385,6 +413,10 @@ check "missing Guide falls back to the whole-region rule with a warning" "$tmp/a
 check "whole-region rule still passes an unstamped plan without a Guide" "$tmp/absent-guide.md" 0 "$plan_plain" "rule: whole-region"
 check "a comment naming strip_plan_stamp does not select the stamp-aware rule" "$guide_comment" 1 "$plan_stamped" "rule: whole-region"
 check "an uncalled strip_plan_stamp helper does not select the stamp-aware rule" "$guide_helper" 1 "$plan_stamped" "rule: whole-region"
+check "a pipeline in a trailing comment is ignored" "$guide_trailing_comment" 1 "$plan_stamped" "rule: whole-region"
+check "an earlier preview_old_body pipeline is ignored" "$guide_preview" 1 "$plan_stamped" "rule: whole-region"
+check "an escaped pipe is a command argument" "$guide_quoted_pipe" 1 "$plan_stamped" "rule: whole-region"
+check "a real final stage with a trailing comment is recognized" "$guide_stamp_comment" 0 "$plan_stamped" "rule: stamp-aware"
 check "the old_body pipeline through strip_plan_stamp selects the stamp-aware rule" "$guide_stamp" 0 "$plan_stamped" "rule: stamp-aware"
 installed="$repo/.loom/roles/guide.md"
 if [[ -f "$installed" ]]; then
