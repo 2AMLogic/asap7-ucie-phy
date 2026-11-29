@@ -17,7 +17,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 gate="$script_dir/check-work-plan-region.sh"
 repo="$(cd "$script_dir/.." && pwd)"
 pass=0; fail=0
-tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+tmp="$(mktemp -d)" || { echo "ERROR: mktemp -d failed" >&2; exit 1; }; trap 'rm -rf "$tmp"' EXIT
 
 ok() { pass=$((pass + 1)); echo "ok   $1"; }
 ko() { fail=$((fail + 1)); echo "FAIL $1${2:+ -- $2}"; }
@@ -410,7 +410,9 @@ check "unstamped CRLF plan passes (whole-region)" "$guide_whole" 0 "$plan_crlf_p
 check "unstamped CRLF plan passes (stamp-aware)" "$guide_stamp" 0 "$plan_crlf_plain"
 plan_crlf_stamped="$tmp/plan-crlf-stamped.md"; sed 's/$/\r/' "$plan_stamped" > "$plan_crlf_stamped"
 check "stamped CRLF plan fails on line 7 (whole-region)" "$guide_whole" 1 "$plan_crlf_stamped" "$plan_crlf_stamped:7: $stamp"
-check "stamped CRLF plan passes (stamp-aware)" "$guide_stamp" 0 "$plan_crlf_stamped"
+check "stamped CRLF plan fails on line 7 (stamp-aware: the Guide keeps a CR-terminated stamp)" "$guide_stamp" 1 "$plan_crlf_stamped" "$plan_crlf_stamped:7: $stamp"
+plan_cr_stamp_only="$tmp/plan-cr-stamp-only.md"; build_plan "$plan_cr_stamp_only" "$stamp"$'\r' "${body_lines[@]}"
+check "LF plan with only the stamp line CR-terminated fails on line 7 (stamp-aware)" "$guide_stamp" 1 "$plan_cr_stamp_only" "$plan_cr_stamp_only:7: $stamp"
 
 echo "== rule selection"
 check "missing Guide falls back to the whole-region rule with a warning" "$tmp/absent-guide.md" 1 "$plan_stamped" "WARNING"
@@ -443,7 +445,7 @@ if [[ "${1:-}" == guide && "${2:-}" == work-plan-receipt && "${3:-}" == reset ]]
 [[ "${1:-}" == guide && "${2:-}" == work-plan-splice && "${3:-}" == --docs-worktree ]] || { echo "shim: unsupported invocation: $*" >&2; exit 2; }
 plan="$4/WORK_PLAN.md"
 grep -qx '<!-- guide:plan-body:start -->' "$plan" && grep -qx '<!-- guide:plan-body:end -->' "$plan" || exit 1
-body="$(mktemp)"; cat > "$body"
+body="$(mktemp)" || exit 1; cat > "$body"
 awk -v body="$body" '
   /^<!-- guide:plan-body:start -->$/ { print; while ((getline l < body) > 0) print l; skip = 1; next }
   /^<!-- guide:plan-body:end -->$/ { skip = 0 }

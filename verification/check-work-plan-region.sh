@@ -87,7 +87,9 @@ out="$(awk -v s="$start" -v e="$end" -v aware="$stamp_aware" '
     if (month == 4 || month == 6 || month == 9 || month == 11) return day <= 30
     return 1
   }
-  { sub(/\r$/, "") }
+  # Keep the raw line: the Guide strip expression ends at a final underscore,
+  # so a stamp line ending in CR is kept by the Guide and must not be eligible.
+  { raw = $0; sub(/\r$/, "") }
   # The Guide strips a stamp only from the first line of the whole extracted
   # body, so only the first start marker anchors an eligible stamp; a repeated
   # start marker (inside or after a region) makes later lines ineligible.
@@ -97,7 +99,7 @@ out="$(awk -v s="$start" -v e="$end" -v aware="$stamp_aware" '
     rln++
     if ($0 !~ /^_Generated:/) next
     stamps++
-    if (!aware || stamps > 1 || later || rln != 1 || !valid_stamp()) {
+    if (!aware || stamps > 1 || later || rln != 1 || raw != $0 || !valid_stamp()) {
       printf "%s:%d: %s\n", f, NR, $0; bad = 1
     } else stamp_nr = NR
   }
