@@ -3,6 +3,16 @@
 Chronological record of merged PRs and closed issues. Maintained by the Guide
 triage role; entries are newest first.
 
+## Entries
+
+### 2026-11-30
+
+- **Issue #335** (closed): gitignore: drop the now-redundant local .loom/account-ranking.codex line (issue #283's instruction has come due)
+- **PR #341**: chore(gitignore): drop repo-local .loom/account-ranking.codex duplicate
+- **Issue #337** (closed): Make the WORK_PLAN timestamp guard follow the installed Guide renderer
+- **PR #338**: fix(verification): make the WORK_PLAN stamp guard follow the installed Guide
+- **PR #334**: chore: resync installed Loom surfaces
+
 ### 2026-11-24
 
 - **PR #330**: ci: discover T1 attestation checks from the block manifest
