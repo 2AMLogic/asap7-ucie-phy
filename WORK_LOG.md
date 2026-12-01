@@ -5,6 +5,10 @@ triage role; entries are newest first.
 
 ## Entries
 
+### 2026-12-01
+
+- **PR #340**: chore(loom): resync installed Loom to v0.20.59
+
 ### 2026-11-30
 
 - **Issue #335** (closed): gitignore: drop the now-redundant local .loom/account-ranking.codex line (issue #283's instruction has come due)
