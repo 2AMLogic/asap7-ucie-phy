@@ -435,36 +435,16 @@ if [[ -f "$installed" ]]; then
 fi
 
 # --- Each Guide's own comparison over two renders. The forge and daemon edges
-# are shimmed on PATH: the splice verb replaces the marker region with the
-# stdin body (the shape the real verb writes), the receipt reset is a no-op,
-# and the stamp clock reads $FAKE_CLOCK.
-shim="$tmp/shim"; mkdir -p "$shim"
-cat > "$shim/loom-daemon" <<'SHIM_EOF'
-#!/usr/bin/env bash
-if [[ "${1:-}" == guide && "${2:-}" == work-plan-receipt && "${3:-}" == reset ]]; then exit 0; fi
-[[ "${1:-}" == guide && "${2:-}" == work-plan-splice && "${3:-}" == --docs-worktree ]] || { echo "shim: unsupported invocation: $*" >&2; exit 2; }
-plan="$4/WORK_PLAN.md"
-grep -qx '<!-- guide:plan-body:start -->' "$plan" && grep -qx '<!-- guide:plan-body:end -->' "$plan" || exit 1
-body="$(mktemp)" || exit 1; cat > "$body"
-awk -v body="$body" '
-  /^<!-- guide:plan-body:start -->$/ { print; while ((getline l < body) > 0) print l; skip = 1; next }
-  /^<!-- guide:plan-body:end -->$/ { skip = 0 }
-  !skip { print }' "$plan" > "$plan.new" && cat "$plan.new" > "$plan"
-rc=$?; rm -f "$body" "$plan.new"; exit "$rc"
-SHIM_EOF
-real_date="$(command -v date)"
-cat > "$shim/date" <<DATE_EOF
-#!/usr/bin/env bash
-if [[ "\$*" == "-u +%Y-%m-%dT%H:%M:%SZ" ]]; then printf '%s\n' "\$FAKE_CLOCK"; exit 0; fi
-exec "$real_date" "\$@"
-DATE_EOF
-chmod +x "$shim/loom-daemon" "$shim/date"
+# are function doubles inside tick(): the splice verb replaces the marker
+# region with the stdin body (the shape the real verb writes), the receipt
+# reset is a no-op, and the stamp clock reads $FAKE_CLOCK. The daemon double
+# runs in a subshell so its exits end only that call.
 
 tick() { # tick GUIDE DOCS_WT RENDER_FILE CLOCK -> last line WROTE or SKIPPED
   local guide="$1" wt="$2" render="$3" clock="$4" def fn
   (
     cd "$wt" || exit 1
-    export PATH="$shim:$PATH" FAKE_CLOCK="$clock" DOCS_WT="$wt" RECEIPT_FILE="$tmp/receipt"
+    export FAKE_CLOCK="$clock" DOCS_WT="$wt" RECEIPT_FILE="$tmp/receipt"
     export LOOM_WORK_PLAN_DEBOUNCE_SECS=3600 LOOM_WORK_PLAN_DEBOUNCE_NOW=1795000000
     for fn in plan_stamp_line strip_plan_stamp splice_plan_body update_work_plan; do
       def="$(awk -v fn="$fn() {" '$0 == fn { f = 1 } f { print } f && /^\}/ { exit }' "$guide")"
@@ -475,6 +455,22 @@ tick() { # tick GUIDE DOCS_WT RENDER_FILE CLOCK -> last line WROTE or SKIPPED
     last_work_plan_write_epoch() { echo 0; }
     record_work_plan_receipt() { printf '%s\n' "$1" > "$RECEIPT_FILE"; }
     verify_plan_provenance() { return 0; }
+    loom-daemon() (
+      if [[ "${1:-}" == guide && "${2:-}" == work-plan-receipt && "${3:-}" == reset ]]; then exit 0; fi
+      [[ "${1:-}" == guide && "${2:-}" == work-plan-splice && "${3:-}" == --docs-worktree ]] || { echo "shim: unsupported invocation: $*" >&2; exit 2; }
+      local plan="$4/WORK_PLAN.md" incoming rc
+      grep -qx '<!-- guide:plan-body:start -->' "$plan" && grep -qx '<!-- guide:plan-body:end -->' "$plan" || exit 1
+      incoming="$(mktemp)" || exit 1; cat > "$incoming"
+      awk -v body="$incoming" '
+        /^<!-- guide:plan-body:start -->$/ { print; while ((getline l < body) > 0) print l; skip = 1; next }
+        /^<!-- guide:plan-body:end -->$/ { skip = 0 }
+        !skip { print }' "$plan" > "$plan.new" && cat "$plan.new" > "$plan"
+      rc=$?; rm -f "$incoming" "$plan.new"; exit "$rc"
+    )
+    date() {
+      if [[ "$*" == "-u +%Y-%m-%dT%H:%M:%SZ" ]]; then printf '%s\n' "$FAKE_CLOCK"; return 0; fi
+      command date "$@"
+    }
     if update_work_plan; then
       # the whole-region Guide leaves the splice to its caller; it writes no stamp
       command -v splice_plan_body >/dev/null 2>&1 || printf '%s\n' "$(render_plan_body)" | loom-daemon guide work-plan-splice --docs-worktree "$wt"
