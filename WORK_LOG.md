@@ -7,6 +7,8 @@ triage role; entries are newest first.
 
 ### 2026-12-02
 
+- **PR #358**: test: replace exec shims with function doubles in stream selftest
+- **Issue #356** (closed): Remove the executable scratch-file requirement from the JSON stream-walker self-test
 - **PR #353**: test: replace exec shims with function doubles in work-plan selftest
 - **Issue #352** (closed): Remove executable shims from the work-plan guard self-test
 
