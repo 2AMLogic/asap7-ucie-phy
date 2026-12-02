@@ -26,9 +26,9 @@
 #                   the gate closed ("the stream splitter failed") rather
 #                   than passing with no parts
 #
-# Stdlib only: bash, git, python3 and a stubbed klt on PATH. No network, no
-# runner assumptions, no real klayout-tools; everything lives under one
-# mktemp -d removed on EXIT.
+# Stdlib only: bash, git, python3 and an exported klt function stub. No
+# network, no runner assumptions, no real klayout-tools; everything lives
+# under one mktemp -d removed on EXIT.
 
 set -u
 
@@ -239,17 +239,17 @@ fi
 # --- --changed: exact slices handed to klt, and the fail-closed splitter leg -
 #
 # A throwaway git repo whose verification/ is the real gate (its
-# BASH_SOURCE-relative cd targets the fixture repo) and whose PATH carries a
-# klt stub: a clean env-provenance verdict plus a log of every input file's
-# exact bytes, so the test can prove what the splitter handed to klt.
+# BASH_SOURCE-relative cd targets the fixture repo) and an exported klt
+# function stub: a clean env-provenance verdict plus a log of every input
+# file's exact bytes, so the test can prove what the splitter handed to klt.
 
 repo="$tmp/repo"
 git init -q -b main "$repo"
-mkdir -p "$repo/verification" "$repo/data" "$tmp/bin"
+mkdir -p "$repo/verification" "$repo/data"
 cp "$gate" "$repo/verification/check-records-json.sh"
 
-cat > "$tmp/bin/klt" <<'STUB'
-#!/usr/bin/env python3
+klt() {
+    python3 - "$@" <<'STUB'
 import os
 import sys
 
@@ -260,7 +260,8 @@ with open(os.environ["KLT_STUB_LOG"], "a", encoding="utf-8") as out:
                 out.write("file\t%s\t%s\n" % (a, fh.read().hex()))
 print('{"schema_version": 1, "finding_count": 0, "leak_count": 0, "files": []}')
 STUB
-chmod +x "$tmp/bin/klt"
+}
+export -f klt
 
 echo "# fixture" > "$repo/README.md"
 git -C "$repo" add -A
@@ -285,7 +286,7 @@ git -C "$repo" -c user.name=t -c user.email=t@example.com commit -qm records
 stublog="$tmp/klt-stub.log"
 : > "$stublog"
 rc=0
-( cd "$repo" && PATH="$tmp/bin:$PATH" KLT_STUB_LOG="$stublog" \
+( cd "$repo" && KLT_STUB_LOG="$stublog" \
     bash verification/check-records-json.sh --changed --base "$base" ) \
     > "$tmp/chg.out" 2> "$tmp/chg.err" || rc=$?
 assert_eq "--changed exits 0 on a clean changed set" "$rc" "0"
@@ -311,23 +312,23 @@ assert_eq "klt receives the #308 doc 2 slice byte-for-byte (2 bytes)" \
 
 # Failing case: a non-zero splitter exit must fail --changed closed rather
 # than pass with no parts. The gate resolves its workdir with mktemp -d
-# between the whole-set validate_stream and split_stream, so a mktemp
-# wrapper on PATH corrupts the changed stream record at exactly that point
-# -- no test-only hook in the gate itself.
-real_mktemp="$(command -v mktemp)"
-mkdir -p "$tmp/bin2"
-cat > "$tmp/bin2/mktemp" <<STUB
-#!/usr/bin/env bash
-out="\$("$real_mktemp" "\$@")" || exit \$?
-printf '{"trailing": ' >> "$repo/data/stream.json"
-printf '%s\n' "\$out"
-STUB
-chmod +x "$tmp/bin2/mktemp"
-
+# between the whole-set validate_stream and split_stream, so an exported
+# mktemp function in the negative-case subshell corrupts the changed stream
+# record at exactly that point -- no test-only hook in the gate itself.
 rc=0
-( cd "$repo" && PATH="$tmp/bin2:$tmp/bin:$PATH" KLT_STUB_LOG="$stublog" \
-    bash verification/check-records-json.sh --changed --base "$base" ) \
-    > "$tmp/chg2.out" 2> "$tmp/chg2.err" || rc=$?
+(
+    cd "$repo" || exit 1
+    # shellcheck disable=SC2317  # invoked via export -f in the child bash process
+    mktemp() {
+        local out
+        out="$(command mktemp "$@")" || return $?
+        printf '{"trailing": ' >> "$STREAM_CORRUPT_TARGET"
+        printf '%s\n' "$out"
+    }
+    export -f mktemp
+    STREAM_CORRUPT_TARGET="$repo/data/stream.json" KLT_STUB_LOG="$stublog" \
+        bash verification/check-records-json.sh --changed --base "$base"
+) > "$tmp/chg2.out" 2> "$tmp/chg2.err" || rc=$?
 assert_eq "--changed exits 1 when the splitter fails" "$rc" "1"
 if grep -q "the stream splitter failed" "$tmp/chg2.err"; then
     ok "--changed cites 'the stream splitter failed' on stderr"
