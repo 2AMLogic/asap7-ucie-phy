@@ -5,6 +5,11 @@ triage role; entries are newest first.
 
 ## Entries
 
+### 2026-12-02
+
+- **PR #353**: test: replace exec shims with function doubles in work-plan selftest
+- **Issue #352** (closed): Remove executable shims from the work-plan guard self-test
+
 ### 2026-12-01
 
 - **PR #340**: chore(loom): resync installed Loom to v0.20.59
