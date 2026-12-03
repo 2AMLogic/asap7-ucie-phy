@@ -23,8 +23,9 @@ slice_routed.r13.refnets.py loads from this module by file path instead of
 carrying its own copies: the pin-occurrence counter beside the per-port
 pairing map (a comma-separated connection tallies every token, the map keeps
 the last), a matched empty port as an instance with zero pins, a bare
-instance as none, the SPICE top chosen by eligible X-cards, and the absence
-of a second parser in refnets.
+instance as none, the SPICE top chosen by eligible X-cards, the absence
+of a second parser in refnets, and canonical port-bit classification across
+assign equivalence classes regardless of net visitation order.
 Run: python3 -I slice_routed.r13.netdiff.selftest.py
 """
 import collections
@@ -52,6 +53,18 @@ T = "slice"  # SPICE nodes are namespaced per .SUBCKT; fixtures use one
 CONCAT = "module m;\n  input a, b;\n  CELL u (.A({a,b}));\nendmodule\n"
 EMPTY_PORT = "module m;\n  input a;\n  CELL u (.A());\nendmodule\n"
 BARE = "module m;\n  CELL u ();\nendmodule\n"
+ASSIGN_ALIAS = (
+    "module m;\n"
+    "  input p1, p0, pa, pb, pc, pd, pm;\n"
+    "  wire w1, w0, wm1, wm2, wi;\n"
+    "  assign w1 = p1;\n"
+    "  assign w0 = p0;\n"
+    "  assign wm1 = pm;\n"
+    "  assign wm2 = wm1;\n"
+    "  assign pa = pb;\n"
+    "  assign pc = pd;\n"
+    "  CELL u1 (.A(p1), .B(pa), .C(wm2), .D(wi));\n"
+    "endmodule\n")
 SPICE_PROBE = (
     "* probe\n"
     ".SUBCKT leaf A Y VDD VSS\n"
@@ -388,6 +401,85 @@ def case_refnets_has_no_second_parser():
                "carried=%r" % (carried,))
 
 
+def case_refnets_assign_port_roots():
+    # Ordered net sequences make visitation order independent of PYTHONHASHSEED:
+    # testing both ["w", "p"] and ["p", "w"] catches any first-visited check on
+    # assign equivalence classes for both 1-pin and 0-pin nets, multi-hop assign
+    # chains, and assign-shorted port pairs.
+    def run_finish(ports, pins, nets_order, assigns):
+        return refnets.finish("mem.v", "verilog", "m", 1 if pins else 0,
+                              ports, collections.Counter(pins), nets_order,
+                              assigns)
+
+    # 1-cell-pin mixed port/wire class (pin on port, and pin on wire)
+    r1_wp = run_finish({"p"}, {"p": 1}, ["w", "p"], [("w", "p")])
+    r1_pw = run_finish({"p"}, {"p": 1}, ["p", "w"], [("w", "p")])
+    r1w_wp = run_finish({"p"}, {"w": 1}, ["w", "p"], [("w", "p")])
+    r1w_pw = run_finish({"p"}, {"w": 1}, ["p", "w"], [("w", "p")])
+    exp_1 = ("verilog", "m", 1, 1, 1, 1, 1, 1, 0, 0, 0, 0)
+    ok = (counts(r1_wp) == exp_1 and counts(r1_pw) == exp_1
+          and counts(r1w_wp) == exp_1 and counts(r1w_pw) == exp_1)
+
+    # 0-cell-pin mixed port/wire class
+    r0_wp = run_finish({"p"}, {}, ["w", "p"], [("w", "p")])
+    r0_pw = run_finish({"p"}, {}, ["p", "w"], [("w", "p")])
+    exp_0 = ("verilog", "m", 0, 1, 1, 1, 0, 0, 0, 1, 1, 0)
+    ok &= counts(r0_wp) == exp_0 and counts(r0_pw) == exp_0
+
+    # Multi-hop assign chain: p -> w1 -> w2 (both 1-pin on w2 and 0-pin)
+    chain = [("w1", "p"), ("w2", "w1")]
+    rm1_rev = run_finish({"p"}, {"w2": 1}, ["w2", "w1", "p"], chain)
+    rm1_fwd = run_finish({"p"}, {"w2": 1}, ["p", "w1", "w2"], chain)
+    exp_m1 = ("verilog", "m", 1, 1, 1, 2, 1, 1, 0, 0, 0, 0)
+    ok &= counts(rm1_rev) == exp_m1 and counts(rm1_fwd) == exp_m1
+
+    rm0_rev = run_finish({"p"}, {}, ["w2", "w1", "p"], chain)
+    rm0_fwd = run_finish({"p"}, {}, ["p", "w1", "w2"], chain)
+    exp_m0 = ("verilog", "m", 0, 1, 1, 2, 0, 0, 0, 1, 1, 0)
+    ok &= counts(rm0_rev) == exp_m0 and counts(rm0_fwd) == exp_m0
+
+    # Assign-shorted port pairs: portbits increments at most once per class
+    rp1_a = run_finish({"p1", "p2"}, {"p1": 1}, ["p1", "p2"], [("p1", "p2")])
+    rp1_b = run_finish({"p1", "p2"}, {"p1": 1}, ["p2", "p1"], [("p1", "p2")])
+    exp_p1 = ("verilog", "m", 1, 1, 2, 1, 1, 1, 0, 0, 0, 0)
+    ok &= (counts(rp1_a) == exp_p1 and counts(rp1_b) == exp_p1
+           and 0 <= rp1_a["of_which_port_bits"]
+           <= rp1_a["nets_with_exactly_one_cell_pin"])
+
+    rp0_a = run_finish({"p1", "p2"}, {}, ["p1", "p2"], [("p1", "p2")])
+    rp0_b = run_finish({"p1", "p2"}, {}, ["p2", "p1"], [("p1", "p2")])
+    exp_p0 = ("verilog", "m", 0, 1, 2, 1, 0, 0, 0, 1, 1, 0)
+    ok &= (counts(rp0_a) == exp_p0 and counts(rp0_b) == exp_p0
+           and 0 <= rp0_a["zero_pin_of_which_port_bits"]
+           <= rp0_a["nets_with_zero_cell_pins"])
+
+    # Pure internal-wire assign class: never classified as port bit
+    rw1 = run_finish(set(), {"w1": 1}, ["w1", "w2"], [("w1", "w2")])
+    rw0 = run_finish(set(), {}, ["w1", "w2"], [("w1", "w2")])
+    ok &= counts(rw1) == ("verilog", "m", 1, 1, 0, 1, 1, 0, 0, 0, 0, 0)
+    ok &= counts(rw0) == ("verilog", "m", 0, 1, 0, 1, 0, 0, 0, 1, 0, 0)
+
+    return run("refnets finish: assign port roots", ok,
+               "1pin=%r/%r 0pin=%r/%r chain1=%r/%r chain0=%r/%r "
+               "ports1=%r/%r ports0=%r/%r" % (
+                   counts(r1_wp), counts(r1_pw), counts(r0_wp), counts(r0_pw),
+                   counts(rm1_rev), counts(rm1_fwd),
+                   counts(rm0_rev), counts(rm0_fwd),
+                   counts(rp1_a), counts(rp1_b),
+                   counts(rp0_a), counts(rp0_b)))
+
+
+def case_refnets_verilog_assign_fixture():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = materialize(tmp, {"assign_alias.v": ASSIGN_ALIAS})
+        r = refnets.parse_verilog(p["assign_alias.v"])
+    ok = counts(r) == ("verilog", "m", 1, 6, 7, 6, 4, 3, 0, 2, 2, 0)
+    ok &= 0 <= r["of_which_port_bits"] <= r["nets_with_exactly_one_cell_pin"]
+    ok &= 0 <= r["zero_pin_of_which_port_bits"] <= r["nets_with_zero_cell_pins"]
+    return run("refnets parse_verilog: assign aliases", ok,
+               "assign_alias=%r" % (counts(r),))
+
+
 def main():
     print("slice_routed.r13.netdiff pairing invariants:")
     allok = case_collision_defers_both()
@@ -406,6 +498,8 @@ def main():
     allok &= case_refnets_verilog_fixtures()
     allok &= case_refnets_spice_top_selection()
     allok &= case_refnets_has_no_second_parser()
+    allok &= case_refnets_assign_port_roots()
+    allok &= case_refnets_verilog_assign_fixture()
     print("selftest: %s" % ("PASS" if allok else "FAIL"))
     return 0 if allok else 1
 
