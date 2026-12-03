@@ -83,6 +83,22 @@ finfet_bulk_tied circuit set equal to it too, and the unmerged_fingers entries
 all (nmos_rvt, W=0.162). A silent parse regression fails instead of reporting
 zeros.
 
+How to read net_correspondence_structural: the coverage figure is
+instance_pairing.instances_paired (the counted "instances paired == 2591 of
+2591" check), not the five non-matched buckets. Once anchor_pair has
+returned, those buckets are empty by construction: the parsers put every
+(instance, port) on exactly one net and the pairing is injective, so a key
+-- the (port, paired instance) set of a net's paired terminals -- has at most
+one holder per side, and anchor_pair enforces one consistent net map on the
+paired terminals, so every reference net with a paired terminal carries the
+same key as its mapped extract node, a 1:1 match. A net none of whose
+terminals pair contributes an empty key and is skipped. Zero splits, merges,
+partials or unpaired nets therefore restates the pairing's own consistency
+on the paired terminals and cannot, on its own, establish coverage; the
+predicate is kept as a fatal consistency guard (require_bijection), not a
+counted self-check, so self_checks_passed counts 33 committed baseline
+figures and no clause that cannot fail.
+
 Usage: python3 -I slice_routed.r18.netdiff.py   (no arguments; paths resolve
 relative to this script's directory). Writes one JSON object to stdout.
 
@@ -384,6 +400,39 @@ def reconcile_device_surplus(subs, target_counts, cdl_counts):
             fold_delta)
 
 
+# ------------------------------------------------- correspondence guard
+
+
+def require_bijection(splits, merges, partials, ref_unpaired, ext_unpaired):
+    """Hard-fail if any non-matched net-correspondence bucket is populated.
+
+    A bare sys.exit in the style of anchor_pair's net-map guards and r13's
+    require_injective. Deliberately not a checks entry: once anchor_pair has
+    returned, the five buckets are empty by construction, so as a counted
+    check the predicate could not fail while it read as five independent
+    negative findings. Why it holds: the parsers put every (instance, port)
+    on exactly one net and the pairing is injective, so a key -- the (port,
+    paired instance) set of a net's paired terminals -- has at most one
+    holder per side; and anchor_pair enforces one consistent net map on the
+    paired terminals, so a reference net's key equals the key of its mapped
+    extract node exactly, a 1:1 match, never a split, a merge or a missing
+    counterpart. The invariant says nothing about coverage: a net none of
+    whose terminals pair contributes an empty key and is skipped, so all five
+    buckets can read zero over a partial pairing. Coverage is the counted
+    "instances paired == 2591 of 2591" check.
+    """
+    populated = [(name, bucket) for name, bucket in (
+        ("splits", splits), ("merges", merges), ("partials", partials),
+        ("reference_nets_without_extract_counterpart", ref_unpaired),
+        ("extract_nets_without_reference_counterpart", ext_unpaired))
+                 if bucket]
+    if populated:
+        detail = "; ".join(f"{name}={len(bucket)} {bucket[:5]!r}"
+                           for name, bucket in populated)
+        sys.exit("FATAL: net correspondence is not a bijection on paired "
+                 "terminals: " + detail)
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -522,6 +571,7 @@ def main() -> int:
                 ext_unpaired.append(node[1])
             else:
                 merges.append(node[1])
+    require_bijection(splits, merges, partials, ref_unpaired, ext_unpaired)
 
     # --- full-domain supply census ------------------------------------------------
     full_ext_members: dict[tuple, list[tuple[int, str]]] = collections.defaultdict(list)
@@ -661,9 +711,6 @@ def main() -> int:
             fold_delta == 372 and fold_instances == 186 and
             {f["cell"] for f in fold_cells} ==
             {"AOI21x1_ASAP7_75t_R", "AOI21x1_ASAP7_75t_R$VAR1"},
-        "structural correspondence is a bijection (no splits/merges)":
-            not splits and not merges and not partials and
-            not ref_unpaired and not ext_unpaired,
     }
     failed = [k for k, ok in checks.items() if not ok]
     if failed:
@@ -715,7 +762,21 @@ def main() -> int:
             "extract_nets_without_reference_counterpart": len(ext_unpaired),
             "note": "the routed signal circuits still correspond exactly "
                     "after the grid restore, the cell swap and the "
-                    "re-synthesis; every pairing-domain net matches 1:1",
+                    "re-synthesis: 2591 of 2591 instances pair and every "
+                    "pairing-domain net matches 1:1 (2710 on each side). How "
+                    "to read the five non-matched buckets (splits, merges, "
+                    "partials and the two without-counterpart counts): "
+                    "coverage is instance_pairing.instances_paired, not these "
+                    "buckets. Pairing enforces one consistent net map on "
+                    "paired terminals, so a reference net's key -- the (port, "
+                    "paired instance) set of its paired terminals -- equals "
+                    "the key of its mapped extract node exactly; that is why "
+                    "the five buckets are zero, by construction rather than "
+                    "as five separate findings. A net none of whose terminals "
+                    "pair contributes an empty key and is skipped, so zero "
+                    "non-matched buckets alone cannot establish coverage; the "
+                    "empty-bucket predicate is a fatal consistency guard "
+                    "(require_bijection), not a counted self-check",
         },
         "power_well": {
             "named_nets": {n: dict(sorted(c.items())) for n, c in named.items()},

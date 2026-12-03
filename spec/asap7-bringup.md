@@ -791,7 +791,7 @@ byte-unchanged (`layout/pnr/regen.py --check-input` still exits 0), so the r8 re
 - **The census** (`evidence/item4-lvs/slice_routed.r18.netdiff.py` + its committed output, pure
   `python3 -I`, parsers imported from the r13 script; and `slice_routed.r18.welldom.py` + output, the
   klayout geometry half; the netdiff self-test is wired into the item-10 inventory as
-  `netdiff-r18-census-self-test`, and both scripts hard-fail on 34 resp. 9 committed figures). The
+  `netdiff-r18-census-self-test`, and both scripts hard-fail on 33 resp. 9 committed figures). The
   routed signal circuits still correspond exactly: 2,591 of 2,591 instances pair by anchored
   propagation and all 2,710 pairing-domain nets match 1:1 — zero splits, merges or partials. The
   supply/well domain, re-measured: the extract's named `VDD` net holds **every** PMOS source/drain

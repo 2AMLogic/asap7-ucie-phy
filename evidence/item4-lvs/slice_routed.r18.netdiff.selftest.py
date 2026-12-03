@@ -12,9 +12,12 @@ component parsing, the row-pair band arithmetic, the per-instance bulk/rail
 law classifier (check_bulk_rail_law; bulk port identified from synthetic
 M-cards, classified by role rather than port name), the island-to-row-pair
 join (join_islands_to_rows; an island spanning two bands must be reported,
-not silently clamped), and the device-surplus reconciliation arithmetic
+not silently clamped), the device-surplus reconciliation arithmetic
 (reconcile_device_surplus; fold cells weighted by instances must sum to the
-flat delta). Run: python3 -I slice_routed.r18.netdiff.selftest.py
+flat delta), and the net-correspondence consistency guard (require_bijection;
+a populated non-matched bucket hard-fails and is named, while an all-zero
+reading passes silently because it is an invariant of the pairing, not a
+coverage figure). Run: python3 -I slice_routed.r18.netdiff.selftest.py
 """
 import collections
 import importlib.util
@@ -237,6 +240,37 @@ def main() -> int:
         caught = str(e)
     ok &= run("leaf missing from the CDL table hard-fails",
               caught is not None and "GHOST" in caught, repr(caught))
+
+    print("net-correspondence consistency guard (production helper):")
+
+    def guard(*buckets):
+        caught = None
+        try:
+            netdiff.require_bijection(*buckets)
+        except SystemExit as e:
+            caught = str(e)
+        return caught
+
+    ok &= run("all five buckets empty passes the guard",
+              guard([], [], [], [], []) is None)
+    for label, buckets in [
+        ("splits", (["n1"], [], [], [], [])),
+        ("merges", ([], ["\\$3"], [], [], [])),
+        ("partials", ([], [], ["n2"], [], [])),
+        ("reference_nets_without_extract_counterpart",
+         ([], [], [], ["n3"], [])),
+        ("extract_nets_without_reference_counterpart",
+         ([], [], [], [], ["\\$4"])),
+    ]:
+        caught = guard(*buckets)
+        ok &= run(f"a populated {label} bucket hard-fails and is named",
+                  caught is not None and caught.startswith("FATAL")
+                  and label in caught, repr(caught))
+    caught = guard(["n1"], ["\\$3"], [], ["n2"], ["\\$4"])
+    ok &= run("every populated bucket named in one failure",
+              caught is not None and all(s in caught for s in
+              ("splits", "merges", "reference_nets", "extract_nets")),
+              repr(caught))
 
     print("self-test %s" % ("passed" if ok else "FAILED"))
     return 0 if ok else 1
