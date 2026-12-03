@@ -24,7 +24,7 @@
   "extract_nets_without_reference_counterpart": 0,
   "matched_1_to_1": 2710,
   "merges": 0,
-  "note": "the routed signal circuits still correspond exactly after the grid restore, the cell swap and the re-synthesis; every pairing-domain net matches 1:1",
+  "note": "the routed signal circuits still correspond exactly after the grid restore, the cell swap and the re-synthesis: 2591 of 2591 instances pair and every pairing-domain net matches 1:1 (2710 on each side). How to read the five non-matched buckets (splits, merges, partials and the two without-counterpart counts): coverage is instance_pairing.instances_paired, not these buckets. Pairing enforces one consistent net map on paired terminals, so a reference net's key -- the (port, paired instance) set of its paired terminals -- equals the key of its mapped extract node exactly; that is why the five buckets are zero, by construction rather than as five separate findings. A net none of whose terminals pair contributes an empty key and is skipped, so zero non-matched buckets alone cannot establish coverage; the empty-bucket predicate is a fatal consistency guard (require_bijection), not a counted self-check",
   "partials": 0,
   "reference_nets_total_pairing_domain": 2710,
   "reference_nets_without_extract_counterpart": 0,
@@ -1288,7 +1288,7 @@
   "supply_fragmented_circuits": 79
  },
  "script": "slice_routed.r18.netdiff.py",
- "self_checks_passed": 34,
+ "self_checks_passed": 33,
  "surplus_attribution": {
   "devices": {
    "flat_layout_from_extract": 29196,
