@@ -14,7 +14,10 @@ artifacts:
 - evidence/item4-lvs/slice_routed.r13.refnets.json (committed parser baseline)
 
 No tool run is made and no new revision is opened; this is analysis of the
-committed r13 artifacts, so it keeps the slice_routed.r13. prefix.
+committed r13 artifacts, so it keeps the slice_routed.r13. prefix. The
+pairing setup (pair_netlists) and the net-correspondence classification
+(correspond_nets) are top-level helpers because the r18 sibling script,
+slice_routed.r18.netdiff.py, imports them rather than copying them.
 
 Counting domain, stated explicitly:
 
@@ -338,20 +341,27 @@ def anchor_pair(ref_insts, ref_net_of, ext_insts, ext_net_of, net_seeds):
     return paired, netmap, rev, rounds
 
 
-def main() -> int:
-    ref = parse_verilog(REFERENCE)
-    subs = parse_spice(EXTRACT)
-    report = json.load(open(REPORT))
-    dec = json.JSONDecoder()
-    text = open(REFNETS).read().strip()
-    refnets_baseline = []
-    pos = 0
-    while pos < len(text):
-        obj, pos = dec.raw_decode(text, pos)
-        refnets_baseline.append(obj)
-        while pos < len(text) and text[pos] in " \t\r\n":
-            pos += 1
+def pair_netlists(ref: dict, subs: dict) -> dict:
+    """Pair the top circuit of each side, instances by anchored propagation.
 
+    The setup both per-net diff scripts share, in five stages: top-circuit
+    selection (the .SUBCKT with the most X-cards) and instance normalisation
+    (positional X-card nodes -> port names via the leaf header, an X-card
+    target C$VARk pairing as base cell C); cell-type multiset and common-port
+    vocabulary reconciliation (pairing uses only ports both sides name, so
+    extract-only pins stay out of the graph); the pairing-domain membership
+    maps; display-name seeding, where a name seeds only when exactly one
+    extract node carries it AND the full membership profile agrees (anything
+    else is recorded in seed_profile_mismatch / seed_ambiguous and never
+    enters the map); and anchor_pair(). Hard-fails on an X-card whose node
+    count disagrees with its leaf header, a cell-type multiset difference, or
+    a reference port the extract leaf header lacks.
+
+    Returns a dict keyed by the stage outputs: top, top_xcards,
+    target_counts, ext_insts, ref_insts, common_ports, ref_members,
+    ref_net_of, ext_members, ext_net_of, seeds, seed_profile_mismatch,
+    seed_ambiguous, paired, netmap, rev, rounds, rev_inst_map.
+    """
     top = max(subs, key=lambda n: len(subs[n]["xcards"]))
     top_xcards = subs[top]["xcards"]
     target_counts = collections.Counter(card[-1] for card in top_xcards)
@@ -439,7 +449,39 @@ def main() -> int:
         ref_insts, ref_net_of, ext_insts, ext_net_of, seeds)
     rev_inst_map = {v: k for k, v in paired.items()}
 
-    # --- net correspondence over paired instances ---------------------------------
+    return {
+        "top": top, "top_xcards": top_xcards, "target_counts": target_counts,
+        "ext_insts": ext_insts, "ref_insts": ref_insts,
+        "common_ports": common_ports,
+        "ref_members": ref_members, "ref_net_of": ref_net_of,
+        "ext_members": ext_members, "ext_net_of": ext_net_of,
+        "seeds": seeds, "seed_profile_mismatch": seed_profile_mismatch,
+        "seed_ambiguous": seed_ambiguous,
+        "paired": paired, "netmap": netmap, "rev": rev, "rounds": rounds,
+        "rev_inst_map": rev_inst_map,
+    }
+
+
+def correspond_nets(ref_members, ref_net_of, ext_members, ext_net_of, paired) -> dict:
+    """Classify net correspondence over paired instances by pin membership.
+
+    A reference net and an extract node correspond when their keys -- the
+    sorted (port, paired instance) terminals each touches -- are equal. A key
+    held by exactly one net on each side is a 1:1 match; a reference key with
+    no extract holder is a reference net without counterpart, and an extract
+    key with no reference holder is an extract net without counterpart. A key
+    held by several nets on one side against the other is classified by the
+    nets the shared terminals touch: two or more is a split (reference side)
+    or a merge (extract side), exactly one is a partial. Nets on unpaired
+    instances only have an empty key and are skipped here; the caller reports
+    them from ref_key / ext_key.
+
+    Returns a dict keyed ref_key, ext_key, ref_by_key, ext_by_key,
+    matched_pairs, splits, merges, partials, ref_unpaired_membership,
+    ext_unpaired_membership.
+    """
+    rev_inst_map = {v: k for k, v in paired.items()}
+
     def ref_key(net: str):
         return tuple(sorted((p, paired[i]) for i, p in ref_members[net] if i in paired))
 
@@ -508,6 +550,61 @@ def main() -> int:
                 partials.append({"reference": sorted(touched), "layout": node[1],
                                  "paired_terminals": sum(1 for i, _ in ext_members[node]
                                                          if i in rev_inst_map)})
+
+    return {
+        "ref_key": ref_key, "ext_key": ext_key,
+        "ref_by_key": ref_by_key, "ext_by_key": ext_by_key,
+        "matched_pairs": matched_pairs, "splits": splits, "merges": merges,
+        "partials": partials,
+        "ref_unpaired_membership": ref_unpaired_membership,
+        "ext_unpaired_membership": ext_unpaired_membership,
+    }
+
+
+def main() -> int:
+    ref = parse_verilog(REFERENCE)
+    subs = parse_spice(EXTRACT)
+    report = json.load(open(REPORT))
+    dec = json.JSONDecoder()
+    text = open(REFNETS).read().strip()
+    refnets_baseline = []
+    pos = 0
+    while pos < len(text):
+        obj, pos = dec.raw_decode(text, pos)
+        refnets_baseline.append(obj)
+        while pos < len(text) and text[pos] in " \t\r\n":
+            pos += 1
+
+    pairing = pair_netlists(ref, subs)
+    top = pairing["top"]
+    top_xcards = pairing["top_xcards"]
+    target_counts = pairing["target_counts"]
+    ext_insts = pairing["ext_insts"]
+    ref_insts = pairing["ref_insts"]
+    common_ports = pairing["common_ports"]
+    ref_members = pairing["ref_members"]
+    ref_net_of = pairing["ref_net_of"]
+    ext_members = pairing["ext_members"]
+    ext_net_of = pairing["ext_net_of"]
+    seeds = pairing["seeds"]
+    seed_profile_mismatch = pairing["seed_profile_mismatch"]
+    seed_ambiguous = pairing["seed_ambiguous"]
+    paired = pairing["paired"]
+    netmap = pairing["netmap"]
+    rev = pairing["rev"]
+    rounds = pairing["rounds"]
+
+    # --- net correspondence over paired instances ---------------------------------
+    corr = correspond_nets(ref_members, ref_net_of, ext_members, ext_net_of, paired)
+    ref_key = corr["ref_key"]
+    ext_key = corr["ext_key"]
+    ext_by_key = corr["ext_by_key"]
+    matched_pairs = corr["matched_pairs"]
+    splits = corr["splits"]
+    merges = corr["merges"]
+    partials = corr["partials"]
+    ref_unpaired_membership = corr["ref_unpaired_membership"]
+    ext_unpaired_membership = corr["ext_unpaired_membership"]
 
     ref_empty = [net for net in ref_members if not ref_key(net)]
     ref_empty_unpaired_only = [net for net in ref_empty if ref_members[net]]
