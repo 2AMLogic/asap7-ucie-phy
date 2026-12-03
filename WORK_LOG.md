@@ -7,6 +7,10 @@ triage role; entries are newest first.
 
 ### 2026-12-03
 
+- **Issue #369** (closed): slice_routed.r13.refnets.py finish() produces non-deterministic of_which_port_bits on assign-aliased nets
+- **PR #370**: fix: classify assign equivalence classes by port root in refnets
+- **Issue #366** (closed): Reuse r13 netdiff Verilog and SPICE parsers in slice_routed.r13.refnets.py
+- **PR #367**: refactor: reuse r13 netdiff parsers in refnets via a pin-occurrence counter
 - **Issue #362** (closed): netdiff: non-matched net-correspondence buckets are unreachable after a successful anchor_pair, so the r18 bijection self-check clause cannot fail
 - **PR #365**: fix: make the r18 netdiff bijection self-check an uncounted guard
 - **Issue #359** (closed): Reuse synthesis and STA PDK staging in the constraint sweep
