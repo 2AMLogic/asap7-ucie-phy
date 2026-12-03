@@ -71,6 +71,7 @@ def finish(path: str, fmt: str, top: str | None, instances: int,
     pins: collections.Counter[str] = collections.Counter()
     for name, n in cell_pins.items():
         pins[find(name)] += n
+    port_roots = {find(p) for p in ports}
 
     def canon_count(pred) -> tuple[int, int]:
         total = portbits = 0
@@ -81,7 +82,7 @@ def finish(path: str, fmt: str, top: str | None, instances: int,
                 continue
             seen.add(root)
             total += 1
-            if name in ports:
+            if root in port_roots:
                 portbits += 1
         return total, portbits
 
