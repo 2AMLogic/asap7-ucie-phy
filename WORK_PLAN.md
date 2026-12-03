@@ -1,10 +1,10 @@
 # Work Plan
 
-Roadmap generated from current GitHub label state by the Guide triage role.
+The Guide generates this backlog snapshot from GitHub labels. See the [roadmap](ROADMAP.md) for project priorities.
 Edit only outside the markers.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T20:59:58Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T23:54:51Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -53,7 +53,6 @@ _None._
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
 - **#348**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
-- **#354**: chore(loom): resync installed Loom to v0.20.69
 
 ## Proposed
 
@@ -67,6 +66,7 @@ Issues carrying `loom:curated`.
 
 - **#134**: Consolidate the two cocotb runners in verification/ (run.sh + runner.py duplicate functional_verification.sh) *(hermit)* *(held)*
 - **#289**: Remove Cell.render_osdi() in design/gen_cells.py: unify all four design/sim/*.osdi.sp files on design/sim/regen.py *(hermit)* *(held)*
+- **#359**: Reuse synthesis and STA PDK staging in the constraint sweep *(hermit)*
 
 ## Epics
 
@@ -83,8 +83,8 @@ _None._
 | In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 3 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 2 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 3 |
-| Architect / Hermit proposals | 2 |
+| Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
