@@ -103,7 +103,8 @@ GUIDE_WHOLE_REGION_EOF
 # from the installed Guide in fixture order (the helpers update_work_plan
 # calls, then update_work_plan itself), so after a resync the rule table and
 # the two-render assertions below exercise the renderer the repo carries.
-installed="$repo/.loom/roles/guide.md"
+resolver="$script_dir/work-plan-renderer.sh"
+installed="$(bash "$resolver" "$repo/.loom/roles")" || exit 1
 stamp_fns=(plan_stamp_line strip_plan_stamp splice_plan_body update_work_plan)
 guide_fn() { # guide_fn GUIDE FUNCTION -> definition, empty when absent
   [[ -f "$1" ]] || return 0
@@ -289,14 +290,15 @@ check "an earlier preview_old_body pipeline is ignored" "$guide_preview" 1 "$pla
 check "an escaped pipe is a command argument" "$guide_quoted_pipe" 1 "$plan_stamped" "rule: whole-region"
 check "a real final stage with a trailing comment is recognized" "$guide_stamp_comment" 0 "$plan_stamped" "rule: stamp-aware"
 check "the old_body pipeline through strip_plan_stamp selects the stamp-aware rule" "$guide_stamp" 0 "$plan_stamped" "rule: stamp-aware"
-if [[ -f "$installed" ]]; then
-  out="$(GUIDE_MD="$installed" bash "$gate" "$plan_plain" 2>&1)"; rc=$?
-  if [[ "$rc" == 0 && "$out" == "rule: "* && "$out" != *WARNING* ]]; then
-    ok "the installed Guide selects a rule without falling back"
-  else
-    ko "the installed Guide selects a rule without falling back" "rc=$rc: $out"
-  fi
-fi
+check "the guard discovers the installed stamp-aware renderer" "" 0 "$plan_stamped" "rule: stamp-aware"
+
+roles="$tmp/roles"; mkdir "$roles"
+cp "$guide_stamp" "$roles/guide.md"
+assert_eq "monolithic Guide supplies the renderer" "$(bash "$resolver" "$roles")" "$roles/guide.md"
+echo '# See update_work_plan() {' > "$roles/guide-documents.md"
+assert_eq "a reference in the documents role leaves the monolithic renderer active" "$(bash "$resolver" "$roles")" "$roles/guide.md"
+cp "$guide_whole" "$roles/guide-documents.md"
+assert_eq "split Guide supplies the renderer even when it uses the whole-region rule" "$(bash "$resolver" "$roles")" "$roles/guide-documents.md"
 
 # --- Each Guide's own comparison over two renders. The forge and daemon edges
 # are function doubles inside tick(): the splice verb replaces the marker
