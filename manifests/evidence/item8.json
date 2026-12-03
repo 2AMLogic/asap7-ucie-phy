@@ -17,14 +17,14 @@
         "role": "report",
         "path": "verification/characterization-report.md",
         "passed": true,
-        "content_hash": "sha256:c66a6bfc2832d2ed7f7fe48d1025e193fc0a30fbf7193ea647864de5c7571a17"
+        "content_hash": "sha256:07019760c6b24ebd4e2290bca9709235a2d8484b0b5da76eb429e2987e5a084b"
       },
       {
         "check": "present",
         "role": "evidence",
-        "path": "evidence/item1.r14.json",
+        "path": "evidence/item1.r15.json",
         "passed": true,
-        "content_hash": "sha256:8f4be2270ef8ffc9098b9b7b2a8be1db0ebb2be05b47560e2b4eb1854ad0c865"
+        "content_hash": "sha256:daab73b8e5a626bba1927c92039e345a50011444291d50c10e59f818cdfab8f0"
       },
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "spec_row",
         "row": "s1-clock-lanes",
         "envelopes": [
-          "evidence/item1.r14.json",
+          "evidence/item1.r15.json",
           "evidence/item2.r13.json"
         ],
         "passed": true
@@ -83,7 +83,7 @@
         "role": "spec_row",
         "row": "s1-data-lanes",
         "envelopes": [
-          "evidence/item1.r14.json",
+          "evidence/item1.r15.json",
           "evidence/item2.r13.json"
         ],
         "passed": true
@@ -93,7 +93,7 @@
         "role": "spec_row",
         "row": "s1-spare-lanes",
         "envelopes": [
-          "evidence/item1.r14.json",
+          "evidence/item1.r15.json",
           "evidence/item2.r13.json"
         ],
         "passed": true
@@ -121,7 +121,7 @@
         "role": "spec_row",
         "row": "s2-serialization-ratio",
         "envelopes": [
-          "evidence/item1.r14.json",
+          "evidence/item1.r15.json",
           "sta/slice.sta.r9.report.json"
         ],
         "passed": true
@@ -201,7 +201,7 @@
         "role": "spec_row",
         "row": "s4-drawn-cells",
         "envelopes": [
-          "evidence/item1.r14.json",
+          "evidence/item1.r15.json",
           "evidence/item2.r13.json",
           "evidence/item4-lvs/tx_cell.r3.report.json"
         ],
@@ -212,7 +212,7 @@
         "role": "spec_row",
         "row": "s4-serializer-boundary",
         "envelopes": [
-          "evidence/item1.r14.json",
+          "evidence/item1.r15.json",
           "evidence/item4-lvs/slice_routed.r20.report.json",
           "evidence/item4-lvs/tx_cell.r3.report.json",
           "sta/slice.sta.r9.report.json"
@@ -260,7 +260,7 @@
       {
         "check": "command",
         "role": "freshness",
-        "target": "evidence/item1.r14.json",
+        "target": "evidence/item1.r15.json",
         "argv": [
           "klt",
           "signoff",
@@ -269,7 +269,7 @@
           "--inventory",
           "attest/item1.r9.json",
           "--check",
-          "evidence/item1.r14.json"
+          "evidence/item1.r15.json"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -468,7 +468,7 @@
         "path": "manifests/attest/item8.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:5efada9f3f773135d2c16fa59082365c472a38c951a3f217c46c7e323e9e8abf"
+      "content_hash": "sha256:70c41b96d985d02c47616c757163edee8dc157935962dc08fc70aa7d93aa20cd"
     }
   }
 }

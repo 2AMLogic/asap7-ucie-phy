@@ -85,6 +85,27 @@ def read_members(archive):
     return libs, others
 
 
+def stage_pdk(root, libs, others):
+    """Stage the PDK root handed to `klt sta` (shared with design/synth/variant_sweep.py): one
+    merged Liberty per corner under lib/, the cell and tech LEFs under lef/, and a klt-pdk.json
+    descriptor naming them. `libs` and `others` come from read_members; `root` need not exist yet."""
+    (root / "lib").mkdir(parents=True)
+    (root / "lef").mkdir()
+    liberty = {}
+    for c in CORNERS:
+        (root / "lib" / f"asap7sc7p5t_rvt_{c}.lib").write_text(L.merged({g: libs[(c, g)] for g in L.GROUPS}))
+        liberty[c.lower()] = f"lib/asap7sc7p5t_rvt_{c}.lib"
+    views = {}
+    for key, name in LEFS.items():
+        (root / "lef" / pathlib.Path(name).name).write_bytes(others[name])
+        views[key] = f"lef/{pathlib.Path(name).name}"
+    views["tech_lef"] = {"nom": views["tech_lef"]}
+    (root / "klt-pdk.json").write_text(json.dumps({
+        "schema_version": 1, "variant": "asap7",
+        "liberty": {"asap7sc7p5t_rvt": liberty},
+        "views": {"asap7sc7p5t_rvt": views}}))
+
+
 def operating_conditions(libs):
     rec = {}
     for c in CORNERS:
@@ -140,21 +161,7 @@ def main():
         scratch = pathlib.Path(tmp)
         libs, others = read_members(L.fetch(scratch, args.pdk_archive))
         root = scratch / "pdk"
-        (root / "lib").mkdir(parents=True)
-        (root / "lef").mkdir()
-        liberty = {}
-        for c in CORNERS:
-            (root / "lib" / f"asap7sc7p5t_rvt_{c}.lib").write_text(L.merged({g: libs[(c, g)] for g in L.GROUPS}))
-            liberty[c.lower()] = f"lib/asap7sc7p5t_rvt_{c}.lib"
-        views = {}
-        for key, name in LEFS.items():
-            (root / "lef" / pathlib.Path(name).name).write_bytes(others[name])
-            views[key] = f"lef/{pathlib.Path(name).name}"
-        views["tech_lef"] = {"nom": views["tech_lef"]}
-        (root / "klt-pdk.json").write_text(json.dumps({
-            "schema_version": 1, "variant": "asap7",
-            "liberty": {"asap7sc7p5t_rvt": liberty},
-            "views": {"asap7sc7p5t_rvt": views}}))
+        stage_pdk(root, libs, others)
         cp = subprocess.run(
             shlex.split(os.environ.get("KLT", "klt")) + ["sta", str(REQUEST),
              "--pdk-root", str(root), "--format", "json"],

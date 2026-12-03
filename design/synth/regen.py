@@ -42,6 +42,21 @@ def _load_lambdapdk():
 L = _load_lambdapdk()
 
 
+def stage_pdk(root, archive):
+    """Stage the PDK root handed to `klt synthesize` (shared with variant_sweep.py): the five RVT
+    TT cell groups of `archive` merged into lib/asap7sc7p5t_rvt_TT.lib with the area repair below
+    applied, and a klt-pdk.json descriptor naming it. `root` need not exist yet."""
+    (root / "lib").mkdir(parents=True)
+    # 37 INVBUF cells ship `area : <x>` with no terminating `;`. ABC and Yosys accept it,
+    # but klt's cell-list reader stops at the first such cell, so it sees 43 of 202 cells and
+    # rejects `abc_constr.driving_cell`. Scratch copy only; no value changes.
+    liberty = re.sub(r"^area : ([0-9.]+)$", r"area : \1;", L.merged_liberty(archive), flags=re.M)
+    (root / "lib" / "asap7sc7p5t_rvt_TT.lib").write_text(liberty)
+    (root / "klt-pdk.json").write_text(json.dumps({
+        "schema_version": 1, "variant": "asap7",
+        "liberty": {"asap7sc7p5t_rvt": {"tt": "lib/asap7sc7p5t_rvt_TT.lib"}}}))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdk-archive")
@@ -51,15 +66,7 @@ def main():
         scratch = pathlib.Path(tmp)
         archive = L.fetch(scratch, args.pdk_archive)
         root = scratch / "pdk"
-        (root / "lib").mkdir(parents=True)
-        # 37 INVBUF cells ship `area : <x>` with no terminating `;`. ABC and Yosys accept it,
-        # but klt's cell-list reader stops at the first such cell, so it sees 43 of 202 cells and
-        # rejects `abc_constr.driving_cell`. Scratch copy only; no value changes.
-        liberty = re.sub(r"^area : ([0-9.]+)$", r"area : \1;", L.merged_liberty(archive), flags=re.M)
-        (root / "lib" / "asap7sc7p5t_rvt_TT.lib").write_text(liberty)
-        (root / "klt-pdk.json").write_text(json.dumps({
-            "schema_version": 1, "variant": "asap7",
-            "liberty": {"asap7sc7p5t_rvt": {"tt": "lib/asap7sc7p5t_rvt_TT.lib"}}}))
+        stage_pdk(root, archive)
         req = json.loads(REQUEST.read_text())
         req["sources"] = [str((HERE / s).resolve()) for s in req["sources"]]
         req["outputs"] = {"dir": str(scratch / "run")}
