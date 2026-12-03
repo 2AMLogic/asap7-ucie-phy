@@ -3,10 +3,11 @@ r"""r13 trace, per-net diff: structural correspondence of the committed r13
 extract against the committed reference, by pin membership rather than by
 display name.
 
-This extends slice_routed.r13.refnets.py: the same netlist parsers, kept as
-pairable instances with named port connections, plus an anchor-propagated
-pairing pass and a report-side identity census. It consumes only committed
-artifacts:
+This extends slice_routed.r13.refnets.py, which loads the netlist parsers
+below from this module by file path: the parsers return pairable instances
+with named port connections plus a counter of every pin occurrence (the
+refnets view), and this script adds an anchor-propagated pairing pass and a
+report-side identity census. It consumes only committed artifacts:
 
 - evidence/item4-lvs/slice_routed.r13.extract.v   (klt extract output, r13)
 - layout/slice_routed.v                           (the reference r13 used)
@@ -112,7 +113,12 @@ def expand(name: str, msb: str | None, lsb: str | None) -> list[str]:
 
 
 def parse_verilog(path: str) -> dict:
-    """Module slice: port bits, nets, and instances with named connections."""
+    """Module slice: port bits, nets, instances with named connections, and
+    a per-net count of every pin occurrence.
+
+    A comma-separated connection contributes each of its tokens to the
+    count, while the per-port map keeps only the last token.
+    """
     text = re.sub(r"//[^\n]*", "", open(path).read())
     stmts = [s.strip() for s in text.split(";") if s.strip()]
 
@@ -124,6 +130,7 @@ def parse_verilog(path: str) -> dict:
     module = None
     instances: list[dict] = []
     connectionless = 0
+    cell_pins: collections.Counter[str] = collections.Counter()
 
     def canon(name: str) -> str:
         return name[1:].rstrip() if name.startswith("\\") else name
@@ -159,6 +166,7 @@ def parse_verilog(path: str) -> dict:
                     for part in netexpr.split(","):
                         name = canon(part.strip())
                         if name:
+                            cell_pins[name] += 1
                             conn[port] = name
                             nets.add(name)
                 if conn:
@@ -170,7 +178,8 @@ def parse_verilog(path: str) -> dict:
 
     return {"module": module, "ports": ports, "nets": nets,
             "assigns": assigns, "instances": instances,
-            "connectionless_instances": connectionless}
+            "connectionless_instances": connectionless,
+            "cell_pins": cell_pins}
 
 
 def parse_spice(path: str) -> dict:

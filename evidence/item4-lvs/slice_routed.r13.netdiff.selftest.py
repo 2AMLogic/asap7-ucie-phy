@@ -17,11 +17,21 @@ name rejected as a seed because its membership profile disagrees, a 1:1
 correspondence, a split net filed as without counterpart on both sides, and
 the shared-key partial branch the r18 copy had dropped (dead on every
 committed input, so its maps are built by hand).
+
+Also exercises the refnets entry point over the shared parsers, which
+slice_routed.r13.refnets.py loads from this module by file path instead of
+carrying its own copies: the pin-occurrence counter beside the per-port
+pairing map (a comma-separated connection tallies every token, the map keeps
+the last), a matched empty port as an instance with zero pins, a bare
+instance as none, the SPICE top chosen by eligible X-cards, and the absence
+of a second parser in refnets.
 Run: python3 -I slice_routed.r13.netdiff.selftest.py
 """
+import collections
 import importlib.util
 import os
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -31,7 +41,50 @@ _spec = importlib.util.spec_from_file_location(
 netdiff = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(netdiff)
 
+_refnets_spec = importlib.util.spec_from_file_location(
+    "refnets_under_test",
+    os.path.join(HERE, "slice_routed.r13.refnets.py"))
+refnets = importlib.util.module_from_spec(_refnets_spec)
+_refnets_spec.loader.exec_module(refnets)
+
 T = "slice"  # SPICE nodes are namespaced per .SUBCKT; fixtures use one
+
+CONCAT = "module m;\n  input a, b;\n  CELL u (.A({a,b}));\nendmodule\n"
+EMPTY_PORT = "module m;\n  input a;\n  CELL u (.A());\nendmodule\n"
+BARE = "module m;\n  CELL u ();\nendmodule\n"
+SPICE_PROBE = (
+    "* probe\n"
+    ".SUBCKT leaf A Y VDD VSS\n"
+    "M1 A Y VDD VSS nch\n"
+    ".ENDS leaf\n"
+    "\n"
+    ".SUBCKT top a y vdd vss\n"
+    "X$1 a n1 vdd vss leaf\n"
+    "X$2 n1 y vdd vss\n"
+    "+ leaf\n"
+    "Xbad leaf\n"
+    "M9 a y vdd vss nch\n"
+    ".ENDS top\n")
+
+COUNT_FIELDS = (
+    "format", "top", "instances", "nets_total", "port_bits",
+    "assign_statements", "nets_with_exactly_one_cell_pin",
+    "of_which_port_bits", "nets_with_exactly_two_cell_pins",
+    "nets_with_zero_cell_pins", "zero_pin_of_which_port_bits",
+    "rx_clk_cell_pins")
+
+
+def materialize(tmp, files):
+    paths = {}
+    for name, text in files.items():
+        paths[name] = os.path.join(tmp, name)
+        with open(paths[name], "w") as fh:
+            fh.write(text)
+    return paths
+
+
+def counts(result):
+    return tuple(result[k] for k in COUNT_FIELDS)
 
 
 def inst(name, base, **conn):
@@ -275,6 +328,66 @@ def case_correspond_nets_shared_key_partial():
                "partials=%r" % (c.get("partials"),))
 
 
+def case_parser_pin_occurrences():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = materialize(tmp, {"concat.v": CONCAT, "empty.v": EMPTY_PORT,
+                              "bare.v": BARE})
+        c = netdiff.parse_verilog(p["concat.v"])
+        e = netdiff.parse_verilog(p["empty.v"])
+        b = netdiff.parse_verilog(p["bare.v"])
+    ok = c["cell_pins"] == collections.Counter({"{a": 1, "b}": 1})
+    ok &= [i["conn"] for i in c["instances"]] == [{"A": "b}"}]
+    ok &= c["connectionless_instances"] == 0
+    ok &= e["cell_pins"] == collections.Counter() and e["instances"] == []
+    ok &= e["connectionless_instances"] == 1
+    ok &= b["cell_pins"] == collections.Counter() and b["instances"] == []
+    ok &= b["connectionless_instances"] == 0
+    return run("parse_verilog: every pin occurrence counted", ok,
+               "concat cell_pins=%r conn=%r; empty cell_pins=%r instances=%r "
+               "connectionless=%r; bare instances=%r connectionless=%r" % (
+                   c["cell_pins"], [i["conn"] for i in c["instances"]],
+                   e["cell_pins"], e["instances"], e["connectionless_instances"],
+                   b["instances"], b["connectionless_instances"]))
+
+
+def case_refnets_verilog_fixtures():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = materialize(tmp, {"concat.v": CONCAT, "empty.v": EMPTY_PORT,
+                              "bare.v": BARE})
+        c = refnets.parse_verilog(p["concat.v"])
+        e = refnets.parse_verilog(p["empty.v"])
+        b = refnets.parse_verilog(p["bare.v"])
+    ok = counts(c) == ("verilog", "m", 1, 4, 2, 0, 2, 0, 0, 2, 2, 0)
+    ok &= counts(e) == ("verilog", "m", 1, 1, 1, 0, 0, 0, 0, 1, 1, 0)
+    ok &= counts(b) == ("verilog", "m", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    return run("refnets parse_verilog: Champion fixtures", ok,
+               "concat=%r empty=%r bare=%r" % (counts(c), counts(e), counts(b)))
+
+
+def case_refnets_spice_top_selection():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = materialize(tmp, {"probe.spice": SPICE_PROBE})
+        r = refnets.parse_spice(p["probe.spice"])
+        subs = netdiff.parse_spice(p["probe.spice"])
+    ok = counts(r) == ("spice", "top", 2, 5, 4, 0, 2, 2, 3, 0, 0, 0)
+    ok &= list(subs) == ["leaf", "top"]
+    ok &= subs["top"]["xcards"] == [
+        ["X$1", "a", "n1", "vdd", "vss", "leaf"],
+        ["X$2", "n1", "y", "vdd", "vss", "leaf"],
+        ["Xbad", "leaf"]]
+    ok &= subs["top"]["mcards"] == [["M9", "a", "y", "vdd", "vss", "nch"]]
+    ok &= subs["leaf"] == {"ports": ["A", "Y", "VDD", "VSS"], "xcards": [],
+                           "mcards": [["M1", "A", "Y", "VDD", "VSS", "nch"]]}
+    return run("refnets parse_spice: top by eligible X-cards", ok,
+               "refnets=%r subs=%r" % (counts(r), subs))
+
+
+def case_refnets_has_no_second_parser():
+    carried = [n for n in ("DECL", "ASSIGN", "expand") if hasattr(refnets, n)]
+    return run("refnets: duplicate parsers removed", not carried,
+               "carried=%r" % (carried,))
+
+
 def main():
     print("slice_routed.r13.netdiff pairing invariants:")
     allok = case_collision_defers_both()
@@ -288,6 +401,11 @@ def main():
     allok &= case_correspond_nets_1to1()
     allok &= case_correspond_nets_split_unpaired()
     allok &= case_correspond_nets_shared_key_partial()
+    print("refnets view of the shared parsers:")
+    allok &= case_parser_pin_occurrences()
+    allok &= case_refnets_verilog_fixtures()
+    allok &= case_refnets_spice_top_selection()
+    allok &= case_refnets_has_no_second_parser()
     print("selftest: %s" % ("PASS" if allok else "FAIL"))
     return 0 if allok else 1
 

@@ -15,7 +15,14 @@ Counting domain, stated explicitly:
 - vector ports/wires are expanded into one net per bit.
 - `assign` aliasing, if a netlist contains any, is reported and its member
   nets are unioned before counting. SPICE has no assigns.
-- the SPICE top circuit is the .SUBCKT with the most X-cards.
+- the SPICE top circuit is the .SUBCKT with the most X-cards (at least three
+  tokens once continuation lines are joined).
+
+The parsers are slice_routed.r13.netdiff.py's, loaded by file path; this
+script only counts, over that parser's pin-occurrence counter and instance
+list (the netdiffs pair on a per-port map that keeps a connection's last
+token, the counter keeps every token). A matched empty named port is an
+instance with zero pins; an instance with no named port is none.
 
 Usage: python3 slice_routed.r13.refnets.py <netlist> [<netlist2> ...]
 Writes one JSON object per netlist to stdout.
@@ -24,20 +31,24 @@ Writes one JSON object per netlist to stdout.
 from __future__ import annotations
 
 import collections
+import importlib.util
 import json
+import os
 import re
 import sys
 
-DECL = re.compile(r"^\s*(input|output|inout|wire)\b\s*(?:\[\s*(\d+)\s*:\s*(\d+)\s*\]\s*)?(.+?)$", re.S)
-ASSIGN = re.compile(r"^\s*assign\s+([^=;]+?)\s*=\s*([^;]+?)$", re.S)
+HERE = os.path.dirname(os.path.abspath(__file__))
+R13_NETDIFF = os.path.join(HERE, "slice_routed.r13.netdiff.py")
 
 
-def expand(name: str, msb: str | None, lsb: str | None) -> list[str]:
-    if msb is None:
-        return [name]
-    hi, lo = int(msb), int(lsb)
-    step = -1 if hi >= lo else 1
-    return [f"{name}[{i}]" for i in range(hi, lo + step, step)]
+def _load_r13():
+    spec = importlib.util.spec_from_file_location("netdiff_r13", R13_NETDIFF)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_R13 = _load_r13()
 
 
 def finish(path: str, fmt: str, top: str | None, instances: int,
@@ -96,114 +107,28 @@ def finish(path: str, fmt: str, top: str | None, instances: int,
 
 
 def parse_verilog(path: str) -> dict:
-    text = re.sub(r"//[^\n]*", "", open(path).read())
-    stmts = [s.strip() for s in text.split(";") if s.strip()]
-
-    ports: set[str] = set()
-    nets: set[str] = set()
-    assigns: list[tuple[str, str]] = []
-    conn_re = re.compile(r"\.\s*([A-Za-z_][\w$]*)\s*\(\s*([^()]*?)\s*\)")
-    inst_re = re.compile(r"^\s*([A-Za-z_][\w$]*)\s+([\\]?[\w$.\[\]/<>]+)\s*\((.*)\)$", re.S)
-    instances = 0
-    cell_pins: collections.Counter[str] = collections.Counter()
-    module = None
-
-    for s in stmts:
-        if module is None and s.startswith("module"):
-            module = s.split()[1] if len(s.split()) > 1 else None
-            continue
-        m = DECL.match(s)
-        if m and not s.startswith(("module", "endmodule")):
-            kind, msb, lsb, names = m.group(1), m.group(2), m.group(3), m.group(4)
-            # comma-separated identifier list; escaped ids keep their trailing space
-            for name in [n.strip() for n in names.split(",")]:
-                if name.startswith("\\"):
-                    name = name[1:].rstrip()
-                bits = expand(name, msb, lsb)
-                nets.update(bits)
-                if kind in ("input", "output", "inout"):
-                    ports.update(bits)
-            continue
-        m = ASSIGN.match(s)
-        if m:
-            lhs = m.group(1).strip().lstrip("\\").rstrip()
-            rhs = m.group(2).strip().lstrip("\\").rstrip()
-            assigns.append((lhs, rhs))
-            nets.update((lhs, rhs))
-            continue
-        m = inst_re.match(s)
-        if m and m.group(1) not in ("module", "endmodule"):
-            conns = conn_re.findall(m.group(3))
-            if conns:
-                instances += 1
-                for _port, netexpr in conns:
-                    for part in netexpr.split(","):
-                        name = part.strip().lstrip("\\").rstrip()
-                        if name:
-                            nets.add(name)
-                            cell_pins[name] += 1
-            continue
-
-    return finish(path, "verilog", module, instances, ports, cell_pins, nets, assigns)
+    parsed = _R13.parse_verilog(path)
+    return finish(path, "verilog", parsed["module"],
+                  len(parsed["instances"]) + parsed["connectionless_instances"],
+                  parsed["ports"], parsed["cell_pins"], parsed["nets"],
+                  parsed["assigns"])
 
 
 def parse_spice(path: str) -> dict:
-    # subckts[name] = list of X-card node token lists; ports[name] = header nodes
-    subckts: dict[str, list[list[str]]] = collections.defaultdict(list)
-    ports: dict[str, list[str]] = {}
-    current = None
-    header_open = False  # '+' lines still extend the .SUBCKT port list
-    pending: list[str] = []
-
-    def flush_x() -> None:
-        joined = " ".join(pending).split()
-        if current is not None and len(joined) >= 3:
-            # X<name> <nodes...> <subckt name> -> nodes are the middle tokens
-            subckts[current].append(joined[1:-1])
-
-    for raw in open(path):
-        line = raw.strip()
-        if line.startswith("*") or not line:
-            continue
-        if line.startswith("+"):
-            if header_open and current is not None:
-                ports[current].extend(line[1:].split())
-            else:
-                pending.append(line[1:].strip())
-            continue
-        if pending:
-            flush_x()
-            pending = []
-        low = line.lower()
-        if low.startswith(".subckt"):
-            parts = line.split()
-            current = parts[1]
-            ports[current] = parts[2:]
-            header_open = True
-            continue
-        if low.startswith(".ends"):
-            current = None
-            header_open = False
-            continue
-        if current:
-            header_open = False
-            if line[0] in "Xx":
-                pending.append(line)
-    flush_x()
-
-    # top = the subckt with the most X-cards
-    top = max(subckts, key=lambda name: len(subckts[name]))
+    subs = _R13.parse_spice(path)
+    eligible = {name: [tok for tok in sub["xcards"] if len(tok) >= 3]
+                for name, sub in subs.items()}
+    eligible = {name: cards for name, cards in eligible.items() if cards}
+    top = max(eligible, key=lambda name: len(eligible[name]))
     cell_pins: collections.Counter[str] = collections.Counter()
     nets: set[str] = set()
-    instances = 0
-    for card in subckts[top]:
-        instances += 1
-        for node in card:
+    for tok in eligible[top]:
+        for node in tok[1:-1]:
             nets.add(node)
             cell_pins[node] += 1
-    nets.update(ports[top])
-    return finish(path, "spice", top, instances, set(ports[top]), cell_pins,
-                  nets, [])
+    nets.update(subs[top]["ports"])
+    return finish(path, "spice", top, len(eligible[top]), set(subs[top]["ports"]),
+                  cell_pins, nets, [])
 
 
 def main() -> int:
