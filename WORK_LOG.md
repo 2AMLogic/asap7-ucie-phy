@@ -5,6 +5,15 @@ triage role; entries are newest first.
 
 ## Entries
 
+### 2026-12-03
+
+- **Issue #362** (closed): netdiff: non-matched net-correspondence buckets are unreachable after a successful anchor_pair, so the r18 bijection self-check clause cannot fail
+- **PR #365**: fix: make the r18 netdiff bijection self-check an uncounted guard
+- **Issue #359** (closed): Reuse synthesis and STA PDK staging in the constraint sweep
+- **PR #364**: refactor: share PDK staging recipes between regen scripts and sweep
+- **Issue #361** (closed): Reuse r13 pairing setup and net-correspondence helpers in slice_routed.r18.netdiff.py
+- **PR #363**: refactor: share r13 netdiff pairing setup and net correspondence with the r18 sibling
+
 ### 2026-12-02
 
 - **PR #358**: test: replace exec shims with function doubles in stream selftest
