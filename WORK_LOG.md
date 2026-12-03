@@ -7,6 +7,8 @@ triage role; entries are newest first.
 
 ### 2026-12-03
 
+- **PR #375**: test: read the stamp-aware renderer from the installed Guide
+- **Issue #374** (closed): Exercise the installed stamp-aware Guide renderer in the work-plan self-test
 - **Issue #369** (closed): slice_routed.r13.refnets.py finish() produces non-deterministic of_which_port_bits on assign-aliased nets
 - **PR #370**: fix: classify assign equivalence classes by port root in refnets
 - **Issue #366** (closed): Reuse r13 netdiff Verilog and SPICE parsers in slice_routed.r13.refnets.py
