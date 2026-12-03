@@ -103,7 +103,8 @@ GUIDE_WHOLE_REGION_EOF
 # from the installed Guide in fixture order (the helpers update_work_plan
 # calls, then update_work_plan itself), so after a resync the rule table and
 # the two-render assertions below exercise the renderer the repo carries.
-installed="$repo/.loom/roles/guide.md"
+installed="$repo/.loom/roles/guide-documents.md"
+[[ -f "$installed" ]] || installed="$repo/.loom/roles/guide.md"
 stamp_fns=(plan_stamp_line strip_plan_stamp splice_plan_body update_work_plan)
 guide_fn() { # guide_fn GUIDE FUNCTION -> definition, empty when absent
   [[ -f "$1" ]] || return 0
@@ -289,14 +290,7 @@ check "an earlier preview_old_body pipeline is ignored" "$guide_preview" 1 "$pla
 check "an escaped pipe is a command argument" "$guide_quoted_pipe" 1 "$plan_stamped" "rule: whole-region"
 check "a real final stage with a trailing comment is recognized" "$guide_stamp_comment" 0 "$plan_stamped" "rule: stamp-aware"
 check "the old_body pipeline through strip_plan_stamp selects the stamp-aware rule" "$guide_stamp" 0 "$plan_stamped" "rule: stamp-aware"
-if [[ -f "$installed" ]]; then
-  out="$(GUIDE_MD="$installed" bash "$gate" "$plan_plain" 2>&1)"; rc=$?
-  if [[ "$rc" == 0 && "$out" == "rule: "* && "$out" != *WARNING* ]]; then
-    ok "the installed Guide selects a rule without falling back"
-  else
-    ko "the installed Guide selects a rule without falling back" "rc=$rc: $out"
-  fi
-fi
+check "the default guard recognizes the installed renderer's first-line stamp" "" 0 "$plan_stamped" "rule: stamp-aware"
 
 # --- Each Guide's own comparison over two renders. The forge and daemon edges
 # are function doubles inside tick(): the splice verb replaces the marker

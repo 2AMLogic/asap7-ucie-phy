@@ -17,7 +17,8 @@
 #
 # Test hooks (used by verification/test-check-work-plan-region.sh):
 #   GUIDE_MD  installed Guide role file whose update_work_plan() selects the
-#             rule (default: <repo>/.loom/roles/guide.md). A missing file, or
+#             rule (default: .loom/roles/guide-documents.md, or guide.md on
+#             installations predating the split). A missing file, or
 #             a renderer the guard cannot recognise, falls back to the
 #             stricter whole-region rule.
 # Usage: check-work-plan-region.sh [path/to/WORK_PLAN.md]
@@ -27,7 +28,9 @@ file="${1:-WORK_PLAN.md}"
 start='<!-- guide:plan-body:start -->'
 end='<!-- guide:plan-body:end -->'
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-guide="${GUIDE_MD:-$repo/.loom/roles/guide.md}"
+guide="$repo/.loom/roles/guide-documents.md"
+[[ -f "$guide" ]] || guide="$repo/.loom/roles/guide.md"
+guide="${GUIDE_MD:-$guide}"
 
 [[ -f "$file" ]] || { echo "ERROR: $file not found" >&2; exit 2; }
 
