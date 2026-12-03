@@ -5,6 +5,13 @@ triage role; entries are newest first.
 
 ## Entries
 
+### 2026-12-03
+
+- **PR #364**: refactor: share PDK staging recipes between regen scripts and sweep
+- **PR #363**: refactor: share r13 netdiff pairing setup and net correspondence with the r18 sibling
+- **Issue #359** (closed): Reuse synthesis and STA PDK staging in the constraint sweep
+- **Issue #361** (closed): Reuse r13 pairing setup and net-correspondence helpers in slice_routed.r18.netdiff.py
+
 ### 2026-12-02
 
 - **PR #358**: test: replace exec shims with function doubles in stream selftest
