@@ -8,7 +8,16 @@ unique full-vote match is the same extract index -- must defer every claimant
 instead of committing one arbitrarily or both, a deferred claimant must still
 pair on a later round once more nets are mapped, and the post-fixpoint
 injectivity guard must reject a map that points two reference names at one
-extract instance. Run: python3 -I slice_routed.r13.netdiff.selftest.py
+extract instance.
+
+Also exercises the two helpers the r18 sibling imports instead of copying
+(pair_netlists and correspond_nets), by calling the production functions: the
+five setup stages end to end on a netlist unlike the committed one, a display
+name rejected as a seed because its membership profile disagrees, a 1:1
+correspondence, a split net filed as without counterpart on both sides, and
+the shared-key partial branch the r18 copy had dropped (dead on every
+committed input, so its maps are built by hand).
+Run: python3 -I slice_routed.r13.netdiff.selftest.py
 """
 import importlib.util
 import os
@@ -130,6 +139,142 @@ def case_injective_guard():
     return run("non_injective_rejected", ok, repr(caught))
 
 
+def clean_netlist():
+    """A two-instance netlist shaped like the parsers' output: a $VAR variant
+    instantiated as its base cell on the reference side, extract-only VDD/VSS
+    pins the reference does not name, and one two-terminal net."""
+    ref = {"module": "slice", "ports": {"a", "y"}, "nets": set(), "assigns": [],
+           "instances": [
+               {"cell": "BUF", "name": "u1", "conn": {"A": "a", "Y": "n1"}},
+               {"cell": "INV", "name": "u2", "conn": {"A": "n1", "Y": "y"}}],
+           "connectionless_instances": 0}
+    leaf = {"ports": ["A", "Y", "VDD", "VSS"], "xcards": [], "mcards": []}
+    subs = {
+        "slice": {"ports": ["a", "y", "VDD", "VSS"], "mcards": [], "xcards": [
+            ["X$1", "a", "n1", "VDD", "VSS", "BUF$VAR1"],
+            ["X$2", "n1", "y", "VDD", "VSS", "INV"]]},
+        "BUF": leaf, "BUF$VAR1": leaf, "INV": leaf,
+    }
+    return ref, subs
+
+
+def case_pair_netlists():
+    # The five shared setup stages, each output pinned: top selection, the
+    # variant instantiating as its base cell, the extract-only pins kept out
+    # of the pairing domain, the membership maps, display-name seeding, and
+    # the anchored pairing (rounds reads 2 as in the uncontested case above).
+    p = netdiff.pair_netlists(*clean_netlist())
+    ok = p["top"] == "slice" and dict(p["target_counts"]) == {"BUF$VAR1": 1, "INV": 1}
+    ok &= p["ext_insts"][0]["base"] == "BUF" and p["ext_insts"][0]["cell"] == "BUF$VAR1"
+    ok &= p["ext_insts"][0]["conn"] == {"a": (T, "a"), "y": (T, "n1"),
+                                        "vdd": (T, "VDD"), "vss": (T, "VSS")}
+    ok &= p["common_ports"] == {"BUF": {"a", "y"}, "INV": {"a", "y"}}
+    ok &= dict(p["ref_members"]) == {"a": [("u1", "a")],
+                                     "n1": [("u1", "y"), ("u2", "a")],
+                                     "y": [("u2", "y")]}
+    ok &= p["ref_net_of"] == {"u1": {"a": "a", "y": "n1"}, "u2": {"a": "n1", "y": "y"}}
+    ok &= p["ext_net_of"][1] == {"a": (T, "n1"), "y": (T, "y")}
+    ok &= p["seeds"] == {"a": (T, "a"), "n1": (T, "n1"), "y": (T, "y")}
+    ok &= p["seed_profile_mismatch"] == [] and p["seed_ambiguous"] == []
+    ok &= p["paired"] == {"u1": 0, "u2": 1} and p["rev_inst_map"] == {0: "u1", 1: "u2"}
+    ok &= p["rounds"] == 2
+    ok &= p["netmap"] == {"a": (T, "a"), "n1": (T, "n1"), "y": (T, "y")}
+    ok &= p["rev"] == {(T, "a"): "a", (T, "n1"): "n1", (T, "y"): "y"}
+    return run("pair_netlists: stages end to end", ok,
+               "paired=%r seeds=%r" % (p.get("paired"), p.get("seeds")))
+
+
+def case_pair_netlists_seed_profile_mismatch():
+    # A display name seeds only when the full membership profile agrees. n1
+    # and n2 each name exactly one extract node, but u2's A and Y are shorted
+    # onto n2 in the extract, so both are recorded as profile mismatches,
+    # neither seeds, and pairing proceeds from the accepted seed alone: u1
+    # pairs, u2 has no candidate and stays unpaired.
+    ref = {"module": "slice", "ports": {"a"}, "nets": set(), "assigns": [],
+           "instances": [
+               {"cell": "BUF", "name": "u1", "conn": {"A": "a", "Y": "n1"}},
+               {"cell": "BUF", "name": "u2", "conn": {"A": "n1", "Y": "n2"}}],
+           "connectionless_instances": 0}
+    subs = {"slice": {"ports": ["a"], "mcards": [], "xcards": [
+                ["X$1", "a", "n1", "VDD", "VSS", "BUF"],
+                ["X$2", "n2", "n2", "VDD", "VSS", "BUF"]]},
+            "BUF": {"ports": ["A", "Y", "VDD", "VSS"], "xcards": [], "mcards": []}}
+    p = netdiff.pair_netlists(ref, subs)
+    ok = p["seed_profile_mismatch"] == ["n1", "n2"] and p["seeds"] == {"a": (T, "a")}
+    ok &= p["paired"] == {"u1": 0} and p["rounds"] == 2
+    ok &= p["netmap"] == {"a": (T, "a"), "n1": (T, "n1")}
+    return run("pair_netlists: profile-mismatched name does not seed", ok,
+               "mismatch=%r paired=%r" % (p.get("seed_profile_mismatch"),
+                                          p.get("paired")))
+
+
+def case_correspond_nets_1to1():
+    # Every pairing-domain net of the clean netlist matches 1:1 by key; the
+    # key of a two-terminal net is its (port, paired instance) terminal set.
+    p = netdiff.pair_netlists(*clean_netlist())
+    c = netdiff.correspond_nets(p["ref_members"], p["ref_net_of"],
+                                p["ext_members"], p["ext_net_of"], p["paired"])
+    ok = c["matched_pairs"] == [
+        {"reference": "a", "layout": "a", "shared_terminals": 1},
+        {"reference": "n1", "layout": "n1", "shared_terminals": 2},
+        {"reference": "y", "layout": "y", "shared_terminals": 1}]
+    ok &= not c["splits"] and not c["merges"] and not c["partials"] \
+        and not c["ref_unpaired_membership"] and not c["ext_unpaired_membership"]
+    ok &= c["ref_key"]("n1") == (("a", 1), ("y", 0)) \
+        and c["ext_key"]((T, "n1")) == (("a", 1), ("y", 0)) \
+        and c["ref_by_key"][c["ref_key"]("n1")] == ["n1"] \
+        and c["ext_by_key"][c["ext_key"]((T, "n1"))] == [(T, "n1")]
+    return run("correspond_nets: 1:1 by key", ok,
+               "matched=%r" % (c.get("matched_pairs"),))
+
+
+def case_correspond_nets_split_unpaired():
+    # A reference net whose paired terminals sit on two extract nodes holds a
+    # key no extract node has, and each of those nodes holds a key no
+    # reference net has: the key-based classifier files it as without
+    # counterpart on BOTH sides, never as a splits entry (the extract side is
+    # walked in key order, so the A-port node precedes the Y-port one). The
+    # maps are built by hand because anchor_pair cannot produce this pairing
+    # (its net-map consistency guard exits first).
+    ref_members = {"a": [("r1", "A")], "n": [("r1", "Y"), ("r2", "A")],
+                   "y": [("r2", "Y")]}
+    ref_net_of = {"r1": {"A": "a", "Y": "n"}, "r2": {"A": "n", "Y": "y"}}
+    ext_members = {(T, "a"): [(0, "A")], (T, "p"): [(0, "Y")],
+                   (T, "q"): [(1, "A")], (T, "y"): [(1, "Y")]}
+    ext_net_of = {0: {"A": (T, "a"), "Y": (T, "p")}, 1: {"A": (T, "q"), "Y": (T, "y")}}
+    c = netdiff.correspond_nets(ref_members, ref_net_of, ext_members,
+                                ext_net_of, {"r1": 0, "r2": 1})
+    ok = [m["reference"] for m in c["matched_pairs"]] == ["a", "y"]
+    ok &= c["ref_unpaired_membership"] == ["n"] \
+        and c["ext_unpaired_membership"] == ["q", "p"]
+    ok &= not c["splits"] and not c["merges"] and not c["partials"]
+    return run("correspond_nets: split net unpaired on both sides", ok,
+               "ref_unpaired=%r ext_unpaired=%r" % (
+                   c.get("ref_unpaired_membership"), c.get("ext_unpaired_membership")))
+
+
+def case_correspond_nets_shared_key_partial():
+    # Two reference nets holding the same key against one extract node: the
+    # shared terminals touch exactly one layout net, so each reference net is
+    # a partial naming that net -- not a split (two or more layout nets
+    # touched), not without counterpart. The parsers put every (instance,
+    # port) on exactly one net, so no committed input reaches this branch;
+    # the maps are built by hand.
+    ref_members = {"n1": [("r1", "A")], "n2": [("r1", "A")]}
+    ref_net_of = {"r1": {"A": "n1"}}
+    ext_members = {(T, "X"): [(0, "A")]}
+    ext_net_of = {0: {"A": (T, "X")}}
+    c = netdiff.correspond_nets(ref_members, ref_net_of, ext_members,
+                                ext_net_of, {"r1": 0})
+    ok = [d for d in c["partials"] if isinstance(d["reference"], str)] == [
+        {"reference": "n1", "layout": ["X"], "paired_terminals": 1},
+        {"reference": "n2", "layout": ["X"], "paired_terminals": 1}]
+    ok &= not c["splits"] and not c["merges"] and not c["matched_pairs"] \
+        and not c["ref_unpaired_membership"] and not c["ext_unpaired_membership"]
+    return run("correspond_nets: shared key is a partial, not a split", ok,
+               "partials=%r" % (c.get("partials"),))
+
+
 def main():
     print("slice_routed.r13.netdiff pairing invariants:")
     allok = case_collision_defers_both()
@@ -137,6 +282,12 @@ def main():
     allok &= case_unresolvable_ends_unpaired()
     allok &= case_uncontested_round_untouched()
     allok &= case_injective_guard()
+    print("shared helpers the r18 sibling imports:")
+    allok &= case_pair_netlists()
+    allok &= case_pair_netlists_seed_profile_mismatch()
+    allok &= case_correspond_nets_1to1()
+    allok &= case_correspond_nets_split_unpaired()
+    allok &= case_correspond_nets_shared_key_partial()
     print("selftest: %s" % ("PASS" if allok else "FAIL"))
     return 0 if allok else 1
 

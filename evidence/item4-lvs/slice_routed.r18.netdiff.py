@@ -12,7 +12,8 @@ artifacts:
 - layout/slice_routed.v                          (the reference r18/r19 used)
 - evidence/item4-lvs/slice_routed.r18.report.json (the r18 lvs report)
 - layout/slice_routed.def                         (placement, for the row join)
-- evidence/item4-lvs/slice_routed.r13.netdiff.py  (parsers and anchor_pair)
+- evidence/item4-lvs/slice_routed.r13.netdiff.py  (parsers, pairing setup and
+  net-correspondence classifier: pair_netlists / anchor_pair / correspond_nets)
 - CDL_DEVICE_COUNTS below                         (derived, see the note)
 
 No tool run is made and no new revision is opened; this is analysis of the
@@ -443,134 +444,30 @@ def main() -> int:
     report = json.load(open(REPORT))
     d = parse_def(DEF)
 
-    top = max(subs, key=lambda n: len(subs[n]["xcards"]))
-    top_xcards = subs[top]["xcards"]
-    target_counts = collections.Counter(card[-1] for card in top_xcards)
+    # The five pairing-setup stages and the net-correspondence classifier are
+    # r13's, imported rather than copied: same counting domain, same meaning
+    # for splits / merges / partials / without-counterpart as the r13 record.
+    pairing = r13.pair_netlists(ref, subs)
+    top = pairing["top"]
+    top_xcards = pairing["top_xcards"]
+    target_counts = pairing["target_counts"]
+    ext_insts = pairing["ext_insts"]
+    ref_insts = pairing["ref_insts"]
+    common_ports = pairing["common_ports"]
+    ref_members = pairing["ref_members"]
+    ext_members = pairing["ext_members"]
+    paired = pairing["paired"]
+    rev_inst_map = pairing["rev_inst_map"]
+    rounds = pairing["rounds"]
 
-    # --- extract instances: positional nodes -> port names via leaf headers ---
-    ext_insts = []
-    for idx, card in enumerate(top_xcards):
-        cell = card[-1]
-        hp = subs[cell]["ports"]
-        nodes = card[1:-1]
-        if len(nodes) != len(hp):
-            sys.exit(f"FATAL: X-card {idx} has {len(nodes)} nodes for "
-                     f"{len(hp)}-port cell {cell}")
-        ext_insts.append({"idx": idx, "base": r13.cell_base(cell), "cell": cell,
-                          "conn": {r13.fold(p): (top, n)
-                                   for p, n in zip(hp, nodes)}})
-
-    ref_insts = [{"name": i["name"], "base": i["cell"],
-                  "conn": {r13.fold(p): n for p, n in i["conn"].items()}}
-                 for i in ref["instances"]]
-
-    # --- cell/port vocabulary reconciliation --------------------------------
-    ref_cells = collections.Counter(i["base"] for i in ref_insts)
-    ext_cells = collections.Counter(i["base"] for i in ext_insts)
-    if ref_cells != ext_cells:
-        sys.exit(f"FATAL: cell-type multisets differ: only-ref="
-                 f"{sorted(ref_cells - ext_cells)} only-ext="
-                 f"{sorted(ext_cells - ref_cells)}")
-    ext_ports_by_base: dict[str, set[str]] = collections.defaultdict(set)
-    for i in ext_insts:
-        ext_ports_by_base[i["base"]].update(i["conn"])
-    ref_ports_by_base: dict[str, set[str]] = collections.defaultdict(set)
-    for i in ref_insts:
-        ref_ports_by_base[i["base"]].update(i["conn"])
-    common_ports: dict[str, set[str]] = {}
-    for base, rp in ref_ports_by_base.items():
-        missing = rp - ext_ports_by_base[base]
-        if missing:
-            sys.exit(f"FATAL: cell {base}: reference ports absent from extract "
-                     f"leaf header: {sorted(missing)}")
-        common_ports[base] = rp & ext_ports_by_base[base]
-
-    # --- membership maps (pairing domain: common ports only) -----------------
-    ref_members: dict[str, list[tuple[str, str]]] = collections.defaultdict(list)
-    ref_net_of: dict[str, dict[str, str]] = {}
-    for i in ref_insts:
-        ref_net_of[i["name"]] = {}
-        for p, net in i["conn"].items():
-            if p in common_ports[i["base"]]:
-                ref_members[net].append((i["name"], p))
-                ref_net_of[i["name"]][p] = net
-    ext_members: dict[tuple, list[tuple[int, str]]] = collections.defaultdict(list)
-    ext_net_of: dict[int, dict[str, tuple]] = {}
-    for i in ext_insts:
-        ext_net_of[i["idx"]] = {}
-        for p, node in i["conn"].items():
-            if p in common_ports[i["base"]]:
-                ext_members[node].append((i["idx"], p))
-                ext_net_of[i["idx"]][p] = node
-
-    # --- seed and pairing ------------------------------------------------------
-    ext_nodes_by_token: dict[str, list[tuple]] = collections.defaultdict(list)
-    for node in ext_members:
-        ext_nodes_by_token[node[1]].append(node)
-    seeds: dict[str, tuple] = {}
-    for name in sorted(ref_members):
-        cands = ext_nodes_by_token.get(name, [])
-        if len(cands) != 1:
-            continue
-        node = cands[0]
-        if collections.Counter(p for _, p in ref_members[name]) != \
-           collections.Counter(p for _, p in ext_members[node]):
-            continue
-        seeds[name] = node
-
-    paired, netmap, rev, rounds = r13.anchor_pair(
-        ref_insts, ref_net_of, ext_insts, ext_net_of, seeds)
-    rev_inst_map = {v: k for k, v in paired.items()}
-
-    # --- net correspondence over paired instances -------------------------------
-    def ref_key(net: str):
-        return tuple(sorted((p, paired[i]) for i, p in ref_members[net]
-                            if i in paired))
-
-    def ext_key(node: tuple):
-        return tuple(sorted((p, i) for i, p in ext_members[node]
-                            if i in rev_inst_map))
-
-    ext_by_key: dict[tuple, list[tuple]] = collections.defaultdict(list)
-    for node in ext_members:
-        ext_by_key[ext_key(node)].append(node)
-    ref_by_key: dict[tuple, list[str]] = collections.defaultdict(list)
-    for net in ref_members:
-        ref_by_key[ref_key(net)].append(net)
-
-    matched_pairs = []
-    splits = []
-    merges = []
-    partials = []
-    ref_unpaired = []
-    ext_unpaired = []
-    for key in sorted(ref_by_key):
-        if not key:
-            continue
-        rlist = ref_by_key[key]
-        elist = ext_by_key.get(key, [])
-        if len(rlist) == 1 and len(elist) == 1:
-            matched_pairs.append({"reference": rlist[0],
-                                  "layout": elist[0][1],
-                                  "shared_terminals": len(key)})
-            continue
-        for net in rlist:
-            if not elist:
-                ref_unpaired.append(net)
-            else:
-                splits.append(net)
-    for key in sorted(ext_by_key):
-        if not key:
-            continue
-        elist = ext_by_key[key]
-        rlist = ref_by_key.get(key, [])
-        if len(elist) == 1 and len(rlist) == 1:
-            continue
-        for node in elist:
-            if not rlist:
-                ext_unpaired.append(node[1])
-            else:
-                merges.append(node[1])
+    corr = r13.correspond_nets(ref_members, pairing["ref_net_of"], ext_members,
+                               pairing["ext_net_of"], paired)
+    matched_pairs = corr["matched_pairs"]
+    splits = corr["splits"]
+    merges = corr["merges"]
+    partials = corr["partials"]
+    ref_unpaired = corr["ref_unpaired_membership"]
+    ext_unpaired = corr["ext_unpaired_membership"]
     require_bijection(splits, merges, partials, ref_unpaired, ext_unpaired)
 
     # --- full-domain supply census ------------------------------------------------
