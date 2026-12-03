@@ -2,10 +2,8 @@ name: work-plan guard
 
 # Fails when WORK_PLAN.md's guide:plan-body region carries a `_Generated:` line
 # the installed Guide's renderer cannot handle (recurring docs-churn defect,
-# #262; rule follows the Guide, #337). Which lines are allowed is read from
-# .loom/roles/guide.md at run time, so a Guide resync switches the rule on the
-# next run without editing the guard. Path-filtered to the plan, the guard,
-# its selftest and the installed Guide.
+# #262; rule follows the Guide, #337). The guard reads the installed renderer
+# in guide-documents.md (guide.md on older installs) at run time.
 
 on:
   push:
@@ -16,6 +14,7 @@ on:
       - verification/test-check-work-plan-region.sh
       - .github/workflows/work-plan-guard.yml
       - .loom/roles/guide.md
+      - .loom/roles/guide-documents.md
   pull_request:
     paths:
       - WORK_PLAN.md
@@ -23,6 +22,7 @@ on:
       - verification/test-check-work-plan-region.sh
       - .github/workflows/work-plan-guard.yml
       - .loom/roles/guide.md
+      - .loom/roles/guide-documents.md
 
 permissions:
   contents: read

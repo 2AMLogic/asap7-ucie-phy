@@ -424,14 +424,10 @@ check "an earlier preview_old_body pipeline is ignored" "$guide_preview" 1 "$pla
 check "an escaped pipe is a command argument" "$guide_quoted_pipe" 1 "$plan_stamped" "rule: whole-region"
 check "a real final stage with a trailing comment is recognized" "$guide_stamp_comment" 0 "$plan_stamped" "rule: stamp-aware"
 check "the old_body pipeline through strip_plan_stamp selects the stamp-aware rule" "$guide_stamp" 0 "$plan_stamped" "rule: stamp-aware"
-installed="$repo/.loom/roles/guide.md"
-if [[ -f "$installed" ]]; then
-  out="$(GUIDE_MD="$installed" bash "$gate" "$plan_plain" 2>&1)"; rc=$?
-  if [[ "$rc" == 0 && "$out" == "rule: "* && "$out" != *WARNING* ]]; then
-    ok "the installed Guide selects a rule without falling back"
-  else
-    ko "the installed Guide selects a rule without falling back" "rc=$rc: $out"
-  fi
+if [[ -f "$repo/.loom/roles/guide-documents.md" ]]; then
+  check "the default guard checks the installed plan with the split Guide renderer" "" 0 "$repo/WORK_PLAN.md" ".loom/roles/guide-documents.md)"
+elif [[ -f "$repo/.loom/roles/guide.md" ]]; then
+  check "the default guard checks the installed plan with the single-file Guide renderer" "" 0 "$repo/WORK_PLAN.md" ".loom/roles/guide.md)"
 fi
 
 # --- Each Guide's own comparison over two renders. The forge and daemon edges
