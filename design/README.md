@@ -1,7 +1,7 @@
 # design
 
 Sources and derived netlists for T1 item 1 (design sources), attested by
-`attest/item1.r10.json` and `evidence/item1.r16.json`. Every figure is a tool result
+`attest/item1.r10.json` and `evidence/item1.r17.json`. Every figure is a tool result
 against the predictive ASAP7 model; nothing here is a fabricated part.
 
 | Path | Role |
@@ -31,9 +31,8 @@ It merges the five gzipped RVT TT Liberty cell-group files into one scratch
 file because klt's resolver does not read lambdapdk's split, gzipped Liberty
 (tool gap: 2AMLogic/klayout-tools#4184).
 
-Attestation (inventory r10 and evidence r16 supersede the append-only records
-r1-r9 and r1-r15, kept as history in `attest/` and `evidence/`): `klt signoff
---attest 1 --inventory attest/item1.r10.json -o evidence/item1.r16.json`, then
-`klt signoff --attest 1 --inventory attest/item1.r10.json --check evidence/item1.r16.json`.
+Verify the current design-source attestation with
+`klt signoff --attest 1 --inventory attest/item1.r10.json --check evidence/item1.r17.json`.
+When an inventoried source changes, write a new evidence revision with `-o`.
 The synthesis freshness command is `local_only` (CI has no Yosys or PDK); CI
 re-hashes every inventoried file instead.

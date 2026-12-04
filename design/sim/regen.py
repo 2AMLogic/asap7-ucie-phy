@@ -40,15 +40,16 @@ def main():
     for cell in CELLS:
         source = REPO / "design" / "netlist" / f"{cell}.sp"
         target = HERE / f"{cell}.osdi.sp"
-        fresh[target] = adapt_extracted_netlist(source.read_text())
+        text = adapt_extracted_netlist(source.read_text(encoding="utf-8"))
+        fresh[target] = text.encode("utf-8")
     drift = 0
-    for target, text in fresh.items():
+    for target, data in fresh.items():
         if args.check:
-            if not target.is_file() or target.read_text() != text:
+            if not target.is_file() or target.read_bytes() != data:
                 print(f"drifted: {target}", file=sys.stderr)
                 drift += 1
         else:
-            target.write_text(text)
+            target.write_bytes(data)
     return 3 if drift else 0
 
 

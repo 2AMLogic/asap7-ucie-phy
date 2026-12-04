@@ -43,6 +43,10 @@
       "argv": ["python3", "layout/selftest_cells.py"]
     },
     {
+      "name": "osdi-byte-drift-self-test",
+      "argv": ["python3", "design/sim/test_regen.py"]
+    },
+    {
       "name": "pnr-check-input",
       "argv": ["python3", "-I", "layout/pnr/regen.py", "--check-input"]
     },

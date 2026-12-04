@@ -917,3 +917,10 @@ only — the source netlist's header, which the adapter passes through — so th
 nine TT/SS/FF row reports for those cells pin the former header over otherwise
 identical devices. No simulation was re-run and no committed report was edited.
 Earlier sections are left as written.
+
+The byte-drift fix on #388 advances the design-source envelope to
+`evidence/item1.r17.json` with the same r10 inventory. The generator now compares
+and writes the adapter's UTF-8 bytes. The item-10 self-test converts a generated
+RX netlist to CRLF and also exercises an invalid UTF-8 byte. For each change it
+checks that the command reports drift and that regeneration restores the original
+SHA-256.

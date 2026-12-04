@@ -35,17 +35,17 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "evidence/item1.r16.json",
+        "file": "evidence/item1.r17.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:40bb83f8119551930d73c1002ea82cee1ce27162f11af3a859913fca9f3bce4e",
+        "content_hash": "sha256:5a4f3689c99e7fa93e19c6aa3aac7a2211600f9e1961379ebb2d87dde25ac21f",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:40bb83f8119551930d73c1002ea82cee1ce27162f11af3a859913fca9f3bce4e",
+          "content_hash": "sha256:5a4f3689c99e7fa93e19c6aa3aac7a2211600f9e1961379ebb2d87dde25ac21f",
           "input_verified": true,
           "members": [
             {
@@ -117,7 +117,7 @@
                 "path": "design/sim/regen.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:3ae5e44c3b0c7a6b09bf549203d7e6d7153c0d186698f515d62d4422f276009e",
+              "content_hash": "sha256:3eebf582845d6401ddacffabefca2606c77bacbba547be10ffa39f3c9ce5a0b5",
               "status": "verified"
             },
             {
@@ -224,17 +224,17 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "evidence/item1.r16.json",
+        "file": "evidence/item1.r17.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:40bb83f8119551930d73c1002ea82cee1ce27162f11af3a859913fca9f3bce4e",
+        "content_hash": "sha256:5a4f3689c99e7fa93e19c6aa3aac7a2211600f9e1961379ebb2d87dde25ac21f",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:40bb83f8119551930d73c1002ea82cee1ce27162f11af3a859913fca9f3bce4e",
+          "content_hash": "sha256:5a4f3689c99e7fa93e19c6aa3aac7a2211600f9e1961379ebb2d87dde25ac21f",
           "input_verified": true,
           "members": [
             {
@@ -306,7 +306,7 @@
                 "path": "design/sim/regen.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:3ae5e44c3b0c7a6b09bf549203d7e6d7153c0d186698f515d62d4422f276009e",
+              "content_hash": "sha256:3eebf582845d6401ddacffabefca2606c77bacbba547be10ffa39f3c9ce5a0b5",
               "status": "verified"
             },
             {
@@ -897,7 +897,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:df96012140807a6a4686804ceba3a283163245d20f660a6a1de17d8a9a2ac0b5",
+        "content_hash": "sha256:0912c49167833e70ca8f55c4e3ca4e0d9d1210be28269f67092419f37a6283e8",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {
@@ -924,7 +924,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:df96012140807a6a4686804ceba3a283163245d20f660a6a1de17d8a9a2ac0b5",
+        "content_hash": "sha256:0912c49167833e70ca8f55c4e3ca4e0d9d1210be28269f67092419f37a6283e8",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {
@@ -1027,7 +1027,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:5e1fbda51cb6d6de6ea3734265a6395ce6f9e8f11d577c4999d07405c4591ad0",
+        "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1036,15 +1036,15 @@
             "path": "manifests/t1-item10-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:5e1fbda51cb6d6de6ea3734265a6395ce6f9e8f11d577c4999d07405c4591ad0",
+          "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8",
           "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 34/34 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
           "source": "manifests/t1-item10-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 34,
-            "passed_count": 34
+            "check_count": 35,
+            "passed_count": 35
           }
         }
       }
@@ -1065,7 +1065,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:5e1fbda51cb6d6de6ea3734265a6395ce6f9e8f11d577c4999d07405c4591ad0",
+        "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1074,15 +1074,15 @@
             "path": "manifests/t1-item10-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:5e1fbda51cb6d6de6ea3734265a6395ce6f9e8f11d577c4999d07405c4591ad0",
+          "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8",
           "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 34/34 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
           "source": "manifests/t1-item10-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 34,
-            "passed_count": 34
+            "check_count": 35,
+            "passed_count": 35
           }
         }
       }
