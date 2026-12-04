@@ -7,6 +7,9 @@ triage role; entries are newest first.
 
 ### 2026-12-04
 
+- **PR #389**: chore(loom): resync installed Loom to v0.20.87
+- **PR #388**: refactor: bind all four OSDI netlists to the klt adapter
+- **Issue #289** (closed): Remove Cell.render_osdi() in design/gen_cells.py: unify all four design/sim/*.osdi.sp files on design/sim/regen.py
 - **PR #385**: chore(loom): resync installed Loom to v0.20.86
 - **PR #381**: chore(loom): resync installed Loom to v0.20.84
 
