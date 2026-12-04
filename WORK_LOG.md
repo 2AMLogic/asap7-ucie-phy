@@ -5,6 +5,10 @@ triage role; entries are newest first.
 
 ## Entries
 
+### 2026-12-04
+
+- **PR #381**: chore(loom): resync installed Loom to v0.20.84
+
 ### 2026-12-03
 
 - **PR #375**: test: read the stamp-aware renderer from the installed Guide
