@@ -294,7 +294,8 @@ item-7-analog campaign:
    request unmodified).
 
 Two fields are sanitised in the committed envelope, both disclosed: `client_ngspice_binary`
-dropped from both sides (decision 0012 §3, same as the rows records) and
+dropped from both sides (decision 0012 §3, same as the original rows records; the tx_cell r2
+member reports keep the field, disclosed above) and
 `worker_environment.pdk` dropped from both sides — the remote-worker PDK-root observation trips
 the changed-record lint because the #5133 skip is anchored at the envelope root and does not
 know the pex envelope's `testbenches[].sides[].environment.remote.worker_environment` shape;

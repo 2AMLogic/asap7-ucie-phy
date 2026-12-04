@@ -886,3 +886,41 @@ and `provenance` — an empty `mismatches` list still reads as a failure, and th
 names the file as a derived summary, not a `klt lvs` output. Commit the full
 native output only when the block manifest will pin it by content hash; decide
 that at recording time. r20 is that report of record today and stays full.
+
+## Item-1 inventory of record is now `attest/item1.r10.json` (appended 2026-12-04, issue #289)
+
+Documentation-only pointer; the tool runs behind it are recorded in
+`evidence/item1.r16.json`. Operator ruling 2026-11-23 (#289, option
+`unify-on-adapter`): all four `design/sim/<cell>.osdi.sp` netlists are produced by
+the one klt adapter (`design/sim/regen.py` re-runs
+`klayout_tools.asap7_bsimcmg.adapt_extracted_netlist`, decision 0010), and
+`Cell.render_osdi()` — the regex copy of that adapter in `design/gen_cells.py`
+that stood in for a writer on three cells — is removed. That changes the
+inventory's `derived` list, which mints a new revision exactly as the #145
+convention describes: `attest/item1.r10.json` supersedes `attest/item1.r9.json` by
+adding `design/sim/rx_cell.osdi.sp`, `design/sim/tx_clk_cell.osdi.sp` and
+`design/sim/rx_clk_cell.osdi.sp` as `derived` members whose freshness command is
+`python3 design/sim/regen.py --check`. The section appended 2026-11-15 (issue
+#182) and the correction of 2026-11-20 (issue #202) name r9 as the inventory of
+record; that clause is superseded now. `.github/workflows/signoff.yml` discovers
+the inventory and envelope paths from the block manifest, which cites
+`evidence/item1.r16.json` (27/27 checks, klt 0.9.2); item 8 was re-pointed and
+re-attested, item 10 re-attested for this member edit, and the verdict
+regenerated.
+
+Regenerating the three netlists restored byte agreement with the reports that pin
+them: `sim/rx_cell.batch.report.json`, `sim/tx_clk_cell.batch.report.json` and
+`sim/rx_clk_cell.batch.report.json` (`environment.netlist_closure`) match the
+committed files again, as `sim/tx_cell.rows.r2.*.batch.report.json` already did
+for `tx_cell`. Each regenerated file differs from its previous bytes in line 2
+only — the source netlist's header, which the adapter passes through — so the
+nine TT/SS/FF row reports for those cells pin the former header over otherwise
+identical devices. No simulation was re-run and no committed report was edited.
+Earlier sections are left as written.
+
+The byte-drift fix on #388 advances the design-source envelope to
+`evidence/item1.r17.json` with the same r10 inventory. The generator now compares
+and writes the adapter's UTF-8 bytes. The item-10 self-test converts a generated
+RX netlist to CRLF and also exercises an invalid UTF-8 byte. For each change it
+checks that the command reports drift and that regeneration restores the original
+SHA-256.
