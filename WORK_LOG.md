@@ -5,6 +5,11 @@ triage role; entries are newest first.
 
 ## Entries
 
+### 2026-12-06
+
+- **PR #395**: chore(loom): resync installed Loom to v0.20.95
+- **PR #396**: docs: record DRC r13 on the released klt 0.10.0 deck (not clean)
+
 ### 2026-12-05
 
 - **PR #391**: chore(loom): resync installed Loom to v0.20.92
