@@ -940,7 +940,9 @@ The deck agrees with the flow's own counters rule for rule: `tip_check` reports 
 `V1.M1.EN.1` equals `m1_v1_enclosures_remaining`. What remains is 269 landings that keep no 5 nm / 2 nm enclosure once clearance and
 connectivity are preserved (the documented meaning of `remaining`), 104 `M1.S.4` pad-to-neighbour spacings (all 104 pad-attributed), 47
 `M1.S.3` on the one tie-cell master r11 described (none pad-attributed, the same count as on the committed stream), and one `M1.S.2` and
-one `M1.S.5`. The v0.10.0 request table has no field that reaches any of them. Filed as `2AMLogic/klayout-tools#9122`, with counts only.
+one `M1.S.5`. The v0.10.0 request table has no field that reaches any of them. Filed as `2AMLogic/klayout-tools#9122`, with counts only; it
+closed the same day as documentation only (klt PR #9126 records the 422-hit residual in the place-and-route guide and adds no repair), so
+the remainder again has no open upstream tracker.
 
 **Where each family stands after this pass.**
 
@@ -968,4 +970,5 @@ Layout results against a predictive PDK, not measurements.
 **What stands between this directory and a clean run.** In order: the pin bump with its manifest migration (#274, held on
 `2AMLogic/klayout-tools#6897`); the in-repo layout work filed from the r13 measurement as #394 (enclose every drawn V1 in M1, then re-route
 the committed request on klt >= 0.10.0 through the r8 chain), which should take the column to about 6,752 violations across 5 rules; and
-the 422-per-slice remainder upstream (`2AMLogic/klayout-tools#9122`). Only after all three does #19's clean-run evidence follow.
+the 422-per-slice remainder upstream (documented by klt PR #9126 for `2AMLogic/klayout-tools#9122`; no fix in train). Only after all three
+does #19's clean-run evidence follow.
