@@ -1,0 +1,3380 @@
+{
+  "schema_version": 3,
+  "file": {
+    "path": "layout/cells/tx_cell.gds",
+    "scope": "repo"
+  },
+  "deck": ".venv/lib/python3.12/site-packages/klayout_tools/decks/asap7.drc",
+  "engine": "klayout",
+  "environment": {
+    "klayout_binary": "/usr/bin/klayout",
+    "klayout_binary_sha256": "1e67b171e2582f584cff1e719244bc14a9f24dda04d3228cab1a1c0af4005395"
+  },
+  "deck_output": {
+    "stdout": "",
+    "truncated": false,
+    "line_count": 0
+  },
+  "dbu_um": 0.00025,
+  "status": "violations",
+  "violation_count": 56,
+  "rule_counts": {
+    "V1.M1.EN.1": 56
+  },
+  "coverage": {
+    "deck_layers": [],
+    "layers_checked": [],
+    "rule_categories": [
+      "ACTIVE.A.1A",
+      "ACTIVE.A.1B",
+      "ACTIVE.AUX.1",
+      "ACTIVE.FIN.EX.1",
+      "ACTIVE.S.1",
+      "ACTIVE.S.2A",
+      "ACTIVE.S.2B",
+      "ACTIVE.W.1",
+      "ACTIVE.W.2",
+      "ACTIVE.W.3",
+      "ACTIVE.WELL.EN.1",
+      "ACTIVE.WELL.S.4",
+      "FIN.AUX.1",
+      "FIN.S.1",
+      "FIN.W.1",
+      "FIN.W.2",
+      "GATE.ACTIVE.AUX.3",
+      "GATE.ACTIVE.EX.1",
+      "GATE.ACTIVE.EX.2",
+      "GATE.ACTIVE.S.4",
+      "GATE.AUX.1",
+      "GATE.S.1",
+      "GATE.S.2",
+      "GATE.S.3",
+      "GATE.W.1",
+      "GATE.W.2",
+      "GCUT.ACTIVE.S.1",
+      "GCUT.AUX.1",
+      "GCUT.AUX.2",
+      "GCUT.AUX.3",
+      "GCUT.GATE.EX.1",
+      "GCUT.GATE.S.2",
+      "GCUT.S.3",
+      "GCUT.W.1",
+      "GEOMETRY.NONORTHOGONAL",
+      "LIG.A.1",
+      "LIG.GATE.A.3",
+      "LIG.GATE.AUX.1",
+      "LIG.GATE.EX.1",
+      "LIG.GATE.S.10",
+      "LIG.GATE.S.9A",
+      "LIG.GATE.S.9B",
+      "LIG.GCUT.S.11",
+      "LIG.LISD.A.2",
+      "LIG.LISD.OV.1",
+      "LIG.LISD.S.6",
+      "LIG.LISD.S.7",
+      "LIG.S.1",
+      "LIG.S.2",
+      "LIG.S.3",
+      "LIG.S.4",
+      "LIG.S.5",
+      "LIG.SDT.S.8",
+      "LIG.W.1",
+      "LISD.A.1",
+      "LISD.S.1",
+      "LISD.S.2",
+      "LISD.S.3",
+      "LISD.W.1",
+      "LVT.ACTIVE.EN.1",
+      "LVT.ACTIVE.EN.2",
+      "LVT.GATE.EX.1",
+      "LVT.GATE.EX.2",
+      "LVT.W.1",
+      "LVT.W.2",
+      "M1.A.1",
+      "M1.S.1",
+      "M1.S.2",
+      "M1.S.3",
+      "M1.S.4",
+      "M1.S.5",
+      "M1.S.6",
+      "M1.W.1",
+      "M2.A.1",
+      "M2.S.1",
+      "M2.S.2",
+      "M2.S.3",
+      "M2.S.4",
+      "M2.S.5",
+      "M2.S.6",
+      "M2.W.1",
+      "M3.A.1",
+      "M3.S.1",
+      "M3.S.2",
+      "M3.S.3",
+      "M3.S.4",
+      "M3.S.5",
+      "M3.S.6",
+      "M3.W.1",
+      "M4.AUX.1",
+      "M4.AUX.2",
+      "M4.AUX.3",
+      "M4.S.1",
+      "M4.S.2",
+      "M4.W.1",
+      "M4.W.2",
+      "M4.W.3",
+      "M4.W.5",
+      "M5.AUX.1",
+      "M5.AUX.2",
+      "M5.AUX.3",
+      "M5.S.1",
+      "M5.S.2",
+      "M5.W.1",
+      "M5.W.2",
+      "M5.W.3",
+      "M5.W.5",
+      "M6.AUX.1",
+      "M6.AUX.2",
+      "M6.AUX.3",
+      "M6.S.1",
+      "M6.S.2",
+      "M6.W.1",
+      "M6.W.2",
+      "M6.W.3",
+      "M6.W.5",
+      "M7.AUX.1",
+      "M7.AUX.2",
+      "M7.AUX.3",
+      "M7.S.1",
+      "M7.S.2",
+      "M7.W.1",
+      "M7.W.2",
+      "M7.W.3",
+      "M7.W.5",
+      "M8.A.1",
+      "M8.L.1",
+      "M8.S.1",
+      "M8.S.2",
+      "M8.S.3",
+      "M8.W.1",
+      "M8.W.2",
+      "M8.W.3",
+      "M8.W.4",
+      "M8.W.5",
+      "M9.A.1",
+      "M9.L.1",
+      "M9.S.1",
+      "M9.S.2",
+      "M9.S.3",
+      "M9.W.1",
+      "M9.W.2",
+      "M9.W.3",
+      "M9.W.4",
+      "M9.W.5",
+      "NSELECT.ACTIVE.EN.1",
+      "NSELECT.ACTIVE.EN.2",
+      "NSELECT.GATE.EX.1",
+      "NSELECT.GATE.EX.2",
+      "NSELECT.PSELECT.AUX.1",
+      "NSELECT.W.1",
+      "NSELECT.W.2",
+      "PSELECT.ACTIVE.EN.1",
+      "PSELECT.ACTIVE.EN.2",
+      "PSELECT.GATE.EX.1",
+      "PSELECT.GATE.EX.2",
+      "PSELECT.W.1",
+      "PSELECT.W.2",
+      "SDT.ACTIVE.AUX.2",
+      "SDT.ACTIVE.AUX.3",
+      "SDT.ACTIVE.OV.1",
+      "SDT.GATE.AUX.1",
+      "SDT.GATE.S.2",
+      "SDT.LISD.AUX.4",
+      "SDT.LISD.OV.2",
+      "SDT.S.1",
+      "SDT.W.1",
+      "SDT.W.2",
+      "SDT.W.3",
+      "SLVT.ACTIVE.EN.1",
+      "SLVT.ACTIVE.EN.2",
+      "SLVT.GATE.EX.1",
+      "SLVT.GATE.EX.2",
+      "SLVT.W.1",
+      "SLVT.W.2",
+      "SRAM.ACTIVE.A.2A",
+      "SRAM.ACTIVE.A.2B",
+      "SRAM.ACTIVE.AUX.2",
+      "SRAM.ACTIVE.WELL.EN.2",
+      "SRAM.ACTIVE.WELL.S.5",
+      "SRAM.LIG.AUX.2",
+      "SRAM.LIG.GATE.A.4",
+      "SRAM.LIG.GATE.OV.2",
+      "SRAM.LISD.AUX.1",
+      "SRAM.LISD.S.4",
+      "SRAM.LVT.ACTIVE.EN.3",
+      "SRAM.LVT.ACTIVE.EN.4",
+      "SRAM.NSELECT.ACTIVE.EN.3",
+      "SRAM.NSELECT.ACTIVE.EN.4",
+      "SRAM.PSELECT.ACTIVE.EN.3",
+      "SRAM.PSELECT.ACTIVE.EN.4",
+      "SRAM.SDT.ACTIVE.OV.3",
+      "SRAM.SDT.LISD.OV.4",
+      "SRAM.SDT.W.4",
+      "SRAM.SLVT.ACTIVE.EN.3",
+      "SRAM.SLVT.ACTIVE.EN.4",
+      "SRAM.SRAMVT.ACTIVE.EN.3",
+      "SRAM.SRAMVT.ACTIVE.EN.4",
+      "SRAMVT.ACTIVE.EN.1",
+      "SRAMVT.ACTIVE.EN.2",
+      "SRAMVT.GATE.EX.1",
+      "SRAMVT.GATE.EX.2",
+      "SRAMVT.W.1",
+      "SRAMVT.W.2",
+      "THICKOX.ACTIVE.EN",
+      "THICKOX.ACTIVE.W",
+      "THICKOX.GATE.L",
+      "THICKOX.S",
+      "V0.AUX.1",
+      "V0.LIG.A.1",
+      "V0.M1.EN.1",
+      "V0.W.1",
+      "V1.AUX.1",
+      "V1.M1.EN.1",
+      "V1.M2.EN.2",
+      "V1.W.1",
+      "V2.AUX.1",
+      "V2.M2.EN.1",
+      "V2.M3.EN.2",
+      "V2.W.1",
+      "V3.AUX.1",
+      "V3.M3.EN.1",
+      "V3.M4.AUX.2",
+      "V3.M4.EN.2",
+      "V3.W.1",
+      "V4.AUX.1",
+      "V4.M4.EN.1",
+      "V4.M5.AUX.2",
+      "V4.M5.EN.2",
+      "V4.S.1",
+      "V4.S.3",
+      "V4.W.1",
+      "V5.AUX.1",
+      "V5.M5.EN.1",
+      "V5.M6.AUX.2",
+      "V5.M6.EN.2",
+      "V5.S.1",
+      "V5.S.3",
+      "V5.W.1",
+      "V6.AUX.1",
+      "V6.M6.EN.1",
+      "V6.M7.AUX.2",
+      "V6.M7.EN.2",
+      "V6.S.1",
+      "V6.S.3",
+      "V6.W.1",
+      "V7.AUX.1",
+      "V7.M7.EN.1",
+      "V7.M8.EN.2",
+      "V7.S.1",
+      "V7.S.3",
+      "V8.AUX.1",
+      "V8.M8.EN.1",
+      "V8.M9.EN.2",
+      "V8.S.1",
+      "V8.S.2",
+      "V8.W.1",
+      "V9.AUX.1",
+      "V9.M9.EN.1",
+      "V9.PAD.EN.2",
+      "V9.S.1",
+      "V9.S.2",
+      "V9.W.1",
+      "VT.AUX.2",
+      "WELL.A.1A",
+      "WELL.A.1B",
+      "WELL.GATE.EX.1",
+      "WELL.GATE.EX.2",
+      "WELL.S.1",
+      "WELL.S.2",
+      "WELL.W.1",
+      "WELL.W.2"
+    ],
+    "rules_checked": [
+      "ACTIVE.A.1A",
+      "ACTIVE.A.1B",
+      "ACTIVE.AUX.1",
+      "ACTIVE.FIN.EX.1",
+      "ACTIVE.S.1",
+      "ACTIVE.S.2A",
+      "ACTIVE.S.2B",
+      "ACTIVE.W.1",
+      "ACTIVE.W.2",
+      "ACTIVE.W.3",
+      "ACTIVE.WELL.EN.1",
+      "ACTIVE.WELL.S.4",
+      "FIN.AUX.1",
+      "FIN.S.1",
+      "FIN.W.1",
+      "FIN.W.2",
+      "GATE.ACTIVE.AUX.3",
+      "GATE.ACTIVE.EX.1",
+      "GATE.ACTIVE.EX.2",
+      "GATE.ACTIVE.S.4",
+      "GATE.AUX.1",
+      "GATE.S.1",
+      "GATE.S.2",
+      "GATE.S.3",
+      "GATE.W.1",
+      "GATE.W.2",
+      "GCUT.ACTIVE.S.1",
+      "GCUT.AUX.1",
+      "GCUT.AUX.2",
+      "GCUT.AUX.3",
+      "GCUT.GATE.EX.1",
+      "GCUT.GATE.S.2",
+      "GCUT.S.3",
+      "GCUT.W.1",
+      "GEOMETRY.NONORTHOGONAL",
+      "LIG.A.1",
+      "LIG.GATE.A.3",
+      "LIG.GATE.AUX.1",
+      "LIG.GATE.EX.1",
+      "LIG.GATE.S.10",
+      "LIG.GATE.S.9A",
+      "LIG.GATE.S.9B",
+      "LIG.GCUT.S.11",
+      "LIG.LISD.A.2",
+      "LIG.LISD.OV.1",
+      "LIG.LISD.S.6",
+      "LIG.LISD.S.7",
+      "LIG.S.1",
+      "LIG.S.2",
+      "LIG.S.3",
+      "LIG.S.4",
+      "LIG.S.5",
+      "LIG.SDT.S.8",
+      "LIG.W.1",
+      "LISD.A.1",
+      "LISD.S.1",
+      "LISD.S.2",
+      "LISD.S.3",
+      "LISD.W.1",
+      "LVT.ACTIVE.EN.1",
+      "LVT.ACTIVE.EN.2",
+      "LVT.GATE.EX.1",
+      "LVT.GATE.EX.2",
+      "LVT.W.1",
+      "LVT.W.2",
+      "M1.A.1",
+      "M1.S.1",
+      "M1.S.2",
+      "M1.S.3",
+      "M1.S.4",
+      "M1.S.5",
+      "M1.S.6",
+      "M1.W.1",
+      "M2.A.1",
+      "M2.S.1",
+      "M2.S.2",
+      "M2.S.3",
+      "M2.S.4",
+      "M2.S.5",
+      "M2.S.6",
+      "M2.W.1",
+      "M3.A.1",
+      "M3.S.1",
+      "M3.S.2",
+      "M3.S.3",
+      "M3.S.4",
+      "M3.S.5",
+      "M3.S.6",
+      "M3.W.1",
+      "M4.AUX.1",
+      "M4.AUX.2",
+      "M4.AUX.3",
+      "M4.S.1",
+      "M4.S.2",
+      "M4.W.1",
+      "M4.W.2",
+      "M4.W.3",
+      "M4.W.5",
+      "M5.AUX.1",
+      "M5.AUX.2",
+      "M5.AUX.3",
+      "M5.S.1",
+      "M5.S.2",
+      "M5.W.1",
+      "M5.W.2",
+      "M5.W.3",
+      "M5.W.5",
+      "M6.AUX.1",
+      "M6.AUX.2",
+      "M6.AUX.3",
+      "M6.S.1",
+      "M6.S.2",
+      "M6.W.1",
+      "M6.W.2",
+      "M6.W.3",
+      "M6.W.5",
+      "M7.AUX.1",
+      "M7.AUX.2",
+      "M7.AUX.3",
+      "M7.S.1",
+      "M7.S.2",
+      "M7.W.1",
+      "M7.W.2",
+      "M7.W.3",
+      "M7.W.5",
+      "M8.A.1",
+      "M8.L.1",
+      "M8.S.1",
+      "M8.S.2",
+      "M8.S.3",
+      "M8.W.1",
+      "M8.W.2",
+      "M8.W.3",
+      "M8.W.4",
+      "M8.W.5",
+      "M9.A.1",
+      "M9.L.1",
+      "M9.S.1",
+      "M9.S.2",
+      "M9.S.3",
+      "M9.W.1",
+      "M9.W.2",
+      "M9.W.3",
+      "M9.W.4",
+      "M9.W.5",
+      "NSELECT.ACTIVE.EN.1",
+      "NSELECT.ACTIVE.EN.2",
+      "NSELECT.GATE.EX.1",
+      "NSELECT.GATE.EX.2",
+      "NSELECT.PSELECT.AUX.1",
+      "NSELECT.W.1",
+      "NSELECT.W.2",
+      "PSELECT.ACTIVE.EN.1",
+      "PSELECT.ACTIVE.EN.2",
+      "PSELECT.GATE.EX.1",
+      "PSELECT.GATE.EX.2",
+      "PSELECT.W.1",
+      "PSELECT.W.2",
+      "SDT.ACTIVE.AUX.2",
+      "SDT.ACTIVE.AUX.3",
+      "SDT.ACTIVE.OV.1",
+      "SDT.GATE.AUX.1",
+      "SDT.GATE.S.2",
+      "SDT.LISD.AUX.4",
+      "SDT.LISD.OV.2",
+      "SDT.S.1",
+      "SDT.W.1",
+      "SDT.W.2",
+      "SDT.W.3",
+      "SLVT.ACTIVE.EN.1",
+      "SLVT.ACTIVE.EN.2",
+      "SLVT.GATE.EX.1",
+      "SLVT.GATE.EX.2",
+      "SLVT.W.1",
+      "SLVT.W.2",
+      "SRAM.ACTIVE.A.2A",
+      "SRAM.ACTIVE.A.2B",
+      "SRAM.ACTIVE.AUX.2",
+      "SRAM.ACTIVE.WELL.EN.2",
+      "SRAM.ACTIVE.WELL.S.5",
+      "SRAM.LIG.AUX.2",
+      "SRAM.LIG.GATE.A.4",
+      "SRAM.LIG.GATE.OV.2",
+      "SRAM.LISD.AUX.1",
+      "SRAM.LISD.S.4",
+      "SRAM.LVT.ACTIVE.EN.3",
+      "SRAM.LVT.ACTIVE.EN.4",
+      "SRAM.NSELECT.ACTIVE.EN.3",
+      "SRAM.NSELECT.ACTIVE.EN.4",
+      "SRAM.PSELECT.ACTIVE.EN.3",
+      "SRAM.PSELECT.ACTIVE.EN.4",
+      "SRAM.SDT.ACTIVE.OV.3",
+      "SRAM.SDT.LISD.OV.4",
+      "SRAM.SDT.W.4",
+      "SRAM.SLVT.ACTIVE.EN.3",
+      "SRAM.SLVT.ACTIVE.EN.4",
+      "SRAM.SRAMVT.ACTIVE.EN.3",
+      "SRAM.SRAMVT.ACTIVE.EN.4",
+      "SRAMVT.ACTIVE.EN.1",
+      "SRAMVT.ACTIVE.EN.2",
+      "SRAMVT.GATE.EX.1",
+      "SRAMVT.GATE.EX.2",
+      "SRAMVT.W.1",
+      "SRAMVT.W.2",
+      "THICKOX.ACTIVE.EN",
+      "THICKOX.ACTIVE.W",
+      "THICKOX.GATE.L",
+      "THICKOX.S",
+      "V0.AUX.1",
+      "V0.LIG.A.1",
+      "V0.M1.EN.1",
+      "V0.W.1",
+      "V1.AUX.1",
+      "V1.M1.EN.1",
+      "V1.M2.EN.2",
+      "V1.W.1",
+      "V2.AUX.1",
+      "V2.M2.EN.1",
+      "V2.M3.EN.2",
+      "V2.W.1",
+      "V3.AUX.1",
+      "V3.M3.EN.1",
+      "V3.M4.AUX.2",
+      "V3.M4.EN.2",
+      "V3.W.1",
+      "V4.AUX.1",
+      "V4.M4.EN.1",
+      "V4.M5.AUX.2",
+      "V4.M5.EN.2",
+      "V4.S.1",
+      "V4.S.3",
+      "V4.W.1",
+      "V5.AUX.1",
+      "V5.M5.EN.1",
+      "V5.M6.AUX.2",
+      "V5.M6.EN.2",
+      "V5.S.1",
+      "V5.S.3",
+      "V5.W.1",
+      "V6.AUX.1",
+      "V6.M6.EN.1",
+      "V6.M7.AUX.2",
+      "V6.M7.EN.2",
+      "V6.S.1",
+      "V6.S.3",
+      "V6.W.1",
+      "V7.AUX.1",
+      "V7.M7.EN.1",
+      "V7.M8.EN.2",
+      "V7.S.1",
+      "V7.S.3",
+      "V8.AUX.1",
+      "V8.M8.EN.1",
+      "V8.M9.EN.2",
+      "V8.S.1",
+      "V8.S.2",
+      "V8.W.1",
+      "V9.AUX.1",
+      "V9.M9.EN.1",
+      "V9.PAD.EN.2",
+      "V9.S.1",
+      "V9.S.2",
+      "V9.W.1",
+      "VT.AUX.2",
+      "WELL.A.1A",
+      "WELL.A.1B",
+      "WELL.GATE.EX.1",
+      "WELL.GATE.EX.2",
+      "WELL.S.1",
+      "WELL.S.2",
+      "WELL.W.1",
+      "WELL.W.2"
+    ],
+    "layers_in_stream_without_rules": [],
+    "rules_skipped": [],
+    "voltage_domain_warnings": [],
+    "unchecked_rules": [],
+    "deck_scope": [],
+    "unmodeled_rules": [
+      "ACTIVE.AUX.3",
+      "ACTIVE.LUP.1",
+      "GATE.AUX.2",
+      "M4.AUX.4",
+      "M4.S.3",
+      "M4.S.4",
+      "M4.S.5",
+      "M4.W.4",
+      "M5.AUX.4",
+      "M5.S.3",
+      "M5.S.4",
+      "M5.S.5",
+      "M5.W.4",
+      "M6.AUX.4",
+      "M6.S.3",
+      "M6.S.4",
+      "M6.S.5",
+      "M6.W.4",
+      "M7.AUX.4",
+      "M7.S.3",
+      "M7.S.4",
+      "M7.S.5",
+      "M7.W.4",
+      "M8.S.4",
+      "M8.S.5",
+      "M8.S.6",
+      "M8.S.7",
+      "M8.S.8",
+      "M9.S.4",
+      "M9.S.5",
+      "M9.S.6",
+      "M9.S.7",
+      "M9.S.8",
+      "V0.LIG.AUX.2",
+      "V0.LIG.EN.4",
+      "V0.LISD.EN.2",
+      "V0.LISD.EN.3",
+      "V0.M1.AUX.3",
+      "V0.S.1",
+      "V0.S.2",
+      "V0.S.3",
+      "V0.S.4",
+      "V1.M2.AUX.2",
+      "V1.S.1",
+      "V1.S.2",
+      "V1.S.3",
+      "V1.S.4",
+      "V2.M3.AUX.2",
+      "V2.S.1",
+      "V2.S.2",
+      "V2.S.3",
+      "V2.S.4",
+      "V3.S.1",
+      "V3.S.2",
+      "V3.S.3",
+      "V3.S.4",
+      "V4.S.2",
+      "V5.S.2",
+      "V6.S.2",
+      "V7.M8.AUX.2",
+      "V7.S.2",
+      "V7.W.1"
+    ],
+    "isolation_only_rules": [
+      {
+        "rule": "FIN.W.2",
+        "layer": "2/0",
+        "description": "min horizontal FIN width 108 nm",
+        "reason": "isolation_only"
+      },
+      {
+        "rule": "GATE.S.3",
+        "layer": "7/0",
+        "description": "every GATE needs another GATE within 54 nm horizontally",
+        "reason": "isolation_only"
+      },
+      {
+        "rule": "NSELECT.W.1",
+        "layer": "12/0",
+        "description": "min horizontal NSELECT width 108 nm",
+        "reason": "isolation_only"
+      },
+      {
+        "rule": "PSELECT.W.1",
+        "layer": "13/0",
+        "description": "min horizontal PSELECT width 108 nm",
+        "reason": "isolation_only"
+      },
+      {
+        "rule": "WELL.W.1",
+        "layer": "1/0",
+        "description": "min horizontal WELL width 108 nm",
+        "reason": "isolation_only"
+      }
+    ],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "ACTIVE.A.1A",
+      "ACTIVE.A.1B",
+      "ACTIVE.AUX.1",
+      "ACTIVE.FIN.EX.1",
+      "ACTIVE.S.1",
+      "ACTIVE.S.2A",
+      "ACTIVE.S.2B",
+      "ACTIVE.W.1",
+      "ACTIVE.W.2",
+      "ACTIVE.W.3",
+      "ACTIVE.WELL.EN.1",
+      "ACTIVE.WELL.S.4",
+      "FIN.AUX.1",
+      "FIN.S.1",
+      "FIN.W.1",
+      "FIN.W.2",
+      "GATE.ACTIVE.AUX.3",
+      "GATE.ACTIVE.EX.1",
+      "GATE.ACTIVE.EX.2",
+      "GATE.ACTIVE.S.4",
+      "GATE.AUX.1",
+      "GATE.S.1",
+      "GATE.S.2",
+      "GATE.S.3",
+      "GATE.W.1",
+      "GATE.W.2",
+      "GCUT.ACTIVE.S.1",
+      "GCUT.AUX.1",
+      "GCUT.AUX.2",
+      "GCUT.AUX.3",
+      "GCUT.GATE.EX.1",
+      "GCUT.GATE.S.2",
+      "GCUT.S.3",
+      "GCUT.W.1",
+      "GEOMETRY.NONORTHOGONAL",
+      "LIG.A.1",
+      "LIG.GATE.A.3",
+      "LIG.GATE.AUX.1",
+      "LIG.GATE.EX.1",
+      "LIG.GATE.S.10",
+      "LIG.GATE.S.9A",
+      "LIG.GATE.S.9B",
+      "LIG.GCUT.S.11",
+      "LIG.LISD.A.2",
+      "LIG.LISD.OV.1",
+      "LIG.LISD.S.6",
+      "LIG.LISD.S.7",
+      "LIG.S.1",
+      "LIG.S.2",
+      "LIG.S.3",
+      "LIG.S.4",
+      "LIG.S.5",
+      "LIG.SDT.S.8",
+      "LIG.W.1",
+      "LISD.A.1",
+      "LISD.S.1",
+      "LISD.S.2",
+      "LISD.S.3",
+      "LISD.W.1",
+      "LVT.ACTIVE.EN.1",
+      "LVT.ACTIVE.EN.2",
+      "LVT.GATE.EX.1",
+      "LVT.GATE.EX.2",
+      "LVT.W.1",
+      "LVT.W.2",
+      "M1.A.1",
+      "M1.S.1",
+      "M1.S.2",
+      "M1.S.3",
+      "M1.S.4",
+      "M1.S.5",
+      "M1.S.6",
+      "M1.W.1",
+      "M2.A.1",
+      "M2.S.1",
+      "M2.S.2",
+      "M2.S.3",
+      "M2.S.4",
+      "M2.S.5",
+      "M2.S.6",
+      "M2.W.1",
+      "M3.A.1",
+      "M3.S.1",
+      "M3.S.2",
+      "M3.S.3",
+      "M3.S.4",
+      "M3.S.5",
+      "M3.S.6",
+      "M3.W.1",
+      "M4.AUX.1",
+      "M4.AUX.2",
+      "M4.AUX.3",
+      "M4.S.1",
+      "M4.S.2",
+      "M4.W.1",
+      "M4.W.2",
+      "M4.W.3",
+      "M4.W.5",
+      "M5.AUX.1",
+      "M5.AUX.2",
+      "M5.AUX.3",
+      "M5.S.1",
+      "M5.S.2",
+      "M5.W.1",
+      "M5.W.2",
+      "M5.W.3",
+      "M5.W.5",
+      "M6.AUX.1",
+      "M6.AUX.2",
+      "M6.AUX.3",
+      "M6.S.1",
+      "M6.S.2",
+      "M6.W.1",
+      "M6.W.2",
+      "M6.W.3",
+      "M6.W.5",
+      "M7.AUX.1",
+      "M7.AUX.2",
+      "M7.AUX.3",
+      "M7.S.1",
+      "M7.S.2",
+      "M7.W.1",
+      "M7.W.2",
+      "M7.W.3",
+      "M7.W.5",
+      "M8.A.1",
+      "M8.L.1",
+      "M8.S.1",
+      "M8.S.2",
+      "M8.S.3",
+      "M8.W.1",
+      "M8.W.2",
+      "M8.W.3",
+      "M8.W.4",
+      "M8.W.5",
+      "M9.A.1",
+      "M9.L.1",
+      "M9.S.1",
+      "M9.S.2",
+      "M9.S.3",
+      "M9.W.1",
+      "M9.W.2",
+      "M9.W.3",
+      "M9.W.4",
+      "M9.W.5",
+      "NSELECT.ACTIVE.EN.1",
+      "NSELECT.ACTIVE.EN.2",
+      "NSELECT.GATE.EX.1",
+      "NSELECT.GATE.EX.2",
+      "NSELECT.PSELECT.AUX.1",
+      "NSELECT.W.1",
+      "NSELECT.W.2",
+      "PSELECT.ACTIVE.EN.1",
+      "PSELECT.ACTIVE.EN.2",
+      "PSELECT.GATE.EX.1",
+      "PSELECT.GATE.EX.2",
+      "PSELECT.W.1",
+      "PSELECT.W.2",
+      "SDT.ACTIVE.AUX.2",
+      "SDT.ACTIVE.AUX.3",
+      "SDT.ACTIVE.OV.1",
+      "SDT.GATE.AUX.1",
+      "SDT.GATE.S.2",
+      "SDT.LISD.AUX.4",
+      "SDT.LISD.OV.2",
+      "SDT.S.1",
+      "SDT.W.1",
+      "SDT.W.2",
+      "SDT.W.3",
+      "SLVT.ACTIVE.EN.1",
+      "SLVT.ACTIVE.EN.2",
+      "SLVT.GATE.EX.1",
+      "SLVT.GATE.EX.2",
+      "SLVT.W.1",
+      "SLVT.W.2",
+      "SRAM.ACTIVE.A.2A",
+      "SRAM.ACTIVE.A.2B",
+      "SRAM.ACTIVE.AUX.2",
+      "SRAM.ACTIVE.WELL.EN.2",
+      "SRAM.ACTIVE.WELL.S.5",
+      "SRAM.LIG.AUX.2",
+      "SRAM.LIG.GATE.A.4",
+      "SRAM.LIG.GATE.OV.2",
+      "SRAM.LISD.AUX.1",
+      "SRAM.LISD.S.4",
+      "SRAM.LVT.ACTIVE.EN.3",
+      "SRAM.LVT.ACTIVE.EN.4",
+      "SRAM.NSELECT.ACTIVE.EN.3",
+      "SRAM.NSELECT.ACTIVE.EN.4",
+      "SRAM.PSELECT.ACTIVE.EN.3",
+      "SRAM.PSELECT.ACTIVE.EN.4",
+      "SRAM.SDT.ACTIVE.OV.3",
+      "SRAM.SDT.LISD.OV.4",
+      "SRAM.SDT.W.4",
+      "SRAM.SLVT.ACTIVE.EN.3",
+      "SRAM.SLVT.ACTIVE.EN.4",
+      "SRAM.SRAMVT.ACTIVE.EN.3",
+      "SRAM.SRAMVT.ACTIVE.EN.4",
+      "SRAMVT.ACTIVE.EN.1",
+      "SRAMVT.ACTIVE.EN.2",
+      "SRAMVT.GATE.EX.1",
+      "SRAMVT.GATE.EX.2",
+      "SRAMVT.W.1",
+      "SRAMVT.W.2",
+      "THICKOX.ACTIVE.EN",
+      "THICKOX.ACTIVE.W",
+      "THICKOX.GATE.L",
+      "THICKOX.S",
+      "V0.AUX.1",
+      "V0.LIG.A.1",
+      "V0.M1.EN.1",
+      "V0.W.1",
+      "V1.AUX.1",
+      "V1.M1.EN.1",
+      "V1.M2.EN.2",
+      "V1.W.1",
+      "V2.AUX.1",
+      "V2.M2.EN.1",
+      "V2.M3.EN.2",
+      "V2.W.1",
+      "V3.AUX.1",
+      "V3.M3.EN.1",
+      "V3.M4.AUX.2",
+      "V3.M4.EN.2",
+      "V3.W.1",
+      "V4.AUX.1",
+      "V4.M4.EN.1",
+      "V4.M5.AUX.2",
+      "V4.M5.EN.2",
+      "V4.S.1",
+      "V4.S.3",
+      "V4.W.1",
+      "V5.AUX.1",
+      "V5.M5.EN.1",
+      "V5.M6.AUX.2",
+      "V5.M6.EN.2",
+      "V5.S.1",
+      "V5.S.3",
+      "V5.W.1",
+      "V6.AUX.1",
+      "V6.M6.EN.1",
+      "V6.M7.AUX.2",
+      "V6.M7.EN.2",
+      "V6.S.1",
+      "V6.S.3",
+      "V6.W.1",
+      "V7.AUX.1",
+      "V7.M7.EN.1",
+      "V7.M8.EN.2",
+      "V7.S.1",
+      "V7.S.3",
+      "V8.AUX.1",
+      "V8.M8.EN.1",
+      "V8.M9.EN.2",
+      "V8.S.1",
+      "V8.S.2",
+      "V8.W.1",
+      "V9.AUX.1",
+      "V9.M9.EN.1",
+      "V9.PAD.EN.2",
+      "V9.S.1",
+      "V9.S.2",
+      "V9.W.1",
+      "VT.AUX.2",
+      "WELL.A.1A",
+      "WELL.A.1B",
+      "WELL.GATE.EX.1",
+      "WELL.GATE.EX.2",
+      "WELL.S.1",
+      "WELL.S.2",
+      "WELL.W.1",
+      "WELL.W.2"
+    ],
+    "skipped": [],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "violations": [
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 432,
+        "bottom": 2996,
+        "right": 504,
+        "top": 3068
+      },
+      "polygon": [
+        [
+          432,
+          2996
+        ],
+        [
+          432,
+          3068
+        ],
+        [
+          504,
+          3068
+        ],
+        [
+          504,
+          2996
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 576,
+        "bottom": 3140,
+        "right": 648,
+        "top": 3212
+      },
+      "polygon": [
+        [
+          576,
+          3140
+        ],
+        [
+          576,
+          3212
+        ],
+        [
+          648,
+          3212
+        ],
+        [
+          648,
+          3140
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 864,
+        "bottom": 2996,
+        "right": 936,
+        "top": 3068
+      },
+      "polygon": [
+        [
+          864,
+          2996
+        ],
+        [
+          864,
+          3068
+        ],
+        [
+          936,
+          3068
+        ],
+        [
+          936,
+          2996
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1008,
+        "bottom": 3140,
+        "right": 1080,
+        "top": 3212
+      },
+      "polygon": [
+        [
+          1008,
+          3140
+        ],
+        [
+          1008,
+          3212
+        ],
+        [
+          1080,
+          3212
+        ],
+        [
+          1080,
+          3140
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1296,
+        "bottom": 3284,
+        "right": 1368,
+        "top": 3356
+      },
+      "polygon": [
+        [
+          1296,
+          3284
+        ],
+        [
+          1296,
+          3356
+        ],
+        [
+          1368,
+          3356
+        ],
+        [
+          1368,
+          3284
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1440,
+        "bottom": 3428,
+        "right": 1512,
+        "top": 3500
+      },
+      "polygon": [
+        [
+          1440,
+          3428
+        ],
+        [
+          1440,
+          3500
+        ],
+        [
+          1512,
+          3500
+        ],
+        [
+          1512,
+          3428
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1728,
+        "bottom": 3284,
+        "right": 1800,
+        "top": 3356
+      },
+      "polygon": [
+        [
+          1728,
+          3284
+        ],
+        [
+          1728,
+          3356
+        ],
+        [
+          1800,
+          3356
+        ],
+        [
+          1800,
+          3284
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1872,
+        "bottom": 3428,
+        "right": 1944,
+        "top": 3500
+      },
+      "polygon": [
+        [
+          1872,
+          3428
+        ],
+        [
+          1872,
+          3500
+        ],
+        [
+          1944,
+          3500
+        ],
+        [
+          1944,
+          3428
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 2016,
+        "bottom": 3572,
+        "right": 2088,
+        "top": 3644
+      },
+      "polygon": [
+        [
+          2016,
+          3572
+        ],
+        [
+          2016,
+          3644
+        ],
+        [
+          2088,
+          3644
+        ],
+        [
+          2088,
+          3572
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 2160,
+        "bottom": 3140,
+        "right": 2232,
+        "top": 3212
+      },
+      "polygon": [
+        [
+          2160,
+          3140
+        ],
+        [
+          2160,
+          3212
+        ],
+        [
+          2232,
+          3212
+        ],
+        [
+          2232,
+          3140
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 2304,
+        "bottom": 2708,
+        "right": 2376,
+        "top": 2780
+      },
+      "polygon": [
+        [
+          2304,
+          2708
+        ],
+        [
+          2304,
+          2780
+        ],
+        [
+          2376,
+          2780
+        ],
+        [
+          2376,
+          2708
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 2448,
+        "bottom": 3572,
+        "right": 2520,
+        "top": 3644
+      },
+      "polygon": [
+        [
+          2448,
+          3572
+        ],
+        [
+          2448,
+          3644
+        ],
+        [
+          2520,
+          3644
+        ],
+        [
+          2520,
+          3572
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 2592,
+        "bottom": 2996,
+        "right": 2664,
+        "top": 3068
+      },
+      "polygon": [
+        [
+          2592,
+          2996
+        ],
+        [
+          2592,
+          3068
+        ],
+        [
+          2664,
+          3068
+        ],
+        [
+          2664,
+          2996
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 2736,
+        "bottom": 2708,
+        "right": 2808,
+        "top": 2780
+      },
+      "polygon": [
+        [
+          2736,
+          2708
+        ],
+        [
+          2736,
+          2780
+        ],
+        [
+          2808,
+          2780
+        ],
+        [
+          2808,
+          2708
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 2880,
+        "bottom": 3716,
+        "right": 2952,
+        "top": 3788
+      },
+      "polygon": [
+        [
+          2880,
+          3716
+        ],
+        [
+          2880,
+          3788
+        ],
+        [
+          2952,
+          3788
+        ],
+        [
+          2952,
+          3716
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3024,
+        "bottom": 2996,
+        "right": 3096,
+        "top": 3068
+      },
+      "polygon": [
+        [
+          3024,
+          2996
+        ],
+        [
+          3024,
+          3068
+        ],
+        [
+          3096,
+          3068
+        ],
+        [
+          3096,
+          2996
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3168,
+        "bottom": 2708,
+        "right": 3240,
+        "top": 2780
+      },
+      "polygon": [
+        [
+          3168,
+          2708
+        ],
+        [
+          3168,
+          2780
+        ],
+        [
+          3240,
+          2780
+        ],
+        [
+          3240,
+          2708
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3312,
+        "bottom": 3716,
+        "right": 3384,
+        "top": 3788
+      },
+      "polygon": [
+        [
+          3312,
+          3716
+        ],
+        [
+          3312,
+          3788
+        ],
+        [
+          3384,
+          3788
+        ],
+        [
+          3384,
+          3716
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3456,
+        "bottom": 3140,
+        "right": 3528,
+        "top": 3212
+      },
+      "polygon": [
+        [
+          3456,
+          3140
+        ],
+        [
+          3456,
+          3212
+        ],
+        [
+          3528,
+          3212
+        ],
+        [
+          3528,
+          3140
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3600,
+        "bottom": 2708,
+        "right": 3672,
+        "top": 2780
+      },
+      "polygon": [
+        [
+          3600,
+          2708
+        ],
+        [
+          3600,
+          2780
+        ],
+        [
+          3672,
+          2780
+        ],
+        [
+          3672,
+          2708
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3744,
+        "bottom": 3860,
+        "right": 3816,
+        "top": 3932
+      },
+      "polygon": [
+        [
+          3744,
+          3860
+        ],
+        [
+          3744,
+          3932
+        ],
+        [
+          3816,
+          3932
+        ],
+        [
+          3816,
+          3860
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3888,
+        "bottom": 3140,
+        "right": 3960,
+        "top": 3212
+      },
+      "polygon": [
+        [
+          3888,
+          3140
+        ],
+        [
+          3888,
+          3212
+        ],
+        [
+          3960,
+          3212
+        ],
+        [
+          3960,
+          3140
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4032,
+        "bottom": 2852,
+        "right": 4104,
+        "top": 2924
+      },
+      "polygon": [
+        [
+          4032,
+          2852
+        ],
+        [
+          4032,
+          2924
+        ],
+        [
+          4104,
+          2924
+        ],
+        [
+          4104,
+          2852
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4176,
+        "bottom": 3860,
+        "right": 4248,
+        "top": 3932
+      },
+      "polygon": [
+        [
+          4176,
+          3860
+        ],
+        [
+          4176,
+          3932
+        ],
+        [
+          4248,
+          3932
+        ],
+        [
+          4248,
+          3860
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4320,
+        "bottom": 2996,
+        "right": 4392,
+        "top": 3068
+      },
+      "polygon": [
+        [
+          4320,
+          2996
+        ],
+        [
+          4320,
+          3068
+        ],
+        [
+          4392,
+          3068
+        ],
+        [
+          4392,
+          2996
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4464,
+        "bottom": 2852,
+        "right": 4536,
+        "top": 2924
+      },
+      "polygon": [
+        [
+          4464,
+          2852
+        ],
+        [
+          4464,
+          2924
+        ],
+        [
+          4536,
+          2924
+        ],
+        [
+          4536,
+          2852
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4608,
+        "bottom": 4004,
+        "right": 4680,
+        "top": 4076
+      },
+      "polygon": [
+        [
+          4608,
+          4004
+        ],
+        [
+          4608,
+          4076
+        ],
+        [
+          4680,
+          4076
+        ],
+        [
+          4680,
+          4004
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4752,
+        "bottom": 2996,
+        "right": 4824,
+        "top": 3068
+      },
+      "polygon": [
+        [
+          4752,
+          2996
+        ],
+        [
+          4752,
+          3068
+        ],
+        [
+          4824,
+          3068
+        ],
+        [
+          4824,
+          2996
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4896,
+        "bottom": 2852,
+        "right": 4968,
+        "top": 2924
+      },
+      "polygon": [
+        [
+          4896,
+          2852
+        ],
+        [
+          4896,
+          2924
+        ],
+        [
+          4968,
+          2924
+        ],
+        [
+          4968,
+          2852
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 5040,
+        "bottom": 4004,
+        "right": 5112,
+        "top": 4076
+      },
+      "polygon": [
+        [
+          5040,
+          4004
+        ],
+        [
+          5040,
+          4076
+        ],
+        [
+          5112,
+          4076
+        ],
+        [
+          5112,
+          4004
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 5184,
+        "bottom": 3140,
+        "right": 5256,
+        "top": 3212
+      },
+      "polygon": [
+        [
+          5184,
+          3140
+        ],
+        [
+          5184,
+          3212
+        ],
+        [
+          5256,
+          3212
+        ],
+        [
+          5256,
+          3140
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 5328,
+        "bottom": 2852,
+        "right": 5400,
+        "top": 2924
+      },
+      "polygon": [
+        [
+          5328,
+          2852
+        ],
+        [
+          5328,
+          2924
+        ],
+        [
+          5400,
+          2924
+        ],
+        [
+          5400,
+          2852
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 5472,
+        "bottom": 2708,
+        "right": 5544,
+        "top": 2780
+      },
+      "polygon": [
+        [
+          5472,
+          2708
+        ],
+        [
+          5472,
+          2780
+        ],
+        [
+          5544,
+          2780
+        ],
+        [
+          5544,
+          2708
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 5616,
+        "bottom": 3428,
+        "right": 5688,
+        "top": 3500
+      },
+      "polygon": [
+        [
+          5616,
+          3428
+        ],
+        [
+          5616,
+          3500
+        ],
+        [
+          5688,
+          3500
+        ],
+        [
+          5688,
+          3428
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 5760,
+        "bottom": 2420,
+        "right": 5832,
+        "top": 2492
+      },
+      "polygon": [
+        [
+          5760,
+          2420
+        ],
+        [
+          5760,
+          2492
+        ],
+        [
+          5832,
+          2492
+        ],
+        [
+          5832,
+          2420
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 5904,
+        "bottom": 2708,
+        "right": 5976,
+        "top": 2780
+      },
+      "polygon": [
+        [
+          5904,
+          2708
+        ],
+        [
+          5904,
+          2780
+        ],
+        [
+          5976,
+          2780
+        ],
+        [
+          5976,
+          2708
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 6048,
+        "bottom": 3284,
+        "right": 6120,
+        "top": 3356
+      },
+      "polygon": [
+        [
+          6048,
+          3284
+        ],
+        [
+          6048,
+          3356
+        ],
+        [
+          6120,
+          3356
+        ],
+        [
+          6120,
+          3284
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 6192,
+        "bottom": 2420,
+        "right": 6264,
+        "top": 2492
+      },
+      "polygon": [
+        [
+          6192,
+          2420
+        ],
+        [
+          6192,
+          2492
+        ],
+        [
+          6264,
+          2492
+        ],
+        [
+          6264,
+          2420
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 6336,
+        "bottom": 2852,
+        "right": 6408,
+        "top": 2924
+      },
+      "polygon": [
+        [
+          6336,
+          2852
+        ],
+        [
+          6336,
+          2924
+        ],
+        [
+          6408,
+          2924
+        ],
+        [
+          6408,
+          2852
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 6480,
+        "bottom": 3284,
+        "right": 6552,
+        "top": 3356
+      },
+      "polygon": [
+        [
+          6480,
+          3284
+        ],
+        [
+          6480,
+          3356
+        ],
+        [
+          6552,
+          3356
+        ],
+        [
+          6552,
+          3284
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 6624,
+        "bottom": 2420,
+        "right": 6696,
+        "top": 2492
+      },
+      "polygon": [
+        [
+          6624,
+          2420
+        ],
+        [
+          6624,
+          2492
+        ],
+        [
+          6696,
+          2492
+        ],
+        [
+          6696,
+          2420
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 6768,
+        "bottom": 2852,
+        "right": 6840,
+        "top": 2924
+      },
+      "polygon": [
+        [
+          6768,
+          2852
+        ],
+        [
+          6768,
+          2924
+        ],
+        [
+          6840,
+          2924
+        ],
+        [
+          6840,
+          2852
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 6912,
+        "bottom": 3428,
+        "right": 6984,
+        "top": 3500
+      },
+      "polygon": [
+        [
+          6912,
+          3428
+        ],
+        [
+          6912,
+          3500
+        ],
+        [
+          6984,
+          3500
+        ],
+        [
+          6984,
+          3428
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 7056,
+        "bottom": 2420,
+        "right": 7128,
+        "top": 2492
+      },
+      "polygon": [
+        [
+          7056,
+          2420
+        ],
+        [
+          7056,
+          2492
+        ],
+        [
+          7128,
+          2492
+        ],
+        [
+          7128,
+          2420
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 7344,
+        "bottom": 2420,
+        "right": 7416,
+        "top": 2492
+      },
+      "polygon": [
+        [
+          7344,
+          2420
+        ],
+        [
+          7344,
+          2492
+        ],
+        [
+          7416,
+          2492
+        ],
+        [
+          7416,
+          2420
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 7488,
+        "bottom": 2132,
+        "right": 7560,
+        "top": 2204
+      },
+      "polygon": [
+        [
+          7488,
+          2132
+        ],
+        [
+          7488,
+          2204
+        ],
+        [
+          7560,
+          2204
+        ],
+        [
+          7560,
+          2132
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 7776,
+        "bottom": 2420,
+        "right": 7848,
+        "top": 2492
+      },
+      "polygon": [
+        [
+          7776,
+          2420
+        ],
+        [
+          7776,
+          2492
+        ],
+        [
+          7848,
+          2492
+        ],
+        [
+          7848,
+          2420
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 7920,
+        "bottom": 2132,
+        "right": 7992,
+        "top": 2204
+      },
+      "polygon": [
+        [
+          7920,
+          2132
+        ],
+        [
+          7920,
+          2204
+        ],
+        [
+          7992,
+          2204
+        ],
+        [
+          7992,
+          2132
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 8208,
+        "bottom": 2132,
+        "right": 8280,
+        "top": 2204
+      },
+      "polygon": [
+        [
+          8208,
+          2132
+        ],
+        [
+          8208,
+          2204
+        ],
+        [
+          8280,
+          2204
+        ],
+        [
+          8280,
+          2132
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 8352,
+        "bottom": 2276,
+        "right": 8424,
+        "top": 2348
+      },
+      "polygon": [
+        [
+          8352,
+          2276
+        ],
+        [
+          8352,
+          2348
+        ],
+        [
+          8424,
+          2348
+        ],
+        [
+          8424,
+          2276
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 8640,
+        "bottom": 2132,
+        "right": 8712,
+        "top": 2204
+      },
+      "polygon": [
+        [
+          8640,
+          2132
+        ],
+        [
+          8640,
+          2204
+        ],
+        [
+          8712,
+          2204
+        ],
+        [
+          8712,
+          2132
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 8784,
+        "bottom": 2276,
+        "right": 8856,
+        "top": 2348
+      },
+      "polygon": [
+        [
+          8784,
+          2276
+        ],
+        [
+          8784,
+          2348
+        ],
+        [
+          8856,
+          2348
+        ],
+        [
+          8856,
+          2276
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 9072,
+        "bottom": 2276,
+        "right": 9144,
+        "top": 2348
+      },
+      "polygon": [
+        [
+          9072,
+          2276
+        ],
+        [
+          9072,
+          2348
+        ],
+        [
+          9144,
+          2348
+        ],
+        [
+          9144,
+          2276
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 9216,
+        "bottom": 2564,
+        "right": 9288,
+        "top": 2636
+      },
+      "polygon": [
+        [
+          9216,
+          2564
+        ],
+        [
+          9216,
+          2636
+        ],
+        [
+          9288,
+          2636
+        ],
+        [
+          9288,
+          2564
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 9504,
+        "bottom": 2276,
+        "right": 9576,
+        "top": 2348
+      },
+      "polygon": [
+        [
+          9504,
+          2276
+        ],
+        [
+          9504,
+          2348
+        ],
+        [
+          9576,
+          2348
+        ],
+        [
+          9576,
+          2276
+        ]
+      ]
+    },
+    {
+      "rule": "V1.M1.EN.1",
+      "description": "Table 3.13.1: M1 enclosure of V1 on opposite sides at least 5 nm and 2 nm",
+      "check": "external",
+      "layer": "V1.M1.EN.1",
+      "cell": "tx_cell",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 9648,
+        "bottom": 2564,
+        "right": 9720,
+        "top": 2636
+      },
+      "polygon": [
+        [
+          9648,
+          2564
+        ],
+        [
+          9648,
+          2636
+        ],
+        [
+          9720,
+          2636
+        ],
+        [
+          9720,
+          2564
+        ]
+      ]
+    }
+  ],
+  "coverage_assertion": {
+    "kind": "expected_rule_category_names",
+    "expected_names": [
+      "ACTIVE.A.1A",
+      "ACTIVE.A.1B",
+      "ACTIVE.AUX.1",
+      "ACTIVE.FIN.EX.1",
+      "ACTIVE.S.1",
+      "ACTIVE.S.2A",
+      "ACTIVE.S.2B",
+      "ACTIVE.W.1",
+      "ACTIVE.W.2",
+      "ACTIVE.W.3",
+      "ACTIVE.WELL.EN.1",
+      "ACTIVE.WELL.S.4",
+      "FIN.AUX.1",
+      "FIN.S.1",
+      "FIN.W.1",
+      "FIN.W.2",
+      "GATE.ACTIVE.AUX.3",
+      "GATE.ACTIVE.EX.1",
+      "GATE.ACTIVE.EX.2",
+      "GATE.ACTIVE.S.4",
+      "GATE.AUX.1",
+      "GATE.S.1",
+      "GATE.S.2",
+      "GATE.S.3",
+      "GATE.W.1",
+      "GATE.W.2",
+      "GCUT.ACTIVE.S.1",
+      "GCUT.AUX.1",
+      "GCUT.AUX.2",
+      "GCUT.AUX.3",
+      "GCUT.GATE.EX.1",
+      "GCUT.GATE.S.2",
+      "GCUT.S.3",
+      "GCUT.W.1",
+      "GEOMETRY.NONORTHOGONAL",
+      "LIG.A.1",
+      "LIG.GATE.A.3",
+      "LIG.GATE.AUX.1",
+      "LIG.GATE.EX.1",
+      "LIG.GATE.S.10",
+      "LIG.GATE.S.9A",
+      "LIG.GATE.S.9B",
+      "LIG.GCUT.S.11",
+      "LIG.LISD.A.2",
+      "LIG.LISD.OV.1",
+      "LIG.LISD.S.6",
+      "LIG.LISD.S.7",
+      "LIG.S.1",
+      "LIG.S.2",
+      "LIG.S.3",
+      "LIG.S.4",
+      "LIG.S.5",
+      "LIG.SDT.S.8",
+      "LIG.W.1",
+      "LISD.A.1",
+      "LISD.S.1",
+      "LISD.S.2",
+      "LISD.S.3",
+      "LISD.W.1",
+      "LVT.ACTIVE.EN.1",
+      "LVT.ACTIVE.EN.2",
+      "LVT.GATE.EX.1",
+      "LVT.GATE.EX.2",
+      "LVT.W.1",
+      "LVT.W.2",
+      "M1.A.1",
+      "M1.S.1",
+      "M1.S.2",
+      "M1.S.3",
+      "M1.S.4",
+      "M1.S.5",
+      "M1.S.6",
+      "M1.W.1",
+      "M2.A.1",
+      "M2.S.1",
+      "M2.S.2",
+      "M2.S.3",
+      "M2.S.4",
+      "M2.S.5",
+      "M2.S.6",
+      "M2.W.1",
+      "M3.A.1",
+      "M3.S.1",
+      "M3.S.2",
+      "M3.S.3",
+      "M3.S.4",
+      "M3.S.5",
+      "M3.S.6",
+      "M3.W.1",
+      "M4.AUX.1",
+      "M4.AUX.2",
+      "M4.AUX.3",
+      "M4.S.1",
+      "M4.S.2",
+      "M4.W.1",
+      "M4.W.2",
+      "M4.W.3",
+      "M4.W.5",
+      "M5.AUX.1",
+      "M5.AUX.2",
+      "M5.AUX.3",
+      "M5.S.1",
+      "M5.S.2",
+      "M5.W.1",
+      "M5.W.2",
+      "M5.W.3",
+      "M5.W.5",
+      "M6.AUX.1",
+      "M6.AUX.2",
+      "M6.AUX.3",
+      "M6.S.1",
+      "M6.S.2",
+      "M6.W.1",
+      "M6.W.2",
+      "M6.W.3",
+      "M6.W.5",
+      "M7.AUX.1",
+      "M7.AUX.2",
+      "M7.AUX.3",
+      "M7.S.1",
+      "M7.S.2",
+      "M7.W.1",
+      "M7.W.2",
+      "M7.W.3",
+      "M7.W.5",
+      "M8.A.1",
+      "M8.L.1",
+      "M8.S.1",
+      "M8.S.2",
+      "M8.S.3",
+      "M8.W.1",
+      "M8.W.2",
+      "M8.W.3",
+      "M8.W.4",
+      "M8.W.5",
+      "M9.A.1",
+      "M9.L.1",
+      "M9.S.1",
+      "M9.S.2",
+      "M9.S.3",
+      "M9.W.1",
+      "M9.W.2",
+      "M9.W.3",
+      "M9.W.4",
+      "M9.W.5",
+      "NSELECT.ACTIVE.EN.1",
+      "NSELECT.ACTIVE.EN.2",
+      "NSELECT.GATE.EX.1",
+      "NSELECT.GATE.EX.2",
+      "NSELECT.PSELECT.AUX.1",
+      "NSELECT.W.1",
+      "NSELECT.W.2",
+      "PSELECT.ACTIVE.EN.1",
+      "PSELECT.ACTIVE.EN.2",
+      "PSELECT.GATE.EX.1",
+      "PSELECT.GATE.EX.2",
+      "PSELECT.W.1",
+      "PSELECT.W.2",
+      "SDT.ACTIVE.AUX.2",
+      "SDT.ACTIVE.AUX.3",
+      "SDT.ACTIVE.OV.1",
+      "SDT.GATE.AUX.1",
+      "SDT.GATE.S.2",
+      "SDT.LISD.AUX.4",
+      "SDT.LISD.OV.2",
+      "SDT.S.1",
+      "SDT.W.1",
+      "SDT.W.2",
+      "SDT.W.3",
+      "SLVT.ACTIVE.EN.1",
+      "SLVT.ACTIVE.EN.2",
+      "SLVT.GATE.EX.1",
+      "SLVT.GATE.EX.2",
+      "SLVT.W.1",
+      "SLVT.W.2",
+      "SRAM.ACTIVE.A.2A",
+      "SRAM.ACTIVE.A.2B",
+      "SRAM.ACTIVE.AUX.2",
+      "SRAM.ACTIVE.WELL.EN.2",
+      "SRAM.ACTIVE.WELL.S.5",
+      "SRAM.LIG.AUX.2",
+      "SRAM.LIG.GATE.A.4",
+      "SRAM.LIG.GATE.OV.2",
+      "SRAM.LISD.AUX.1",
+      "SRAM.LISD.S.4",
+      "SRAM.LVT.ACTIVE.EN.3",
+      "SRAM.LVT.ACTIVE.EN.4",
+      "SRAM.NSELECT.ACTIVE.EN.3",
+      "SRAM.NSELECT.ACTIVE.EN.4",
+      "SRAM.PSELECT.ACTIVE.EN.3",
+      "SRAM.PSELECT.ACTIVE.EN.4",
+      "SRAM.SDT.ACTIVE.OV.3",
+      "SRAM.SDT.LISD.OV.4",
+      "SRAM.SDT.W.4",
+      "SRAM.SLVT.ACTIVE.EN.3",
+      "SRAM.SLVT.ACTIVE.EN.4",
+      "SRAM.SRAMVT.ACTIVE.EN.3",
+      "SRAM.SRAMVT.ACTIVE.EN.4",
+      "SRAMVT.ACTIVE.EN.1",
+      "SRAMVT.ACTIVE.EN.2",
+      "SRAMVT.GATE.EX.1",
+      "SRAMVT.GATE.EX.2",
+      "SRAMVT.W.1",
+      "SRAMVT.W.2",
+      "THICKOX.ACTIVE.EN",
+      "THICKOX.ACTIVE.W",
+      "THICKOX.GATE.L",
+      "THICKOX.S",
+      "V0.AUX.1",
+      "V0.LIG.A.1",
+      "V0.M1.EN.1",
+      "V0.W.1",
+      "V1.AUX.1",
+      "V1.M1.EN.1",
+      "V1.M2.EN.2",
+      "V1.W.1",
+      "V2.AUX.1",
+      "V2.M2.EN.1",
+      "V2.M3.EN.2",
+      "V2.W.1",
+      "V3.AUX.1",
+      "V3.M3.EN.1",
+      "V3.M4.AUX.2",
+      "V3.M4.EN.2",
+      "V3.W.1",
+      "V4.AUX.1",
+      "V4.M4.EN.1",
+      "V4.M5.AUX.2",
+      "V4.M5.EN.2",
+      "V4.S.1",
+      "V4.S.3",
+      "V4.W.1",
+      "V5.AUX.1",
+      "V5.M5.EN.1",
+      "V5.M6.AUX.2",
+      "V5.M6.EN.2",
+      "V5.S.1",
+      "V5.S.3",
+      "V5.W.1",
+      "V6.AUX.1",
+      "V6.M6.EN.1",
+      "V6.M7.AUX.2",
+      "V6.M7.EN.2",
+      "V6.S.1",
+      "V6.S.3",
+      "V6.W.1",
+      "V7.AUX.1",
+      "V7.M7.EN.1",
+      "V7.M8.EN.2",
+      "V7.S.1",
+      "V7.S.3",
+      "V8.AUX.1",
+      "V8.M8.EN.1",
+      "V8.M9.EN.2",
+      "V8.S.1",
+      "V8.S.2",
+      "V8.W.1",
+      "V9.AUX.1",
+      "V9.M9.EN.1",
+      "V9.PAD.EN.2",
+      "V9.S.1",
+      "V9.S.2",
+      "V9.W.1",
+      "VT.AUX.2",
+      "WELL.A.1A",
+      "WELL.A.1B",
+      "WELL.GATE.EX.1",
+      "WELL.GATE.EX.2",
+      "WELL.S.1",
+      "WELL.S.2",
+      "WELL.W.1",
+      "WELL.W.2"
+    ],
+    "observed_names": [
+      "ACTIVE.A.1A",
+      "ACTIVE.A.1B",
+      "ACTIVE.AUX.1",
+      "ACTIVE.FIN.EX.1",
+      "ACTIVE.S.1",
+      "ACTIVE.S.2A",
+      "ACTIVE.S.2B",
+      "ACTIVE.W.1",
+      "ACTIVE.W.2",
+      "ACTIVE.W.3",
+      "ACTIVE.WELL.EN.1",
+      "ACTIVE.WELL.S.4",
+      "FIN.AUX.1",
+      "FIN.S.1",
+      "FIN.W.1",
+      "FIN.W.2",
+      "GATE.ACTIVE.AUX.3",
+      "GATE.ACTIVE.EX.1",
+      "GATE.ACTIVE.EX.2",
+      "GATE.ACTIVE.S.4",
+      "GATE.AUX.1",
+      "GATE.S.1",
+      "GATE.S.2",
+      "GATE.S.3",
+      "GATE.W.1",
+      "GATE.W.2",
+      "GCUT.ACTIVE.S.1",
+      "GCUT.AUX.1",
+      "GCUT.AUX.2",
+      "GCUT.AUX.3",
+      "GCUT.GATE.EX.1",
+      "GCUT.GATE.S.2",
+      "GCUT.S.3",
+      "GCUT.W.1",
+      "GEOMETRY.NONORTHOGONAL",
+      "LIG.A.1",
+      "LIG.GATE.A.3",
+      "LIG.GATE.AUX.1",
+      "LIG.GATE.EX.1",
+      "LIG.GATE.S.10",
+      "LIG.GATE.S.9A",
+      "LIG.GATE.S.9B",
+      "LIG.GCUT.S.11",
+      "LIG.LISD.A.2",
+      "LIG.LISD.OV.1",
+      "LIG.LISD.S.6",
+      "LIG.LISD.S.7",
+      "LIG.S.1",
+      "LIG.S.2",
+      "LIG.S.3",
+      "LIG.S.4",
+      "LIG.S.5",
+      "LIG.SDT.S.8",
+      "LIG.W.1",
+      "LISD.A.1",
+      "LISD.S.1",
+      "LISD.S.2",
+      "LISD.S.3",
+      "LISD.W.1",
+      "LVT.ACTIVE.EN.1",
+      "LVT.ACTIVE.EN.2",
+      "LVT.GATE.EX.1",
+      "LVT.GATE.EX.2",
+      "LVT.W.1",
+      "LVT.W.2",
+      "M1.A.1",
+      "M1.S.1",
+      "M1.S.2",
+      "M1.S.3",
+      "M1.S.4",
+      "M1.S.5",
+      "M1.S.6",
+      "M1.W.1",
+      "M2.A.1",
+      "M2.S.1",
+      "M2.S.2",
+      "M2.S.3",
+      "M2.S.4",
+      "M2.S.5",
+      "M2.S.6",
+      "M2.W.1",
+      "M3.A.1",
+      "M3.S.1",
+      "M3.S.2",
+      "M3.S.3",
+      "M3.S.4",
+      "M3.S.5",
+      "M3.S.6",
+      "M3.W.1",
+      "M4.AUX.1",
+      "M4.AUX.2",
+      "M4.AUX.3",
+      "M4.S.1",
+      "M4.S.2",
+      "M4.W.1",
+      "M4.W.2",
+      "M4.W.3",
+      "M4.W.5",
+      "M5.AUX.1",
+      "M5.AUX.2",
+      "M5.AUX.3",
+      "M5.S.1",
+      "M5.S.2",
+      "M5.W.1",
+      "M5.W.2",
+      "M5.W.3",
+      "M5.W.5",
+      "M6.AUX.1",
+      "M6.AUX.2",
+      "M6.AUX.3",
+      "M6.S.1",
+      "M6.S.2",
+      "M6.W.1",
+      "M6.W.2",
+      "M6.W.3",
+      "M6.W.5",
+      "M7.AUX.1",
+      "M7.AUX.2",
+      "M7.AUX.3",
+      "M7.S.1",
+      "M7.S.2",
+      "M7.W.1",
+      "M7.W.2",
+      "M7.W.3",
+      "M7.W.5",
+      "M8.A.1",
+      "M8.L.1",
+      "M8.S.1",
+      "M8.S.2",
+      "M8.S.3",
+      "M8.W.1",
+      "M8.W.2",
+      "M8.W.3",
+      "M8.W.4",
+      "M8.W.5",
+      "M9.A.1",
+      "M9.L.1",
+      "M9.S.1",
+      "M9.S.2",
+      "M9.S.3",
+      "M9.W.1",
+      "M9.W.2",
+      "M9.W.3",
+      "M9.W.4",
+      "M9.W.5",
+      "NSELECT.ACTIVE.EN.1",
+      "NSELECT.ACTIVE.EN.2",
+      "NSELECT.GATE.EX.1",
+      "NSELECT.GATE.EX.2",
+      "NSELECT.PSELECT.AUX.1",
+      "NSELECT.W.1",
+      "NSELECT.W.2",
+      "PSELECT.ACTIVE.EN.1",
+      "PSELECT.ACTIVE.EN.2",
+      "PSELECT.GATE.EX.1",
+      "PSELECT.GATE.EX.2",
+      "PSELECT.W.1",
+      "PSELECT.W.2",
+      "SDT.ACTIVE.AUX.2",
+      "SDT.ACTIVE.AUX.3",
+      "SDT.ACTIVE.OV.1",
+      "SDT.GATE.AUX.1",
+      "SDT.GATE.S.2",
+      "SDT.LISD.AUX.4",
+      "SDT.LISD.OV.2",
+      "SDT.S.1",
+      "SDT.W.1",
+      "SDT.W.2",
+      "SDT.W.3",
+      "SLVT.ACTIVE.EN.1",
+      "SLVT.ACTIVE.EN.2",
+      "SLVT.GATE.EX.1",
+      "SLVT.GATE.EX.2",
+      "SLVT.W.1",
+      "SLVT.W.2",
+      "SRAM.ACTIVE.A.2A",
+      "SRAM.ACTIVE.A.2B",
+      "SRAM.ACTIVE.AUX.2",
+      "SRAM.ACTIVE.WELL.EN.2",
+      "SRAM.ACTIVE.WELL.S.5",
+      "SRAM.LIG.AUX.2",
+      "SRAM.LIG.GATE.A.4",
+      "SRAM.LIG.GATE.OV.2",
+      "SRAM.LISD.AUX.1",
+      "SRAM.LISD.S.4",
+      "SRAM.LVT.ACTIVE.EN.3",
+      "SRAM.LVT.ACTIVE.EN.4",
+      "SRAM.NSELECT.ACTIVE.EN.3",
+      "SRAM.NSELECT.ACTIVE.EN.4",
+      "SRAM.PSELECT.ACTIVE.EN.3",
+      "SRAM.PSELECT.ACTIVE.EN.4",
+      "SRAM.SDT.ACTIVE.OV.3",
+      "SRAM.SDT.LISD.OV.4",
+      "SRAM.SDT.W.4",
+      "SRAM.SLVT.ACTIVE.EN.3",
+      "SRAM.SLVT.ACTIVE.EN.4",
+      "SRAM.SRAMVT.ACTIVE.EN.3",
+      "SRAM.SRAMVT.ACTIVE.EN.4",
+      "SRAMVT.ACTIVE.EN.1",
+      "SRAMVT.ACTIVE.EN.2",
+      "SRAMVT.GATE.EX.1",
+      "SRAMVT.GATE.EX.2",
+      "SRAMVT.W.1",
+      "SRAMVT.W.2",
+      "THICKOX.ACTIVE.EN",
+      "THICKOX.ACTIVE.W",
+      "THICKOX.GATE.L",
+      "THICKOX.S",
+      "V0.AUX.1",
+      "V0.LIG.A.1",
+      "V0.M1.EN.1",
+      "V0.W.1",
+      "V1.AUX.1",
+      "V1.M1.EN.1",
+      "V1.M2.EN.2",
+      "V1.W.1",
+      "V2.AUX.1",
+      "V2.M2.EN.1",
+      "V2.M3.EN.2",
+      "V2.W.1",
+      "V3.AUX.1",
+      "V3.M3.EN.1",
+      "V3.M4.AUX.2",
+      "V3.M4.EN.2",
+      "V3.W.1",
+      "V4.AUX.1",
+      "V4.M4.EN.1",
+      "V4.M5.AUX.2",
+      "V4.M5.EN.2",
+      "V4.S.1",
+      "V4.S.3",
+      "V4.W.1",
+      "V5.AUX.1",
+      "V5.M5.EN.1",
+      "V5.M6.AUX.2",
+      "V5.M6.EN.2",
+      "V5.S.1",
+      "V5.S.3",
+      "V5.W.1",
+      "V6.AUX.1",
+      "V6.M6.EN.1",
+      "V6.M7.AUX.2",
+      "V6.M7.EN.2",
+      "V6.S.1",
+      "V6.S.3",
+      "V6.W.1",
+      "V7.AUX.1",
+      "V7.M7.EN.1",
+      "V7.M8.EN.2",
+      "V7.S.1",
+      "V7.S.3",
+      "V8.AUX.1",
+      "V8.M8.EN.1",
+      "V8.M9.EN.2",
+      "V8.S.1",
+      "V8.S.2",
+      "V8.W.1",
+      "V9.AUX.1",
+      "V9.M9.EN.1",
+      "V9.PAD.EN.2",
+      "V9.S.1",
+      "V9.S.2",
+      "V9.W.1",
+      "VT.AUX.2",
+      "WELL.A.1A",
+      "WELL.A.1B",
+      "WELL.GATE.EX.1",
+      "WELL.GATE.EX.2",
+      "WELL.S.1",
+      "WELL.S.2",
+      "WELL.W.1",
+      "WELL.W.2"
+    ],
+    "missing_names": [],
+    "unexpected_names": [],
+    "satisfied": true
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.12",
+    "pdk": null,
+    "deck": {
+      "name": "asap7.drc",
+      "content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:ef4da489c7d9593fa31899b825553c95c5dda6fc8ab09adf61e9c98afdb7459d",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true,
+    "klayout_module_version": "0.30.12"
+  }
+}

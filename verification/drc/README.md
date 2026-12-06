@@ -850,3 +850,125 @@ taken with klt and klayout on their pin files (`klt_version_mismatch: false`), a
 8 re-attested; LVS re-taken as r20; manifest re-pinned; verdict regenerated — see issue #287). `klt signoff`
 item 3 stays **unmet** and the manifest still cites no record in this directory; the two r12 envelopes are
 cited from no manifest entry, as before. Layout results against a predictive PDK, not measurements.
+
+## r13: the committed streams and a 0.10.0 re-route on the released klt 0.10.0 deck (2026-12-06, issue #19)
+
+Record: `lane_column.r13.drc.run-record.json`, with `slice_routed.r13.envelope.json` (the committed routed slice, every marker serialized),
+`lane_column.r13.envelope.json` (the committed column, summary-only, `--max-violations 0`) and `tx_cell.r13.envelope.json`,
+`rx_cell.r13.envelope.json`, `tx_clk_cell.r13.envelope.json`, `rx_clk_cell.r13.envelope.json`. klt **0.10.0** (published 2026-12-05; **not the
+pin**: `.github/klt-version` is still 0.9.2; `klayout-tools==0.10.0` installed into a throwaway venv inside the issue worktree),
+`--engine klayout`, the packaged `asap7.drc` of 0.10.0 (`82a03bff...`; the pin's deck is `fa303c03...`), KLayout 0.30.12 (the
+`.github/klayout-version` pin; klt 0.10.0 reports it was tested against 0.30.13, so every r13 envelope records
+`klayout_version_mismatch: true`), a **272**-id expectation set derived with `--list-rule-categories` at 0.10.0 (the r3-r12 267 plus
+`V0.M1.EN.1`, `V1.M1.EN.1`, `V1.M2.EN.2`, `V2.M3.EN.2`, `V3.M4.AUX.2`), no `--rules`, no `--waivers`, nothing filtered or relaxed. All six
+envelopes re-verify `klt drc --check` at 0.10.0 on this host: `match`, exit 0, input and deck legs both. Earlier records are unedited.
+**No committed stream, pin, manifest entry or attestation changed in this pass.** Still **not clean**; layout results against a predictive
+PDK, not measurements. **Measured twice.** r13 was first taken on 2026-12-06 on another fleet worker, whose commit never left that host;
+every count, input, deck and expectation-file hash and repair counter below was then re-measured on a second worker and agreed, and the
+committed envelopes are the second worker's (record, `remeasurement`). Wall times (slice 140 s, column 2,379 s, cells 3 s) were taken
+single-threaded on a shared 16-vCPU host at load average 13-18 and are not comparable with earlier records.
+
+**Why this run.** Every upstream issue this directory's dispositions named has closed (`2AMLogic/klayout-tools` #6909, #6992 and #7226 on
+2026-11-23; the #7796 parent and its #7798 / #7799 children on 2026-11-24; the release tracker #6930 on 2026-12-06), v0.10.0 is on PyPI, and
+#7796's closing note records that this design had no post-merge measurement on the repaired pin. This is that measurement. The pin itself is
+not moved: #274 owns that and is held on `2AMLogic/klayout-tools#6897`.
+
+**The deck moved.** Diffing the two packaged decks (871 -> 913 lines): `W.3` on M4-M7 is now `Region#width` per polygon with `with_angle`
+across the track, so the cross-polygon edge pair of r11 is gone (`2AMLogic/klayout-tools#7226`); five rules moved from `unmodeled_rules` to
+modeled (the five named above; `unmodeled_rules` 67 -> 62); two helpers for the opposite-sides enclosure and end-cap rules were added.
+`PAD.*` is still reported under `coverage.unchecked_rules` wherever the stream has shapes on 96/0 (the column does; the slice and the cells do
+not). The 0.10.0 envelope also carries two new blocks, `environment` (the engine binary's hash) and `deck_output`.
+
+**Committed streams on the 0.10.0 deck.** The column `1f6a5b83...` had not been through DRC at any pin: r12 measured `94aef664...`, before
+the `tx_cell` resize.
+
+| rule | slice, 0.9.2 deck (r12) | slice, 0.10.0 deck | column, 0.9.2 deck (r12) | column, 0.10.0 deck |
+|---|---:|---:|---:|---:|
+| `V4.M4.EN.1` | 636 | 636 | 10,176 | 10,176 |
+| `V4.M5.EN.2` | 12 | 12 | 192 | 192 |
+| `M3.S.2` | 14 | 14 | 224 | 224 |
+| `M5.W.3` | 17 | **0** | 272 | **0** |
+| `M1.S.2` | 16 | 16 | 256 | 256 |
+| `M1.S.3` | 47 | 47 | 752 | 752 |
+| `M1.S.4` | 109 | 109 | 1,744 | 1,744 |
+| `M1.S.5` | 42 | 42 | 672 | 672 |
+| `V1.M1.EN.1` | unmodeled | **7,096** | unmodeled | **116,389** |
+| total | 893 / 8 rules | 7,972 / 8 rules | 14,288 / 8 rules | 130,405 / 8 rules |
+
+Seven of the eight families are exactly 16 x the slice and equal to r12; `M5.W.3` is cleared by the deck fix on the untouched stream; and
+`V1.M1.EN.1` is new only in the sense that the 0.9.2 deck could not see it.
+
+**`V1.M1.EN.1` (Table 3.13.1, M1 enclosure of V1 on opposite sides, 5 nm and 2 nm), attributed in full.**
+
+- *Routed slice.* 7,096 markers, each an 18 x 18 nm box, and 7,096 of 7,096 overlap the V1 cut of a placed `VIA_VIA12` instance (8,897 such
+  landings among 111,869 V1 cuts; none overlaps any other cut). The family is the router's M1 landing pad, as the r11 `M1.S.*` split found.
+- *Drawn cells.* `tx_cell` 56 of 56 V1 cuts, `rx_cell` 120 of 120, `tx_clk_cell` 21 of 21, `rx_clk_cell` 16 of 16. In all four every V1 cut
+  is an 18 x 18 nm square at the end of an 18 nm-wide M1 vertical: 0 nm of M1 to its left and right and 0 nm beyond it at the wire's end,
+  where the rule needs at least 5 nm on one side and 2 nm on the opposite side along one axis. The cause is `layout/gen_cells_gds.py`
+  (`WIRE = 18`: the M1 vertical, V0 and V1 are all drawn at that width). This part is this repository's own drawing, not the router's, and
+  no klt release changes it.
+- *Column.* 116,389 = 16 x 7,096 + 2,853, and 2,853 = 16 x (56 + 120) + 21 + 16: the column's count is exactly the 16 routed slices plus the
+  drawn cells, so the assembly itself contributes nothing.
+
+**The committed request re-routed on 0.10.0 (scratch).** `layout/pnr/slice.pnr.json` unmodified (seed 1) through the same scratch harness
+`regen.py` uses, `klt place-and-route` 0.10.0, routed to scratch: GDS `e1735f76...` (6,014,578 bytes; not committed, no envelope committed
+for it). **Control:** the route stage reproduces the committed routed DEF (`86e61cc4...`) and post-route netlist (`cd4fe2e6...`) byte for
+byte; the tied-netlist hash, the OpenROAD engine (`26Q3-1510-g6cb3f2b704`), fmax 3,923.93 MHz, setup/hold 0/0, clock skew 0.00933 ns, die
+1,056.3 / core 914.545 um^2, utilization 40.28 %, 22,192 placed components (316 endcaps, 19,286 fillers), every PDN segment and via count
+and power delivery `complete` equal the committed report, and `spef_sta` reports setup/hold 0/0 with 2,519 of 2,711 nets annotated, as
+committed (worst slack 0.24001 ns against 0.24002). The SPEF and SDF sit outside the control and do differ from the committed ones: the
+0.10.0 SPEF has 2,711 `*D_NET` blocks where the committed 0.9.2 file has 2,519 (82,961 lines against 79,002), and the SDF keeps its 60,729
+lines with 15,232 of them differing in numbers only, by at most 1.85 ps. So the DEF->GDS merge and its post-merge passes are the only
+difference in the routed stream, and they report `power_stack_repair` `repaired` (728 patches: `v4_m4_enclosure` 636/636,
+`v4_m5_enclosure` 12/12, `m3_stub_spacing` 80/80), `m4_grid_repair` `clean`, and `via_pad_trim` with `m1_v1_enclosures_repaired` 6,798,
+`m1_v1_enclosures_remaining` 269, `m1_landing_pad_wire_pairs_extended` 56 and `m1_landing_pairs_extended` 5.
+
+| rule | committed slice, 0.10.0 deck | slice re-routed on 0.10.0 |
+|---|---:|---:|
+| `V4.M4.EN.1` | 636 | **0** |
+| `V4.M5.EN.2` | 12 | **0** |
+| `M3.S.2` | 14 | **0** |
+| `M5.W.3` | 0 | 0 |
+| `V1.M1.EN.1` | 7,096 | **269** |
+| `M1.S.2` | 16 | 1 |
+| `M1.S.3` | 47 | 47 |
+| `M1.S.4` | 109 | 104 |
+| `M1.S.5` | 42 | 1 |
+| total | 7,972 / 8 rules | **422 / 5 rules** |
+
+The deck agrees with the flow's own counters rule for rule: `tip_check` reports 1 / 47 / 104 / 1 for `M1.S.2`-`M1.S.5` and the deck's
+`V1.M1.EN.1` equals `m1_v1_enclosures_remaining`. What remains is 269 landings that keep no 5 nm / 2 nm enclosure once clearance and
+connectivity are preserved (the documented meaning of `remaining`), 104 `M1.S.4` pad-to-neighbour spacings (all 104 pad-attributed), 47
+`M1.S.3` on the one tie-cell master r11 described (none pad-attributed, the same count as on the committed stream), and one `M1.S.2` and
+one `M1.S.5`. The v0.10.0 request table has no field that reaches any of them. Filed as `2AMLogic/klayout-tools#9122`, with counts only; it
+closed the same day as documentation only (klt PR #9126 records the 422-hit residual in the place-and-route guide and adds no repair), so
+the remainder again has no open upstream tracker.
+
+**Where each family stands after this pass.**
+
+| Family | Column (r13, 0.10.0 deck) | After a 0.10.0 re-route (slice x 16) | Disposition |
+|---|---|---|---|
+| `V4.M4.EN.1` / `V4.M5.EN.2` / `M3.S.2` | 10,176 / 192 / 224 | 0 | released (`power_stack_repair`); reaches the committed stream through #394 part B |
+| `M5.W.3` | 0 (272 at r12) | 0 | released (the deck's per-polygon `W.3`); gone at any pin >= 0.10.0 |
+| `V1.M1.EN.1`, router landing pads | 113,536 | 4,304 | partly released; the remainder has no repair or request field (`2AMLogic/klayout-tools#9122`) |
+| `V1.M1.EN.1`, drawn cells | 2,853 | not on the slice | in-repo: the drawn M1 must enclose the drawn V1 (#394 part A) |
+| `M1.S.2` / `M1.S.3` / `M1.S.4` / `M1.S.5` | 256 / 752 / 1,744 / 672 | 16 / 752 / 1,664 / 16 | partly released; the remainder as above (`2AMLogic/klayout-tools#9122`) |
+
+**The pin is not moved here.** `klt signoff --check` on the committed manifest and verdict exits 0 at 0.9.2 (`match`) and 3 at 0.10.0
+(`drifted`): a verdict regenerated at 0.10.0 keeps every item status and `t1_met_count` (11) but adds per-citation `content_hash` /
+`input_verified` fields, reports `content_hash_pin: stale` details on the digital partitions of T1 items 4 and 5 (the drift paths read
+`items.7` and `items.9`, positions in the verdict's item array, because their manifest pins are the evidence file's hash where 0.10.0
+expects the recorded input hash), and `build.grading_ruleset_id` moved. The bump is a signoff-manifest migration with the item 9 and 10
+re-attestations, which is #274's step 2. `spec/ucie-phy.md` section 7 says "67 other rules are unchecked"; the 0.10.0 deck lists 62, so
+that sentence moves with the pin.
+
+**Signoff consequence.** No file that an attestation or the manifest binds changed (`layout/`, `manifests/`, `sta/` and the item-10
+inventory members are untouched), so the item 1, 2, 8, 9 and 10 attestations, the manifest pins, the verdict and the item-10 envelope stay
+current. Six envelopes are added under `verification/drc/` and are cited from no manifest entry. `klt signoff` item 3 stays **unmet**.
+Layout results against a predictive PDK, not measurements.
+
+**What stands between this directory and a clean run.** In order: the pin bump with its manifest migration (#274, held on
+`2AMLogic/klayout-tools#6897`); the in-repo layout work filed from the r13 measurement as #394 (enclose every drawn V1 in M1, then re-route
+the committed request on klt >= 0.10.0 through the r8 chain), which should take the column to about 6,752 violations across 5 rules; and
+the 422-per-slice remainder upstream (documented by klt PR #9126 for `2AMLogic/klayout-tools#9122`; no fix in train). Only after all three
+does #19's clean-run evidence follow.
