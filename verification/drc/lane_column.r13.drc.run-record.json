@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "kind": "drc-run-record",
+  "issue": 19,
+  "t1_item": 3,
+  "run_date": "2026-12-06",
+  "status": "violations",
+  "claim": "The clean-run deliverable of issue #19 is still out of reach; the measurement that decides its path is recorded here. At the released klt 0.10.0 (packaged asap7.drc 82a03bff..., 272 categories, not the 0.9.2 pin) the committed lane column grades 130,405 violations across 8 rules, 116,389 of them V1.M1.EN.1 - a rule the 0.9.2 deck does not model. 113,536 sit in the 16 routed slices (exactly 16 x the slice's count, where every marker is a VIA_VIA12 landing pad) and 2,853 are the drawn TX/RX cells' own V1 cuts, which get 0 nm of M1 enclosure on three sides. Against r12, M5.W.3 is cleared by the 0.10.0 deck on the untouched stream, and re-routing the committed request on 0.10.0 (route stage byte-identical to the committed DEF and netlist) clears M3.S.2, V4.M4.EN.1 and V4.M5.EN.2 by its merge-time repairs and takes the slice from 7,972 / 8 rules to 422 / 5 rules, where it stops: 269 V1.M1.EN.1 landings the repair leaves and 153 M1 tip markers. No committed stream, pin, manifest entry or attestation changed. Layout results against a predictive PDK, not measurements.",
+  "scope": {
+    "committed_streams_changed": false,
+    "pin_changed": false,
+    "measured_here": "the committed routed slice, lane column and four drawn cells under the packaged deck of the released klt 0.10.0; the 0.9.2 -> 0.10.0 packaged-deck diff; the V1.M1.EN.1 attribution on the committed slice and in the drawn cells; the committed place-and-route request re-run on 0.10.0 into scratch and graded on the 0.10.0 deck",
+    "why": "every upstream blocker this issue was parked on has closed and v0.10.0 was published on 2026-12-05; the issue's own comment trail asks for the release's fixes to be checked, and the upstream closing note on klayout-tools#7796 records that this design has no post-merge measurement on the repaired pin. This pass takes that measurement, append-only, as r13",
+    "not_done_here": [
+      "the pin bump to 0.10.0 (owned by #274, held on 2AMLogic/klayout-tools#6897)",
+      "adopting the 0.10.0 re-route through the r8 chain and the drawn-cell M1 enclosure fix: both filed from the r13 measurement as #394",
+      "any on-pin evidence: the pin is still 0.9.2, so nothing in this record is T1 item 3 evidence"
+    ]
+  },
+  "tool": {
+    "klt": "0.10.0 (published 2026-12-05; klayout-tools==0.10.0 from PyPI with klayout==0.30.12 installed into a throwaway venv on the host python 3.12 inside the issue worktree). NOT the pin: .github/klt-version is still 0.9.2",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "engine": "klayout",
+    "klayout": {
+      "engine": "the standalone klayout binary on PATH, 0.30.12 (the .github/klayout-version pin)",
+      "engine_binary_sha256": "1e67b171e2582f584cff1e719244bc14a9f24dda04d3228cab1a1c0af4005395",
+      "envelope_reports": "0.30.12",
+      "klayout_version_mismatch": true,
+      "mismatch_meaning": "klt 0.10.0 reports that it was tested against KLayout 0.30.13; every r13 envelope records klayout_version_mismatch true with the 0.30.12 engine. The tool states the verdict is unaffected and that report counts may differ under 0.30.13; that was not measured here"
+    },
+    "openroad": "the klt-pinned docker image, engine 26Q3-1510-g6cb3f2b704 - the same engine the committed report records",
+    "deck": {
+      "name": "asap7.drc",
+      "content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f",
+      "selected_with": "--deck-file (explicit; the packaged deck of the installed 0.10.0 wheel, recorded in the envelopes by a path relative to the checkout)"
+    },
+    "expectation": "a 272-id category set derived with --list-rule-categories at 0.10.0 (the deck run against the tool-generated empty layout), equal name for name to the r3-r12 267-id set plus 5 names the 0.10.0 deck models for the first time: ['V0.M1.EN.1', 'V1.M1.EN.1', 'V1.M2.EN.2', 'V2.M3.EN.2', 'V3.M4.AUX.2']; nothing removed",
+    "invocation": "klt drc <gds> --engine klayout --deck-file <asap7.drc> --expect-rule-categories-file <272 ids> --min-klayout-version 0.30.12 -o <envelope> --format json, plus --max-violations 0 on the lane column (summary-only) and --timeout-s 5400 on the two long runs; no --rules, no --waivers, nothing filtered"
+  },
+  "deck_change_vs_pin": {
+    "pin_deck": {
+      "klt": "0.9.2",
+      "content_hash": "sha256:fa303c032c18f91c5185bcdb08a8f76067aa234558f60442e0e0e4ea7c7dc61d"
+    },
+    "released_deck": {
+      "klt": "0.10.0",
+      "content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f"
+    },
+    "method": "diff of the two packaged decks (871 -> 913 lines) and of coverage.unmodeled_rules between the r12 and r13 envelopes of the same stream",
+    "changes": [
+      "W.3 for M4-M7 is measured with Region#width per polygon plus with_angle across the track; the edge-set width that paired a strap edge with a separate shape's edge across the gap is gone (2AMLogic/klayout-tools#7226)",
+      "five rules moved from unmodeled_rules to modeled: V0.M1.EN.1, V1.M1.EN.1, V1.M2.EN.2, V2.M3.EN.2, V3.M4.AUX.2 (unmodeled_rules 67 -> 62)",
+      "two helper functions added for the opposite-sides enclosure and end-cap rules (insufficient_enclosure_axis, missing_end_cap_violation)"
+    ]
+  },
+  "committed_streams": {
+    "slice_routed": {
+      "input": "layout/slice_routed.gds",
+      "input_content_hash": "sha256:c848a4591c4ba85f5c9f98be91a3cd86fe4e62626935ebc850239b487203948d",
+      "status": "violations",
+      "violation_count": 7972,
+      "rules_violated": 8,
+      "rule_counts": {
+        "M1.S.2": 16,
+        "M1.S.3": 47,
+        "M1.S.4": 109,
+        "M1.S.5": 42,
+        "M3.S.2": 14,
+        "V1.M1.EN.1": 7096,
+        "V4.M4.EN.1": 636,
+        "V4.M5.EN.2": 12
+      },
+      "envelope": "slice_routed.r13.envelope.json",
+      "coverage_assertion_satisfied": true,
+      "markers_in_envelope": 7972,
+      "violations_truncated": false,
+      "wall_s": 140,
+      "note": "the committed routed slice under the 0.10.0 deck. Against r12 (same stream, 0.9.2 deck): M5.W.3 17 -> 0 (the deck fix); V1.M1.EN.1 7,096 appears (unmodeled at 0.9.2); every other rule is unchanged rule for rule (M1.S.2 16, M1.S.3 47, M1.S.4 109, M1.S.5 42, M3.S.2 14, V4.M4.EN.1 636, V4.M5.EN.2 12)"
+    },
+    "lane_column": {
+      "input": "layout/lane_column.gds",
+      "input_content_hash": "sha256:1f6a5b8344c97e20f81da2e808cc02470fb7d16de59b04b46de4540874b97d55",
+      "status": "violations",
+      "violation_count": 130405,
+      "rules_violated": 8,
+      "rule_counts": {
+        "M1.S.2": 256,
+        "M1.S.3": 752,
+        "M1.S.4": 1744,
+        "M1.S.5": 672,
+        "M3.S.2": 224,
+        "V1.M1.EN.1": 116389,
+        "V4.M4.EN.1": 10176,
+        "V4.M5.EN.2": 192
+      },
+      "envelope": "lane_column.r13.envelope.json",
+      "coverage_assertion_satisfied": true,
+      "markers_in_envelope": 0,
+      "violations_truncated": true,
+      "wall_s": 2379,
+      "note": "the committed lane column under the 0.10.0 deck, summary-only. First DRC run on this stream at any pin: r12 measured 94aef664... (before the tx_cell resize of 881ec34). Every rule is exactly 16 x the r13 slice except V1.M1.EN.1, which is 16 x the slice plus the drawn cells (see attribution.column_identity): M1.S.2..M1.S.5, M3.S.2, V4.M4.EN.1 and V4.M5.EN.2 equal r12's counts; M5.W.3 272 -> 0"
+    },
+    "cells": {
+      "tx_cell": {
+        "input": "layout/cells/tx_cell.gds",
+        "input_content_hash": "sha256:ef4da489c7d9593fa31899b825553c95c5dda6fc8ab09adf61e9c98afdb7459d",
+        "status": "violations",
+        "violation_count": 56,
+        "rule_counts": {
+          "V1.M1.EN.1": 56
+        },
+        "envelope": "tx_cell.r13.envelope.json",
+        "note": "the committed drawn cell under the 0.10.0 deck; the same stream the manifest cites under 4.analog"
+      },
+      "rx_cell": {
+        "input": "layout/cells/rx_cell.gds",
+        "input_content_hash": "sha256:17418099e4fa45f9150638095be44d617e1eac9254df72723aafd15ef22ed81f",
+        "status": "violations",
+        "violation_count": 120,
+        "rule_counts": {
+          "V1.M1.EN.1": 120
+        },
+        "envelope": "rx_cell.r13.envelope.json",
+        "note": "the committed drawn cell under the 0.10.0 deck; the same stream the manifest cites under 4.analog"
+      },
+      "tx_clk_cell": {
+        "input": "layout/cells/tx_clk_cell.gds",
+        "input_content_hash": "sha256:4c36c18edeac86457c78702a3047ef218672a0dedc878bd5f4bc8a2bfdd33b2e",
+        "status": "violations",
+        "violation_count": 21,
+        "rule_counts": {
+          "V1.M1.EN.1": 21
+        },
+        "envelope": "tx_clk_cell.r13.envelope.json",
+        "note": "the committed drawn cell under the 0.10.0 deck; the same stream the manifest cites under 4.analog"
+      },
+      "rx_clk_cell": {
+        "input": "layout/cells/rx_clk_cell.gds",
+        "input_content_hash": "sha256:6c825f2bfc0cbcdbfcd4aa09099cd964e9087332d602db29ca8ef4df26992c6c",
+        "status": "violations",
+        "violation_count": 16,
+        "rule_counts": {
+          "V1.M1.EN.1": 16
+        },
+        "envelope": "rx_clk_cell.r13.envelope.json",
+        "note": "the committed drawn cell under the 0.10.0 deck; the same stream the manifest cites under 4.analog"
+      }
+    }
+  },
+  "attribution": {
+    "v1_m1_en_1_committed_slice": {
+      "method": "klayout.db (the venv's 0.30.12 python module): every placed VIA_VIA12 instance's V1 (21/0) polygon transformed to the top cell; a marker box does or does not interact with that set",
+      "placed_via_via12_instances": 8897,
+      "via_via12_v1_cuts": 8897,
+      "all_v1_cuts_in_slice": 111869,
+      "markers": 7096,
+      "marker_sizes": {
+        "18x18": 7096
+      },
+      "overlapping_a_via_via12_cut": 7096,
+      "overlapping_any_other_v1_cut": 0,
+      "reading": "the whole family is the router's VIA_VIA12 M1 landing pad not meeting Table 3.13.1's M1 enclosure of V1 on opposite sides (5 nm and 2 nm); the r1-r12 records could not see it because the 0.9.2 deck lists the rule as unmodeled"
+    },
+    "v1_m1_en_1_drawn_cells": {
+      "tx_cell": {
+        "v1_cuts": 56,
+        "flagged": 56
+      },
+      "rx_cell": {
+        "v1_cuts": 120,
+        "flagged": 120
+      },
+      "tx_clk_cell": {
+        "v1_cuts": 21,
+        "flagged": 21
+      },
+      "rx_clk_cell": {
+        "v1_cuts": 16,
+        "flagged": 16
+      },
+      "geometry": "in all four cells every V1 cut is an 18 x 18 nm square at the end of an 18 nm-wide M1 vertical: 0 nm of M1 left and right of the cut and 0 nm beyond it at the wire's end, where the rule needs at least 5 nm on one side and 2 nm on the opposite side along at least one axis. The cause is layout/gen_cells_gds.py WIRE = 18, the width the M1 vertical, the V0 and the V1 are all drawn at",
+      "reading": "a drawn-cell defect against a rule the deck models from 0.10.0, independent of the router: 213 of 213 V1 cuts in the four cells are flagged"
+    },
+    "column_identity": {
+      "v1_m1_en_1_column": 116389,
+      "16_x_slice": 113536,
+      "excess": 2853,
+      "16_x_(tx_cell+rx_cell)_+_(tx_clk_cell+rx_clk_cell)": 2853,
+      "reading": "the column's V1.M1.EN.1 count is exactly the 16 routed slices' landing pads plus the drawn cells' cuts; nothing else in the assembly contributes"
+    }
+  },
+  "reroute_at_0100": {
+    "request": "layout/pnr/slice.pnr.json unmodified (seed 1), through the same scratch harness regen.py uses (tied netlist, patched LEF, staged layermap, merged Liberty with the dont_use attribute), klt place-and-route 0.10.0 from the throwaway venv, routed to scratch",
+    "control": "the route stage reproduces the committed stream: the routed DEF and the post-route netlist are byte-identical to layout/slice_routed.def and layout/slice_routed.v; the tied-netlist hash, the OpenROAD engine, fmax, setup/hold 0/0, clock skew, die and core area, utilization, placed-component, endcap and filler counts, every PDN segment and via count and power delivery complete equal the committed report, and spef_sta reports setup/hold 0/0 with 2519 of 2711 nets annotated (as committed). The SPEF and SDF are outside the control and do differ from the committed ones: the 0.10.0 SPEF has 2711 *D_NET blocks where the committed 0.9.2 file has 2519 (82961 lines against 79002, parasitics moved in the low digits), and the SDF keeps its 60729 lines with 15232 of them (13347 IOPATH, 907 SETUP, 771 HOLD, 207 WIDTH) differing in numbers only, by at most 1.85 ps",
+    "equal_to_committed_report": {
+      "tied_netlist_hash": "sha256:64208d822f245cf5fa1a755a272e8ab46b0e113ae56923acb510cf7dc29d96b5",
+      "engine_version": "26Q3-1510-g6cb3f2b704",
+      "fmax_mhz": 3923.93,
+      "setup_violation_count": 0,
+      "hold_violation_count": 0,
+      "clock_skew_ns": 0.00933,
+      "die_area_um2": 1056.3,
+      "core_area_um2": 914.545,
+      "utilization_pct": 40.2799,
+      "placed": {
+        "components": 22192,
+        "endcaps": 316,
+        "fillers": 19286
+      },
+      "special_nets": {
+        "VDD": {
+          "followpin_segments": 237,
+          "stripe_segments": 992,
+          "other_segments": 316,
+          "vias": 1059
+        },
+        "VSS": {
+          "followpin_segments": 240,
+          "stripe_segments": 1004,
+          "other_segments": 240,
+          "vias": 1072
+        }
+      },
+      "committed_tied_netlist_hash": "sha256:64208d822f245cf5fa1a755a272e8ab46b0e113ae56923acb510cf7dc29d96b5",
+      "committed_engine_version": "26Q3-1510-g6cb3f2b704",
+      "committed_fmax_mhz": 3923.93,
+      "committed_spef_sta_worst_slack_ns": 0.24002,
+      "spef_sta_worst_slack_ns": 0.24001
+    },
+    "routed_def_sha256": "sha256:86e61cc4d67d8ab225458625d3c678dfbe8196892873e8c2e47d859527a21b64",
+    "post_route_netlist_sha256": "sha256:cd4fe2e6e22aa562545a85d0bf6155f7cc1cbfda36a75e3cd3b18905b2552c06",
+    "gds_sha256": "sha256:e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46",
+    "gds_note": "scratch: the re-routed GDS (6,014,578 bytes) is not committed and no envelope is committed for it; its counts are recorded here",
+    "merge_time_repairs": {
+      "power_stack_repair": {
+        "m3_stub_spacing": {
+          "left": 0,
+          "repaired": 80,
+          "targets": 80
+        },
+        "patches": 728,
+        "reason": null,
+        "status": "repaired",
+        "v4_m4_enclosure": {
+          "left": 0,
+          "repaired": 636,
+          "targets": 636
+        },
+        "v4_m5_enclosure": {
+          "left": 0,
+          "repaired": 12,
+          "targets": 12
+        }
+      },
+      "m4_grid_repair": {
+        "left": 0,
+        "patches": 0,
+        "reason": null,
+        "repaired": 0,
+        "status": "clean",
+        "targets": 0
+      },
+      "via_pad_trim": {
+        "cells_touched": 1,
+        "m1_landing_pad_wire_pairs_extended": 56,
+        "m1_landing_pairs_extended": 5,
+        "m1_v1_enclosures_remaining": 269,
+        "m1_v1_enclosures_repaired": 6798,
+        "pads_left": 5,
+        "pads_shrunk": 0,
+        "pads_trimmed": 2,
+        "reason": null,
+        "status": "trimmed"
+      },
+      "via_pad_trim_layers": [
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "layer_name": "M1",
+          "pads_left": 1,
+          "pads_shrunk": 0,
+          "pads_trimmed": 1
+        },
+        {
+          "layer": [
+            20,
+            0
+          ],
+          "layer_name": "M2",
+          "pads_left": 2,
+          "pads_shrunk": 0,
+          "pads_trimmed": 1
+        },
+        {
+          "layer": [
+            30,
+            0
+          ],
+          "layer_name": "M3",
+          "pads_left": 2,
+          "pads_shrunk": 0,
+          "pads_trimmed": 0
+        }
+      ],
+      "tip_check": {
+        "status": "violations",
+        "via_pad_violations": 104,
+        "router_fill_violations": 0,
+        "rules": {
+          "M1.S.2": {
+            "violations": 1,
+            "via_pads": 0,
+            "router_fill": 0
+          },
+          "M1.S.3": {
+            "violations": 47,
+            "via_pads": 0,
+            "router_fill": 0
+          },
+          "M1.S.4": {
+            "violations": 104,
+            "via_pads": 104,
+            "router_fill": 0
+          },
+          "M1.S.5": {
+            "violations": 1,
+            "via_pads": 0,
+            "router_fill": 0
+          }
+        }
+      }
+    },
+    "drc": {
+      "status": "violations",
+      "violation_count": 422,
+      "rules_violated": 5,
+      "rule_counts": {
+        "M1.S.2": 1,
+        "M1.S.3": 47,
+        "M1.S.4": 104,
+        "M1.S.5": 1,
+        "V1.M1.EN.1": 269
+      },
+      "coverage_assertion_satisfied": true,
+      "source_cells": {
+        "M1.S.2": {
+          "NOR2xp33_ASAP7_75t_R": 1
+        },
+        "M1.S.3": {
+          "TIEHIx1_ASAP7_75t_R": 47
+        },
+        "M1.S.4": {
+          "AOI21xp5_ASAP7_75t_R": 46,
+          "OAI21xp5_ASAP7_75t_R": 38,
+          "TIEHIx1_ASAP7_75t_R": 9,
+          "NAND2xp33_ASAP7_75t_R": 2,
+          "BUFx3_ASAP7_75t_R": 1,
+          "AOI21xp33_ASAP7_75t_R": 1,
+          "AO21x1_ASAP7_75t_R": 1,
+          "OA21x2_ASAP7_75t_R": 1,
+          "OAI311xp33_ASAP7_75t_R": 1,
+          "AOI311xp33_ASAP7_75t_R": 1,
+          "OAI211xp5_ASAP7_75t_R": 1,
+          "BUFx5_ASAP7_75t_R": 1,
+          "NAND2xp5_ASAP7_75t_R": 1
+        },
+        "M1.S.5": {
+          "CKINVDCx10_ASAP7_75t_R": 1
+        },
+        "V1.M1.EN.1": {
+          "VIA_VIA12": 269
+        }
+      },
+      "agreement_with_in_flow_counters": "the deck's M1.S.2/.3/.4/.5 equal tip_check's counts rule for rule and its V1.M1.EN.1 equals m1_v1_enclosures_remaining"
+    },
+    "cleared_families_vs_committed_slice": [
+      "M3.S.2",
+      "V4.M4.EN.1",
+      "V4.M5.EN.2"
+    ],
+    "residual_families": {
+      "V1.M1.EN.1": "the landings the merge-time repair leaves: no 5 nm / 2 nm enclosure that preserves clearance and connectivity (klt's documented meaning of m1_v1_enclosures_remaining)",
+      "M1.S.3": "all on one tie-cell master, none attributed to a via pad by tip_check - the pad-against-own-cell-pin case the r11 section describes",
+      "M1.S.4": "pad-versus-neighbour tip spacings, all 104 attributed to via pads by tip_check",
+      "M1.S.2 / M1.S.5": "one marker each"
+    },
+    "wall_s": {
+      "place_and_route_total": 1018.6,
+      "route_stage": "about 485 (the routed DEF and post-route netlist written 500.6 after the request was staged)",
+      "merge_and_post_merge_repairs": "about 61 (the GDS written 561.4)",
+      "post_route_spef_sdf_pass": "about 456 (SPEF 1012.2, SDF 1016.9)",
+      "drc_of_the_rerouted_slice": 135,
+      "host": "a shared 16-vCPU worker at load average 13-18 during the runs; every job single-threaded, the column DRC running concurrently with the re-route"
+    }
+  },
+  "families_after_this_pass": [
+    {
+      "family": "V4.M4.EN.1 / V4.M5.EN.2 / M3.S.2",
+      "column_r13": "10176 / 192 / 224",
+      "cleared_by": "power_stack_repair at the 0.10.0 merge (636 / 12 / 80 patches per slice)",
+      "after_reroute_slice": "0 / 0 / 0",
+      "state": "released; needs the pin bump and a re-route to reach the committed stream"
+    },
+    {
+      "family": "M5.W.3",
+      "column_r13": "0 (was 272 at r12)",
+      "cleared_by": "the 0.10.0 deck's per-polygon W.3 (2AMLogic/klayout-tools#7226)",
+      "after_reroute_slice": "0",
+      "state": "released; gone as soon as the deck is graded at a pin >= 0.10.0"
+    },
+    {
+      "family": "V1.M1.EN.1 (router landing pads)",
+      "column_r13": "16 x 7096",
+      "cleared_by": "the placed-VIA12 enclosure repair at the 0.10.0 merge (m1_v1_enclosures_repaired 6798 per slice; the before/after is not a marker-by-marker accounting)",
+      "after_reroute_slice": "269 remaining",
+      "state": "partially released; the remainder has no covering repair or request field (2AMLogic/klayout-tools#9122)"
+    },
+    {
+      "family": "V1.M1.EN.1 (drawn cells)",
+      "column_r13": "2,853",
+      "cleared_by": "nothing in klt: the drawn M1 must enclose the drawn V1 (layout/gen_cells_gds.py)",
+      "after_reroute_slice": "not on the slice",
+      "state": "in-repo drawn-cell fix, filed from the r13 measurement as #394 part A"
+    },
+    {
+      "family": "M1.S.2 / M1.S.3 / M1.S.4 / M1.S.5",
+      "column_r13": "256 / 752 / 1744 / 672",
+      "cleared_by": "landing-pair and landing-vs-wire extensions at the 0.10.0 merge",
+      "after_reroute_slice": "1 / 47 / 104 / 1",
+      "state": "partially released; the remainder has no covering repair or request field (2AMLogic/klayout-tools#9122)"
+    }
+  ],
+  "upstream_state_at_run_time": {
+    "closed": {
+      "2AMLogic/klayout-tools#6909": "2026-11-23 (PDN M2-M5 stack)",
+      "2AMLogic/klayout-tools#6992": "2026-11-23 (pad-free M1 wire-tip spacing)",
+      "2AMLogic/klayout-tools#7226": "2026-11-23 (W.3 cross-polygon edge pair)",
+      "2AMLogic/klayout-tools#7796": "2026-11-24, completed (parent of #7798 / #7799; its closing note records that this design had no post-merge measurement)",
+      "2AMLogic/klayout-tools#7798": "2026-11-24 (placed VIA12 M1 enclosure repair)",
+      "2AMLogic/klayout-tools#7799": "2026-11-24 (pad-to-neighbour tip spacing repair)",
+      "2AMLogic/klayout-tools#6930": "2026-12-06 (release tracker; v0.10.0 published 2026-12-05)"
+    },
+    "open": {
+      "2AMLogic/klayout-tools#6897": "publish the v0.10.0 bridge release for PyPI-pinned consumers; #274's blocker",
+      "2AMLogic/klayout-tools#9122": "open, curated and in build on 2026-12-06: the 422-per-slice remainder has no covering repair or request field",
+      "#274": "open, curated, parked on 2AMLogic/klayout-tools#6897: the pin bump to the first qualifying release with its signoff-manifest migration",
+      "#394": "open, curated, parked on #274 since 2026-12-06T08:04Z; its park record notes that the drawn-cell geometry half can be checked independently of the pin"
+    },
+    "no_open_tracker_for": "the residual V1.M1.EN.1 landings and M1.S.* tip markers of the 0.10.0 re-route; filed from the r13 measurement as 2AMLogic/klayout-tools#9122",
+    "filed_from_the_r13_measurement": {
+      "2AMLogic/klayout-tools#9122": "the 422-per-slice remainder of the 0.10.0 re-route",
+      "#394": "the in-repo layout work left: drawn-cell M1 enclosure of V1, then the re-route through the r8 chain",
+      "when": "both filed on 2026-12-06 from the first host's measurement, before the second-host re-measurement that produced the committed envelopes"
+    },
+    "checked_at": "2026-12-06T11:00Z, by gh issue view on each tracker named here"
+  },
+  "pin_evaluation": {
+    "klt_signoff_under_0100": "klt signoff --manifest manifests/asap7-ucie-phy.json --check manifests/asap7-ucie-phy.signoff.json exits 0 at 0.9.2 (match) and 3 at 0.10.0 (drifted): the 0.10.0 verdict adds per-citation content_hash / input_verified fields and reports content_hash_pin stale details on the digital partitions of T1 items 4 and 5 (the drift report names them items.7 and items.9, their positions in the verdict's item array) because their manifest pins are the evidence file's hash, where 0.10.0 expects the recorded input hash; build.grading_ruleset_id moved; every item status and t1_met_count (11) are unchanged in a verdict regenerated at 0.10.0 to scratch, which adds a top-level unmet_reason_counts block",
+    "reading": "the pin bump is a signoff-manifest migration plus the item 9 / 10 re-attestations, not an edit to .github/klt-version alone; it is #274's step 2 and is not made here",
+    "spec_row": "spec/ucie-phy.md section 7 states '67 other rules are unchecked'; the 0.10.0 deck lists 62, so that number moves with the pin"
+  },
+  "acceptance_criteria": {
+    "append_only_r13_record": "met: this record and the six r13 envelopes carry every per-rule count, the input hash of every measured committed stream and the coverage block; r1-r12 are unedited; no waiver, no rule filter, no spec or target change",
+    "release_fixes_checked": "met: the deck diff and the committed-slice re-grade show M5.W.3 cleared by the deck; the scratch re-route shows the three PDN families cleared by power_stack_repair and V1.M1.EN.1 cut from 7,096 to 269 per slice by the placed-VIA12 repair",
+    "slice_and_column_rerun": "met at the released deck: slice 7,972 / 8 rules, column 130,405 / 8 rules, both not clean; plus the four drawn cells, not clean",
+    "clean_run_deliverable": "not met: the committed column is not clean at 0.9.2 or 0.10.0, and a 0.10.0 re-route leaves 422 per slice across 5 rules; no report is cited from the manifest and item 3 stays unmet"
+  },
+  "signoff_consequence": "No file that an attestation or the manifest binds changed (layout/, manifests/, sta/ and the item-10 inventory members are untouched), so the item 1, 2, 8, 9 and 10 attestations, the manifest pins, the verdict and the item-10 envelope stay current; klt signoff --check at the pin exits 0. Six envelopes are added under verification/drc/ and are cited from no manifest entry. klt signoff item 3 stays unmet.",
+  "next_in_repo_step": "Three things stand between this issue and its clean run, in order: (1) the pin bump to 0.10.0 with its signoff-manifest migration (#274, held on klayout-tools#6897); (2) #394, filed from the r13 measurement - enclose every drawn V1 in M1 in layout/gen_cells_gds.py and re-route the committed request on klt >= 0.10.0 through the r8 chain (re-assemble the column, LVS re-take, items 2 and 8 re-attest, manifest re-pin, verdict regenerate, post-route STA re-take), which takes the column to about 6,752 violations across 5 rules; (3) the residual 269 V1.M1.EN.1 landings and 153 M1 tip markers per slice (2AMLogic/klayout-tools#9122), which have no covering repair or request field today. Only then does this issue's clean-run evidence follow.",
+  "what_this_run_could_not_establish": [
+    "counts under the KLayout 0.30.13 engine klt 0.10.0 was tested against (the 0.30.12 pin was used; klayout_version_mismatch true in every envelope)",
+    "the column re-assembled from the 0.10.0 re-route: 6,752 is 16 x the measured slice, not a column run",
+    "whether another seed or request setting leaves none of the 269 landings and 153 tip markers (no sweep was run at 0.10.0)",
+    "the post-route STA of the 0.10.0 re-route on the committed sta/ flow (only the in-flow spef_sta block was read)",
+    "anything about the PAD layer (96/0), still unchecked by the deck, and the deck's 62 unmodeled rules"
+  ],
+  "caveats": [
+    "layout results against a predictive PDK, not measurements of any fabricated part",
+    "an off-pin record: klt 0.10.0 is released but not pinned here; the envelopes re-verify their input and deck legs with klt drc --check wherever 0.10.0 is installed at the recorded relative deck path",
+    "the 0.10.0 re-route is a scratch stream: no envelope is committed for it, so its counts are recorded inline here",
+    "wall times were taken on a loaded shared host and are not comparable with the r11 control's 640.5 s"
+  ],
+  "remeasurement": {
+    "why": "r13 was first measured on 2026-12-06 on another fleet worker, whose commit never left that host: its push was stopped by an expired claim lease. The measurement was repeated in full on a second worker the same day. The committed envelopes and every number in this record are the second worker's, and each was asserted equal to the first's before it was written",
+    "agreed_exactly": [
+      "every per-rule count on the six committed streams and on the 0.10.0 re-route",
+      "the deck content hash, the 272-id expectation file hash and the KLayout engine binary hash",
+      "the re-route: the routed DEF and post-route netlist hashes, and the re-routed GDS byte for byte (sha256 e1735f76..., 6,014,578 bytes), so the DEF->GDS merge and its repairs reproduce across hosts",
+      "every merge-time repair counter, tip_check count, place-and-route timing figure and spef_sta figure",
+      "both attribution probes: 8,897 landings, 111,869 V1 cuts, 7,096 markers each on a VIA_VIA12 cut and none on any other; 213 of 213 drawn V1 cuts"
+    ],
+    "differs_only_in": [
+      "wall times (slice 140 s, column 2,379 s, place-and-route 1,018.6 s and its DRC 135 s here, against 200 s, 2,851 s, 1,394.3 s and 148 s on the first host) and host identity",
+      "the deck path recorded inside the envelopes (.venv on the host python 3.12 here, 3.13 there), so the six envelope files hash differently from the first host's",
+      "the scratch envelope of the re-routed slice (bc9f9a62... here against c082bfb6... there); it is not committed, and its counts and source-cell attribution agree"
+    ],
+    "corrected_here": "the first host's note read the 0.10.0 signoff drift paths items.7 and items.9 as T1 items 7 and 9. They are positions in the verdict's item array: the stale content_hash_pin details belong to the digital partitions of T1 items 4 and 5",
+    "first_host_record": "the builder note of 2026-12-06 in issue #19's comment trail"
+  }
+}
