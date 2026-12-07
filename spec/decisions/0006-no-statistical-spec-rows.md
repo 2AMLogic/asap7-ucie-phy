@@ -4,6 +4,8 @@ Status: accepted. Date: 2026-10-27. Issue: #22.
 
 > Superseded in part, 2026-10-28 (decision 0008, #71): this record supports the `not_applicable` outcome for T1 item 6's **digital** partition only. The analog partition is a declared gap, not `not_applicable`. The row table below is unchanged.
 
+> Superseded, 2026-12-06 (decision 0013, #306): a ratified statistical row (`a6-rx-sampler-offset-sigma`) now exists, which is the withdrawal the last line of this record names. The row table below stays true for the 26 rows it lists — every digital row of sections 1-7 remains deterministic — but the spec is no longer free of statistical rows, so the `not_applicable` outcome this record supported no longer grades at the repo pin (2AMLogic/klayout-tools#6938; the pinned klt 0.9.2 predates the fix). The block manifest's item-6 digital entry is withdrawn and that partition grades `unmet / no_evidence`. `manifests/spec-rows.json` now lists 36 rows; `manifests/item6-na-statement.json` is retired.
+
 ## Decision
 
 T1 item 6 of klayout-tools `docs/design-evidence-tiers.md` requires Monte Carlo evidence for any

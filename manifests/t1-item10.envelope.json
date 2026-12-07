@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "spec/README.md",
         "passed": true,
-        "content_hash": "sha256:a5ba65ee2f3bb7bd956cadb7e978006b62f61dad2930ebbe72001a4e5edfbfe9"
+        "content_hash": "sha256:f24a993e7dbc3c3e296126f9e022f9ea64d8c3cd10f9c0abc98d8c80a8440040"
       },
       {
         "check": "present",
@@ -87,7 +87,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0006-no-statistical-spec-rows.md",
         "passed": true,
-        "content_hash": "sha256:05e9e9607b868f70fb768a7b1e787033a1502d04eb03eff4e39f7c90e74757d0"
+        "content_hash": "sha256:cfa9e7cadd72a2c9dfaac2ce691f7522263dbf8ff009fdacbae222eb82dc85f4"
       },
       {
         "check": "present",
@@ -101,7 +101,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0008-item6-analog-declared-gap.md",
         "passed": true,
-        "content_hash": "sha256:2ad7ce117ccfd24b862b8c0961d36133b92ee84bd5c498e9fa560e5911d5e147"
+        "content_hash": "sha256:449e2fa0388fb32e8e68b6b11ac3bb80d29e982c6ee548cb96e66302077a556d"
       },
       {
         "check": "present",
@@ -136,7 +136,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0013-analog-spec-rows.md",
         "passed": true,
-        "content_hash": "sha256:895fe81fd4c5641a7052164b4edf87bdeba3bc1f7a3ca1ba7094d0088542c073"
+        "content_hash": "sha256:931e11d2484decc30c36f40269af42dcd0da1f0db3395996b9626163d3791d9f"
       },
       {
         "check": "present",
@@ -157,7 +157,7 @@
         "role": "hygiene",
         "path": "spec/ucie-phy.md",
         "passed": true,
-        "content_hash": "sha256:7def0f98bc22c4acf0c47762151e9435aec88c4d182cc04fc30ba017ebc479c5"
+        "content_hash": "sha256:cbe0df1ac9a2ec3ddb923b6c0410292c674e3a6a36727e9e788836b56b700c86"
       },
       {
         "check": "present",

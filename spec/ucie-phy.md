@@ -3,10 +3,12 @@
 **Status: ratified when this spec's PR is Judge-approved and merged.** After that, a change
 goes through a new record in `decisions/`; nothing here is relaxed to make a result pass.
 
-ASAP7 is a predictive PDK and this block is never fabricated. Every row is a layout, DRC, LVS or
-timing target checked by a tool run against the pinned ASAP7 source (`asap7-bringup.md`). No row is
-a silicon, measured or link-margin claim. The block is UCIe-class: it is not claimed to comply with
-or interoperate with any specification, and no specification text is reproduced here.
+ASAP7 is a predictive PDK and this block is never fabricated. Every row is a layout, DRC, LVS, timing or
+cell-level circuit-simulation target checked by a tool run against the pinned ASAP7 source
+(`asap7-bringup.md`). The analog rows are cell-level simulated targets against a predictive model; no
+row is a channel, eye, jitter or link-margin claim. No row is a silicon, measured or link-margin claim.
+The block is UCIe-class: it is not claimed to comply with or interoperate with any specification, and
+no specification text is reproduced here.
 
 The word **target** is the goal the ladder works to; **fallback** is what is accepted when the target
 does not close; **stretch** is pursued only after the target closes and never drives architecture
