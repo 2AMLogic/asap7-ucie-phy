@@ -8,11 +8,11 @@
   "evidence": {
     "1.analog": {
       "file": "evidence/item1.r18.json",
-      "content_hash": "sha256:a563e421fc55a620cfaf1be507943705b3374088be44783b8a310047f2f3130c"
+      "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7"
     },
     "1.digital": {
       "file": "evidence/item1.r18.json",
-      "content_hash": "sha256:a563e421fc55a620cfaf1be507943705b3374088be44783b8a310047f2f3130c"
+      "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7"
     },
     "6.digital": {
       "not_applicable": {

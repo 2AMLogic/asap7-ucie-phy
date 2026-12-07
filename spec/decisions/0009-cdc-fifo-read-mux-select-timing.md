@@ -73,14 +73,16 @@ own loop, through a select that synthesis had folded into the two compares
 (`sta/worst-path-analysis.r10.md`).
 
 - **Change:** the flag and its next-state select moved into `rtl/rx_cdc_empty_flag.v`.
-  `klt synthesize` maps each module separately, so the flag's loop is flop -> select -> flop
-  instead of flop -> buffer -> AOI21 -> XOR2 -> NOR4 -> flop. `rx_cdc_fifo.v` takes it with
+  `klt synthesize` maps each module separately, so the flag's loop is flop -> select -> flop.
+  The measured r9 ss path was flop QN -> INV -> NOR2 -> AOI21 -> XOR2 -> NOR4 -> flop D
+  (-0.09690 ns). `rx_cdc_fifo.v` takes the module's flag with
   `FLAGMOD = 1`; `COPIES = 2`, `RPIPE = 0` and the compares are unchanged. Cocotb passes at
   widths 16 and 8 with `FLAGMOD = 0` and `FLAGMOD = 1` (6 of 6, the same 4955 words).
 - **Result (`sta/slice.sta.r10.report.json`):** setup tt +0.03962, ss -0.06944, ff +0.09540 ns
   (0 / 156 / 0 violations), hold positive. The flag's own loop is +0.0919 ns at ss (r9: -0.0969).
-  ss still fails on 156 endpoints outside that loop: 65 behind the 65-load `accept` net in
-  `slice.v` and `lane_tx_ser`, 64 through the read mux, 26 through the flag's fan-out tree, and
+  ss still fails on 156 endpoints outside that loop. The `accept` net feeds 64 endpoints in
+  `lane_tx_ser` and the top-level forwarded-clock enable register at `_08_/D`. The other
+  failures are 64 through the read mux, 26 through the flag's fan-out tree, and
   one compare-to-select path. 5.digital stays `unmet` and is not re-cited.
 - **Not adopted (`FLAGMOD = 0` is the committed default, as `RPIPE = 0` is for r6).** The
   restructure does not close ss, and with `FLAGMOD = 0` the committed netlist is byte-identical

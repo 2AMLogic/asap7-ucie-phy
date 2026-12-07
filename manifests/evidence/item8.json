@@ -24,7 +24,7 @@
         "role": "evidence",
         "path": "evidence/item1.r18.json",
         "passed": true,
-        "content_hash": "sha256:e20f53e0e31119d2ea52098ccccbdbb81f9011bfdf9bbf101c942bb87f7b7f37"
+        "content_hash": "sha256:c74f5c84e5de1de4a64dc0141bd9121e7bf2c19f62f9926a48aad5cc3b887553"
       },
       {
         "check": "present",

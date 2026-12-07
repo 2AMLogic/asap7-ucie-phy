@@ -8,8 +8,8 @@
 // `klt synthesize` maps every module separately. Inside this boundary the flag
 // drives only its own next-state select, so its own loop is flop -> select -> flop
 // (two cells; the library has no mux cell). Flat inside the FIFO, ABC folds the
-// select into the compares that feed it and the loop ran
-// flop -> buffer -> AOI21 -> XOR2 -> NOR4 -> flop (#72 r9: -0.097 ns at ss).
+// select into the compares that feed it. The r9 slow-corner worst path was
+// flop QN -> INV -> NOR2 -> AOI21 -> XOR2 -> NOR4 -> flop D (-0.09690 ns).
 // eq_hold and eq_adv therefore stay in the FIFO and enter here as ports.
 //
 // rx_cdc_fifo.v takes the flag from here only with FLAGMOD = 1. Measured in

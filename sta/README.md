@@ -177,9 +177,9 @@ unchanged; zero instances of the excluded masters appear in the `FLAGMOD = 1` ne
   **ss still fails**), hold +0.05625 / +0.08135 / +0.03821 ns, 0 violations. Fmax
   4753.41 / 3130.46 / 6468.1 MHz. The flag's own loop is +0.0919 ns at ss (r9: −0.0969); the ss
   worst path is now a flag fan-out path to a read-pointer flop. `worst-path-analysis.r10.md`
-  has the r9 trace, the per-class census of the 156 failing ss endpoints (65 of them in
-  `lane_tx_ser`, behind the 65-load `accept` net), the reproduction recipe and the trials that
-  were not recorded.
+  has the r9 trace, the per-class census of the 156 failing ss endpoints, the reproduction
+  recipe and the trial results. The `accept` net feeds 64 failing `lane_tx_ser` endpoints and
+  one failing top-level endpoint at the forwarded-clock enable register (`_08_/D`, −0.02888 ns).
 - **Not adopted.** It does not close ss, and with `FLAGMOD = 0` (the committed default) the
   synthesis is byte-identical to r9's netlist, so the routed-layout evidence stays bound to the
   netlist in the tree. Adopting it replaces that netlist and needs the #287-style re-take

@@ -112,9 +112,10 @@ module rx_cdc_fifo #(
     // FLAGMOD = 1 takes the flag from rx_cdc_empty_flag.v, a module of its own
     // because `klt synthesize` maps each module separately: inside the boundary
     // the flag drives only its own next-state select, so its loop is
-    // flop -> select -> flop; flat, ABC folds the select into the compares
-    // and the loop runs flop -> buffer -> AOI21 -> XOR2 -> NOR4 -> flop. The
-    // path not taken is removed by synthesis.
+    // flop -> select -> flop. With the flag in the FIFO, ABC folds the select
+    // into the compares. The r9 slow-corner worst path was
+    // flop QN -> INV -> NOR2 -> AOI21 -> XOR2 -> NOR4 -> flop D (-0.09690 ns).
+    // Synthesis removes the unused implementation.
     generate
         if (FLAGMOD) begin : g_flag_module
             rx_cdc_empty_flag u_empty_flag (

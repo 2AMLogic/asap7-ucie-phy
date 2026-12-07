@@ -17,22 +17,24 @@ r9, so r9 -> r10 is the RTL change alone.
 
 r9 ss worst setup path: `u_cdc/_4681_/QN` -> `u_cdc/_4681_/D`, read from the r9 netlist
 (`design/netlist/slice_asap7.v` on `main` at `257bb07`) as the
-`empty` flop (`DFFASRHQNx1`, `D(empty_n)`, `SETN(rrst_n)`). Its next-state logic is not the
-`empty ? eq_hold : eq_adv` select the RTL writes: synthesis (ABC, in `klt synthesize`) folded
-the select into the two compares. For each pointer bit `i` it builds
-`empty ? rgray[i] : rgray_nx[i]` from two cells off the flag (a NOR2 or NAND2, then an AOI21 or
-OAI21), XORs that with `wgray_r1[i]`, and NORs the four mismatch bits:
+`empty` flop (`DFFASRHQNx1`, `D(empty_n)`, `SETN(rrst_n)`). ABC folded the RTL's
+`empty ? eq_hold : eq_adv` select into the two compares. For each pointer bit `i` it builds
+`empty ? rgray[i] : rgray_nx[i]` with an AOI21 or OAI21. The flag reaches each of those
+gates through two branches. Buffer HB1xp67 `_2364_` drives `_1173_` from `_0565_`, and
+inverter INVxp33 `_2704_` drives `_1444_` from `_0565_`. The compare combines the selected
+bit with `wgray_r1[i]`.
 
-| bit | cells from the flag to the selected pointer bit | compare |
-|---|---|---|
-| 0 | `_0565_` -> HB1xp67 `_2364_` -> NOR2xp33 `_2694_`, AOI21xp33 `_2695_` | XNOR2xp5 `_2696_` |
-| 1 | `_2364_` -> NOR2xp33 `_2698_`, AOI21xp33 `_2699_` | XOR2xp5 `_2700_` |
-| 2 | `_0565_` -> INVxp33 `_2704_` -> NOR2xp33 `_2705_`, AOI21xp33 `_2706_` | XOR2xp5 `_2707_` |
-| 3 | `_2364_` -> NAND2xp33 `_2701_`, OAI21xp33 `_2702_` | XOR2xp5 `_2703_` |
+| Bit | Flag branch to A2 | Flag branch to B | Select gate | Compare |
+|---|---|---|---|---|
+| 0 | `_1173_` | `_0565_` -> NOR2xp33 `_2694_` -> `_1434_` | AOI21xp33 `_2695_` | XNOR2xp5 `_2696_` |
+| 1 | `_1173_` | `_0565_` -> NOR2xp33 `_2698_` -> `_1438_` | AOI21xp33 `_2699_` | XOR2xp5 `_2700_` |
+| 2 | `_1444_` | `_1444_` -> NOR2xp33 `_2705_` -> `_1445_` | AOI21xp33 `_2706_` | XOR2xp5 `_2707_` |
+| 3 | `_1173_` | `_0565_` -> NAND2xp33 `_2701_` -> `_1441_` | OAI21xp33 `_2702_` | XOR2xp5 `_2703_` |
 
-then NOR4xp25 `_2708_` -> `empty_n`. So the structure is the flag's own loop through the folded
-select, and the longest branch (bit 2) is the recorded path: flop QN -> INVxp33 -> NOR2xp33 ->
-AOI21xp33 -> XOR2xp5 -> NOR4xp25 -> flop D, -0.0969 ns at ss.
+NOR4xp25 `_2708_` combines the four mismatch bits into `empty_n`. OpenSTA reports the bit 2
+branch through B as the r9 ss worst path at -0.09690 ns. Within `u_cdc`, it runs
+`_4681_/QN` -> INVxp33 `_2704_` -> NOR2xp33 `_2705_` -> AOI21xp33 `_2706_` ->
+XOR2xp5 `_2707_` -> NOR4xp25 `_2708_` -> `_4681_/D`.
 
 ## 2. Change (no latency or interface change), and why it is not adopted
 
@@ -52,7 +54,8 @@ and `sta/regen.py --report <name>`, then restore the default.
 
 - Cocotb at widths 16 and 8 (`verification/run.sh`, seed 20261023): 6 of 6 pass with
   `FLAGMOD = 0` and with `FLAGMOD = 1`, the same 4955 words checked as r4 and r5.
-- `FLAGMOD = 1` netlist: 631 flops (unchanged), 2624 cell instances (the r9 netlist: 2504),
+- Flattening the 16-lane `slice` with Yosys (`hierarchy -top slice; flatten -noscopeinfo; stat`)
+  counts 2,744 cells in r9 and 2,864 in r10, including 691 flops in each. The r10 netlist has
   zero instances of the 27 `constraints.dont_use` masters.
 - `design/synth/slice.synth.json` and the two `klt functional-verification` requests list the
   new source file; no constraint in the request changed.
@@ -88,14 +91,13 @@ corner. The record itself carries only the worst path and the count.
 | `rsel` flop -> `rdata` flop, the read mux (HB1xp67 -> NOR2xp33 -> OR4x1) | -0.06013, 64 | -0.05435, 64 | yes |
 | compare input -> select (XOR2xp5 -> NOR4xp25 -> INVxp33 -> OAI21xp5) | not negative | -0.01719, 1 | yes, introduced by the boundary |
 | `accept = tx_valid & tx_ready` -> `lane_tx_ser` loads (one AND2x2, fanout 65) | -0.05852, 64 | -0.05852, 64 | no, `slice.v` |
-| `accept` -> `_08_` | -0.02888, 1 | -0.02888, 1 | no |
+| `accept` -> top-level `_08_/D` (forwarded-clock enable register) | -0.02888, 1 | -0.02888, 1 | no, `slice.v` |
 | other CDC FIFO paths | -0.01646, 2 | not negative | yes |
 
-Reading: the lever removes its target and leaves 156 endpoints, 65 of them in `lane_tx_ser`
-behind the 65-load `accept` net, which no CDC FIFO change touches. The rest are the flag's
-fan-out tree and the read mux, two structures outside the ruled loop. The count is unchanged
-by coincidence of the deltas: the loop and two other CDC FIFO paths leave the list, two more
-flag fan-out endpoints and one compare-to-select path enter.
+The 65-load `accept` net feeds 64 failing serializer endpoints and one failing top-level
+endpoint at `_08_/D`, which registers the forwarded-clock enable. In the FIFO, the flag
+loop and two other paths leave the list, while two more flag fan-out endpoints and one
+compare-to-select endpoint enter. The total stays at 156.
 
 ## 4. Trials made while choosing the recorded form (not committed records)
 
@@ -111,7 +113,7 @@ few picoseconds are inside run-to-run structure noise.
 | 2:1 select in a module, flag left in the FIFO | +0.04273 | -0.06238 | +0.09475 | 157 | -0.0135 (the FIFO's fan-out buffer and an inverter sit in front of the select port) |
 | both of the above | +0.04301 | -0.06072 | +0.09475 | 157 | -0.0135 |
 | both compares in modules, select left in the FIFO | +0.03487 | -0.07247 | +0.08903 | 155 | -0.0670 (two HB1xp67 levels in front of the select) |
-| flag and select in a module, instantiated directly | +0.03962 | -0.06944 | +0.09540 | 156 | +0.0919 (2499 instances; the same slacks as the recorded form to every reported digit) |
+| flag and select in a module, instantiated directly | +0.03962 | -0.06944 | +0.09540 | 156 | +0.0919 (2,499 standard-cell instances counted once per Verilog module definition, with the same slacks as the recorded form to every reported digit) |
 | `FLAGMOD = 1` as committed (recorded, r10) | +0.03962 | -0.06944 | +0.09540 | 156 | +0.0919 |
 | the module instantiated once per consumer group | +0.04105 | -0.07098 | +0.09540 | 160 | +0.0887 (four copies load each compare output four times: compare -> flag -0.0562) |
 
