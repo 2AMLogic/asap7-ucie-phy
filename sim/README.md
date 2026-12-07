@@ -120,6 +120,22 @@ Environment (identical across all six member reports): engine ngspice 47, client
 `4e755d14e901a84600124be5cb73e36302117b6cfc694e52ffc17640945cd9e3` (decision 0010's reference
 build, rebuilt locally with klt's `fetch-asap7-sim-toolchain.sh` and hash-checked).
 
+**Clock rows a7-a10, record of record now r2 (review of #404, ee F4).** The six member reports above
+pin `design/sim/{tx,rx}_clk_cell.osdi.sp` bytes from before `da3b83b`, which changed only the line-2
+header comment of each file, so their recorded `netlist_closure` hashes no longer verify against the
+tree. The six requests were re-run unchanged (the `design/sim/<cell>.rows.<tuple>.sim.json` inputs are
+not edited) as `<cell>.rows.r2.<tuple>.batch.report.json` plus envelopes
+`tx_clk_cell.rows.r2.batch.report.json` / `rx_clk_cell.rows.r2.batch.report.json`; the originals stay
+as the pre-change baseline, unedited. The r2 closure hashes are the current files (`tx_clk_cell.osdi.sp`
+`3241acc8…`, `rx_clk_cell.osdi.sp` `504d0d92…`). **Every one of the six reports' `measurements`
+arrays is byte-identical to its baseline** (`diff` of `jq -S .measurements` is empty), so no value in
+the table below moved. Differences the r2 reports carry, as for the other r2 sets: client klt 0.10.0
+rather than the 0.9.2 pin (the fleet runner refuses 0.9.2, `batch_runner_version_mismatch`; run with
+`uvx --from "klayout-tools==0.10.0" klt sim --batch-set … --wait-for-capacity 600`; `.github/klt-version`
+is not changed); `client_ngspice_binary` = `/usr/bin/ngspice`; OSDI module `bsimcmg.osdi` sha256
+`4e755d14…`, rebuilt from the same pinned source and compiler and bit-identical to decision 0010's
+reference module (the baselines above used `5d7425d5…`).
+
 ### Row-to-report table
 
 Worst case per row and tuple over the row's measurement set (a1/a4: 8 measurements; a2: 8; a3: 16;
@@ -260,15 +276,15 @@ to these 4 GHz values would be a comparison, not a fallback measurement, and non
 
 | Row | Tuple | Worst value | Bound (0013) | Target | Fallback | Report / job |
 |---|---|---|---|---|---|---|
-| `a7-txclk-duty` | TT | −1.887 ps (avg high 123.113 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.tt.batch.report.json` / `klt-sim-2205955c08e3` |
-| | SS | −2.811 ps (avg high 122.189 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.ss.batch.report.json` / `klt-sim-9cc2d7af0488` |
-| | FF | −1.513 ps (avg high 123.487 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.ff.batch.report.json` / `klt-sim-3f9aeb5c04d4` |
+| `a7-txclk-duty` | TT | −1.887 ps (avg high 123.113 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.r2.tt.batch.report.json` / `klt-sim-a9e041c5a76a` |
+| | SS | −2.811 ps (avg high 122.189 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.r2.ss.batch.report.json` / `klt-sim-5dbf692d9d9d` |
+| | FF | −1.513 ps (avg high 123.487 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.r2.ff.batch.report.json` / `klt-sim-19588c1c78ad` |
 | `a8-txclk-delay` | TT | 21.885 ps (rising) | ≤ 62.5 ps / 250 ps | pass | unmeasured | as a7, per tuple |
 | | SS | 30.132 ps (rising) | ≤ 62.5 ps / 250 ps | pass | unmeasured | |
 | | FF | 17.058 ps (rising) | ≤ 62.5 ps / 250 ps | pass | unmeasured | |
-| `a9-rxclk-duty` | TT | +0.855 ps (rx 125.855, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.tt.batch.report.json` / `klt-sim-b9d50476113a` |
-| | SS | +1.288 ps (rx 126.288, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.ss.batch.report.json` / `klt-sim-c496d86ceeb2` |
-| | FF | +0.670 ps (rx 125.670, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.ff.batch.report.json` / `klt-sim-51491f26b46a` |
+| `a9-rxclk-duty` | TT | +0.855 ps (rx 125.855, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.r2.tt.batch.report.json` / `klt-sim-e7eff0f4c015` |
+| | SS | +1.288 ps (rx 126.288, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.r2.ss.batch.report.json` / `klt-sim-1b3825d12d7c` |
+| | FF | +0.670 ps (rx 125.670, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.r2.ff.batch.report.json` / `klt-sim-329a17a0e8ef` |
 | `a10-rxclk-delay` | TT | 20.176 ps (falling) | ≤ 62.5 ps / 250 ps | pass | unmeasured | as a9, per tuple |
 | | SS | 27.467 ps (falling) | ≤ 62.5 ps / 250 ps | pass | unmeasured | |
 | | FF | 15.815 ps (falling) | ≤ 62.5 ps / 250 ps | pass | unmeasured | |

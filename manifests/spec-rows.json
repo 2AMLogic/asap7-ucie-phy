@@ -1,6 +1,6 @@
 {
   "status": "ratified",
-  "source": "spec/ucie-phy.md and spec/decisions/0013-analog-spec-rows.md at commit 925df3e (the amended spec commit); sections 1-7, one id per table row, section 5 bullet and section 6 corner, plus the ten cell-level analog rows a1-a10 of decision 0013 (ratified 2026-12-06, #306)",
+  "source": "spec/ucie-phy.md and spec/decisions/0013-analog-spec-rows.md at commit 41de92b (the last commit to touch either file); sections 1-7, one id per table row, section 5 bullet and section 6 corner, plus the ten cell-level analog rows a1-a10 of decision 0013 (ratified 2026-12-06, #306)",
   "rows": [
     {
       "id": "s1-data-lanes"
