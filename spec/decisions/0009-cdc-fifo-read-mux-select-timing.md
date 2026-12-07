@@ -64,3 +64,30 @@ neither closes ss. Both steps were run (`sta/worst-path-analysis.r5.md`).
 - 5.digital stays `unmet`. Per the ruling no third lever was tried. The remaining path is the four-cell
   `empty` loop; any further change to it needs a new ruling. Option 4 and any constraint, period or waiver
   change stay rejected.
+
+## Outcome of the `empty` self-loop restructure (#72, operator ruling 2026-12-06), not adopted
+
+Ruled 2026-12-06 (option a): restructure the `empty` self-loop again, no latency or interface
+change, as a new appended STA record. The r9 ss worst path was traced first: the `empty` flop's
+own loop, through a select that synthesis had folded into the two compares
+(`sta/worst-path-analysis.r10.md`).
+
+- **Change:** the flag and its next-state select moved into `rtl/rx_cdc_empty_flag.v`.
+  `klt synthesize` maps each module separately, so the flag's loop is flop -> select -> flop
+  instead of flop -> buffer -> AOI21 -> XOR2 -> NOR4 -> flop. `rx_cdc_fifo.v` takes it with
+  `FLAGMOD = 1`; `COPIES = 2`, `RPIPE = 0` and the compares are unchanged. Cocotb passes at
+  widths 16 and 8 with `FLAGMOD = 0` and `FLAGMOD = 1` (6 of 6, the same 4955 words).
+- **Result (`sta/slice.sta.r10.report.json`):** setup tt +0.03962, ss -0.06944, ff +0.09540 ns
+  (0 / 156 / 0 violations), hold positive. The flag's own loop is +0.0919 ns at ss (r9: -0.0969).
+  ss still fails on 156 endpoints outside that loop: 65 behind the 65-load `accept` net in
+  `slice.v` and `lane_tx_ser`, 64 through the read mux, 26 through the flag's fan-out tree, and
+  one compare-to-select path. 5.digital stays `unmet` and is not re-cited.
+- **Not adopted (`FLAGMOD = 0` is the committed default, as `RPIPE = 0` is for r6).** The
+  restructure does not close ss, and with `FLAGMOD = 0` the committed netlist is byte-identical
+  to r9's, so the routed-layout evidence stays bound to it. Adopting the restructure replaces
+  the netlist and needs the #287-style re-take (re-route, column, routed-slice LVS, routed STA,
+  re-cite items 2, 4, 8 and 10) before `check.sh` and the attestation checks pass. It is better
+  taken together with the levers below, so that one re-take serves them all.
+- Per the ruling no further lever was tried. What remains is not in the flag: the `accept`
+  fan-out, the read mux and the flag's fan-out tree each need a change of their own, under a new
+  ruling. Option 4 and any constraint, period or waiver change stay rejected.

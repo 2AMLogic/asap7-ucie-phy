@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 1,
+  "summary": "T1 item 1 (Design sources): 28/28 attestation checks passed (klt signoff --attest)",
+  "source": "attest/item1.r11.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 28,
+    "passed_count": 28,
+    "checks": [
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/gen_cells.py",
+        "passed": true,
+        "content_hash": "sha256:3fc60d602a0482751ec2aafd7b0dafb5aff631b7d6adac30b83af406e1171a36"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/lambdapdk.py",
+        "passed": true,
+        "content_hash": "sha256:b5d7ce7f58a106563acc55c4347fd020cb0dc92483cbe087416c3c8f209e388d"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/sim/regen.py",
+        "passed": true,
+        "content_hash": "sha256:3eebf582845d6401ddacffabefca2606c77bacbba547be10ffa39f3c9ce5a0b5"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/synth/regen.py",
+        "passed": true,
+        "content_hash": "sha256:c6c98fe8b6bbab2d504592d16a91134badcf9530e21c18e91ec23f58836509bb"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/synth/slice.synth.json",
+        "passed": true,
+        "content_hash": "sha256:128ac8358cfad0a9821efc9588b72392f61ba977bc2a96eed5ea52e16e7a65aa"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/lane_rx_des.v",
+        "passed": true,
+        "content_hash": "sha256:45adf6aa9e31fda9343a88c527218dfb9b226ec0bce6344d42eb82af4dafca03"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/lane_tx_ser.v",
+        "passed": true,
+        "content_hash": "sha256:0f0cac1650ad7118921981f79ec94d693cdde445fbb69a40dd617e19046c9978"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/rx_cdc_empty_flag.v",
+        "passed": true,
+        "content_hash": "sha256:0ff9ccec63332f5843dcdcbc5e7cc9258aa46e81fc902a5096ea5171ba241ca5"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/rx_cdc_fifo.v",
+        "passed": true,
+        "content_hash": "sha256:9d7548a273d0843d0d4733066a0b0fc75b33557cbae62a2c2bfa70fb117ba8d3"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/slice.v",
+        "passed": true,
+        "content_hash": "sha256:918090805b616874c9a1d5eeae6d4d44f1a2e0a05f6d7c3ff702c5d6ef0468b8"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/rx_cell.sp",
+        "passed": true,
+        "content_hash": "sha256:cc4e32ed6b6d0e6700d8bdb906f2b602850690804d8aaa7869d7479b071443bb"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/rx_clk_cell.sp",
+        "passed": true,
+        "content_hash": "sha256:f53b368deb6018fa660b329233714fcb6fa8af27a3e3361c3e75763bdad8f184"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/slice_asap7.v",
+        "passed": true,
+        "content_hash": "sha256:64208d822f245cf5fa1a755a272e8ab46b0e113ae56923acb510cf7dc29d96b5"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/tx_cell.sp",
+        "passed": true,
+        "content_hash": "sha256:5f2c92dfe2e2a3bf82281505b05d60f235130f592c621c73d37b09ade35e40eb"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/tx_clk_cell.sp",
+        "passed": true,
+        "content_hash": "sha256:0f49941d605e128ecacf59346f98e63fe92551db6e50222dea12dcbb3e324e9b"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/sim/rx_cell.osdi.sp",
+        "passed": true,
+        "content_hash": "sha256:7f1446093f673c09477f1a0b2b30b807b76f888743deb88b7e7c23ea22242775"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/sim/rx_clk_cell.osdi.sp",
+        "passed": true,
+        "content_hash": "sha256:504d0d927be20a78783216921dd47a223f53cf0020f5910ad65b8bc434aa968c"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/sim/tx_cell.osdi.sp",
+        "passed": true,
+        "content_hash": "sha256:eb1961d5751ccec5061b9a2fb41dbfc91a33b8409e8dfeb74ec5966ed957e2a1"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/sim/tx_clk_cell.osdi.sp",
+        "passed": true,
+        "content_hash": "sha256:3241acc8d874cbd08e45b207921f57769c9afa23ef7e4512b4c61b10d5bcaf60"
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/rx_cell.sp",
+        "generator": "design/gen_cells.py",
+        "argv": [
+          "python3",
+          "-I",
+          "design/gen_cells.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/rx_clk_cell.sp",
+        "generator": "design/gen_cells.py",
+        "argv": [
+          "python3",
+          "-I",
+          "design/gen_cells.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/slice_asap7.v",
+        "generator": "klt synthesize (design/synth/regen.py)",
+        "argv": [
+          "python3",
+          "-I",
+          "design/synth/regen.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/tx_cell.sp",
+        "generator": "design/gen_cells.py",
+        "argv": [
+          "python3",
+          "-I",
+          "design/gen_cells.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/tx_clk_cell.sp",
+        "generator": "design/gen_cells.py",
+        "argv": [
+          "python3",
+          "-I",
+          "design/gen_cells.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/sim/rx_cell.osdi.sp",
+        "generator": "klt klayout_tools.asap7_bsimcmg.adapt_extracted_netlist (design/sim/regen.py)",
+        "argv": [
+          "python3",
+          "design/sim/regen.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/sim/rx_clk_cell.osdi.sp",
+        "generator": "klt klayout_tools.asap7_bsimcmg.adapt_extracted_netlist (design/sim/regen.py)",
+        "argv": [
+          "python3",
+          "design/sim/regen.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/sim/tx_cell.osdi.sp",
+        "generator": "klt klayout_tools.asap7_bsimcmg.adapt_extracted_netlist (design/sim/regen.py)",
+        "argv": [
+          "python3",
+          "design/sim/regen.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/sim/tx_clk_cell.osdi.sp",
+        "generator": "klt klayout_tools.asap7_bsimcmg.adapt_extracted_netlist (design/sim/regen.py)",
+        "argv": [
+          "python3",
+          "design/sim/regen.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.9.2",
+    "klayout_version": null,
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "paths": [
+        {
+          "path": {
+            "path": "attest/item1.r11.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:f198bae7feb61014513475596620378b697f5fee05ea863d307d4ee2e981a595"
+        },
+        {
+          "path": {
+            "path": "design/gen_cells.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:3fc60d602a0482751ec2aafd7b0dafb5aff631b7d6adac30b83af406e1171a36"
+        },
+        {
+          "path": {
+            "path": "design/lambdapdk.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:b5d7ce7f58a106563acc55c4347fd020cb0dc92483cbe087416c3c8f209e388d"
+        },
+        {
+          "path": {
+            "path": "design/netlist/rx_cell.sp",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:cc4e32ed6b6d0e6700d8bdb906f2b602850690804d8aaa7869d7479b071443bb"
+        },
+        {
+          "path": {
+            "path": "design/netlist/rx_clk_cell.sp",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:f53b368deb6018fa660b329233714fcb6fa8af27a3e3361c3e75763bdad8f184"
+        },
+        {
+          "path": {
+            "path": "design/netlist/slice_asap7.v",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:64208d822f245cf5fa1a755a272e8ab46b0e113ae56923acb510cf7dc29d96b5"
+        },
+        {
+          "path": {
+            "path": "design/netlist/tx_cell.sp",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:5f2c92dfe2e2a3bf82281505b05d60f235130f592c621c73d37b09ade35e40eb"
+        },
+        {
+          "path": {
+            "path": "design/netlist/tx_clk_cell.sp",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:0f49941d605e128ecacf59346f98e63fe92551db6e50222dea12dcbb3e324e9b"
+        },
+        {
+          "path": {
+            "path": "design/sim/regen.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:3eebf582845d6401ddacffabefca2606c77bacbba547be10ffa39f3c9ce5a0b5"
+        },
+        {
+          "path": {
+            "path": "design/sim/rx_cell.osdi.sp",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:7f1446093f673c09477f1a0b2b30b807b76f888743deb88b7e7c23ea22242775"
+        },
+        {
+          "path": {
+            "path": "design/sim/rx_clk_cell.osdi.sp",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:504d0d927be20a78783216921dd47a223f53cf0020f5910ad65b8bc434aa968c"
+        },
+        {
+          "path": {
+            "path": "design/sim/tx_cell.osdi.sp",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:eb1961d5751ccec5061b9a2fb41dbfc91a33b8409e8dfeb74ec5966ed957e2a1"
+        },
+        {
+          "path": {
+            "path": "design/sim/tx_clk_cell.osdi.sp",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:3241acc8d874cbd08e45b207921f57769c9afa23ef7e4512b4c61b10d5bcaf60"
+        },
+        {
+          "path": {
+            "path": "design/synth/regen.py",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:c6c98fe8b6bbab2d504592d16a91134badcf9530e21c18e91ec23f58836509bb"
+        },
+        {
+          "path": {
+            "path": "design/synth/slice.synth.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:128ac8358cfad0a9821efc9588b72392f61ba977bc2a96eed5ea52e16e7a65aa"
+        },
+        {
+          "path": {
+            "path": "rtl/lane_rx_des.v",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:45adf6aa9e31fda9343a88c527218dfb9b226ec0bce6344d42eb82af4dafca03"
+        },
+        {
+          "path": {
+            "path": "rtl/lane_tx_ser.v",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:0f0cac1650ad7118921981f79ec94d693cdde445fbb69a40dd617e19046c9978"
+        },
+        {
+          "path": {
+            "path": "rtl/rx_cdc_empty_flag.v",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:0ff9ccec63332f5843dcdcbc5e7cc9258aa46e81fc902a5096ea5171ba241ca5"
+        },
+        {
+          "path": {
+            "path": "rtl/rx_cdc_fifo.v",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:9d7548a273d0843d0d4733066a0b0fc75b33557cbae62a2c2bfa70fb117ba8d3"
+        },
+        {
+          "path": {
+            "path": "rtl/slice.v",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:918090805b616874c9a1d5eeae6d4d44f1a2e0a05f6d7c3ff702c5d6ef0468b8"
+        }
+      ],
+      "content_hash": "sha256:a563e421fc55a620cfaf1be507943705b3374088be44783b8a310047f2f3130c"
+    }
+  }
+}
