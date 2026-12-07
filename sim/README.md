@@ -69,6 +69,13 @@ are append-only:
   earlier file that differs only in a header comment.
 - OSDI module `bsimcmg.osdi` sha256 `4e755d14…`, rebuilt with klt's `fetch-asap7-sim-toolchain.sh`
   from the same pinned source and compiler, and bit-identical to decision 0010's reference module.
+- **Re-taken for record-path hygiene.** The first r2 reports recorded `client_ngspice_binary` as a
+  home-directory path, which the changed-record gate of decision 0012 refuses. The three reports were
+  re-run on the fleet from a client whose ngspice is `/usr/bin/ngspice`, and replace the first ones.
+  Every measurement is unchanged. Like the tx_cell r2 reports, they carry `client_ngspice_binary` =
+  `/usr/bin/ngspice`, `environment.engine_build` `ngspice-42` and
+  `engine_build_comparison.status` `mismatch`, a client-versus-worker difference only (see the
+  tx_cell r2 note above); the engine of record is `remote.worker_environment.simulator`.
 
 All 24 r2 a4 readings pass the target-rate bounds. B3 specifies a 250 ps aperture and post-close
 interval at fallback, which no request exercises, so the a4 fallback column reads **not measured**.
@@ -131,9 +138,9 @@ budget, "fallback" the 4 GT/s budget (0013 § budget trace).
 | `a3-tx-mux-to-pad-delay` | TT | 21.99 ps (`a3_s1f_pr`) | ≤ 31.25 ps / 125 ps | pass | pass | as a1, per tuple |
 | | SS | 30.84 ps (`a3_s1f_pr`) | ≤ 31.25 ps / 125 ps | pass | pass | select-path sizing: #297 |
 | | FF | 17.01 ps (`a3_s1f_pr`) | ≤ 31.25 ps / 125 ps | pass | pass | |
-| `a4-rx-sampler-levels` | TT | hi 0.69999 V / lo 0.15 µV | hi ≥ 0.63, lo ≤ 0.07 | pass | not measured | `rx_cell.rows.r2.tt.batch.report.json` / `klt-sim-b5a664c9ccfc` |
-| | SS | hi 0.62910 V / lo 20 µV | hi ≥ 0.567, lo ≤ 0.063 | pass | not measured | `rx_cell.rows.r2.ss.batch.report.json` / `klt-sim-988316df84de` |
-| | FF | hi 0.77000 V / lo 29 nV | hi ≥ 0.693, lo ≤ 0.077 | pass | not measured | `rx_cell.rows.r2.ff.batch.report.json` / `klt-sim-9dcaf3a66f92` |
+| `a4-rx-sampler-levels` | TT | hi 0.69999 V / lo 0.15 µV | hi ≥ 0.63, lo ≤ 0.07 | pass | not measured | `rx_cell.rows.r2.tt.batch.report.json` / `klt-sim-e9de1716750d` |
+| | SS | hi 0.62910 V / lo 20 µV | hi ≥ 0.567, lo ≤ 0.063 | pass | not measured | `rx_cell.rows.r2.ss.batch.report.json` / `klt-sim-c385d39b6025` |
+| | FF | hi 0.77000 V / lo 29 nV | hi ≥ 0.693, lo ≤ 0.077 | pass | not measured | `rx_cell.rows.r2.ff.batch.report.json` / `klt-sim-9c34e6533ee9` |
 | `a5-rx-input-threshold` | TT | 0.3475 V | 0.28-0.42 (VDD/2 ± 0.1 VDD) | pass | pass | as a4 (r2), per tuple |
 | | SS | 0.3225 V | 0.252-0.378 | pass | pass | |
 | | FF | 0.3760 V | 0.308-0.462 | pass | pass | |

@@ -91,12 +91,12 @@
     ],
     "remote": {
       "provider": "aws-batch-fleet",
-      "job_id": "klt-sim-9dcaf3a66f92",
+      "job_id": "klt-sim-9c34e6533ee9",
       "image_profile": "sim",
       "region": "us-east-1",
-      "instance_id": "i-0b649714577283254",
+      "instance_id": "i-07356ace05d4197cb",
       "instance_type": "c7i.4xlarge",
-      "availability_zone": "us-east-1d",
+      "availability_zone": "us-east-1c",
       "ami_id": "ami-01b98ef0fd8bb0910",
       "lifecycle": "spot",
       "spot": true,
@@ -105,10 +105,10 @@
       "concurrency": "1",
       "physical_cores": "8",
       "elapsed_seconds": 13,
-      "client_submitted_at": "2026-12-07T12:59:42.695093Z",
-      "client_launched_at": "2026-12-07T13:00:53.209112Z",
-      "client_status_terminal_at": "2026-12-07T13:01:27.603345Z",
-      "client_collected_at": "2026-12-07T13:01:29.731524Z",
+      "client_submitted_at": "2026-12-07T14:11:49.784891Z",
+      "client_launched_at": "2026-12-07T14:12:52.303483Z",
+      "client_status_terminal_at": "2026-12-07T14:13:27.498886Z",
+      "client_collected_at": "2026-12-07T14:13:29.321871Z",
       "runner_netlist_closure": [
         {
           "sha256": "df8614bdb73dbc0d1d15f9f9f5fb1d045f414d1820d9f75a459f021d4a9e2309"
@@ -177,7 +177,8 @@
         },
         "threads_per_worker": null,
         "engine_build_comparison": {
-          "status": "match",
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
           "digest": "mismatch"
         }
       },
@@ -220,10 +221,10 @@
       }
     },
     "engine_host": "worker",
-    "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+    "client_ngspice_binary": "/usr/bin/ngspice",
     "client_engine_build": {
-      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
-      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "version_banner": "******\n** ngspice-42 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******",
+      "binary_sha256": "820658317b0b54035208da41936fd6871ce924036e5ea4113a4168b821b7fc45",
       "probe": "ok",
       "reason": null
     },
@@ -1034,8 +1035,8 @@
       },
       "temperature_c": 0,
       "status": "pass",
-      "runtime_s": 1.269,
-      "peak_rss_bytes": 125853696,
+      "runtime_s": 1.569,
+      "peak_rss_bytes": 125902848,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
