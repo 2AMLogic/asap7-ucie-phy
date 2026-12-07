@@ -75,8 +75,10 @@ so a bench author working only from this record must read that note before an FF
 `design/sim/<cell>.rows.tb.sp` with one request per bound tuple, `design/sim/<cell>.rows.<tuple>.sim.json`,
 reporting to `sim/<cell>.rows.<tuple>.batch.report.json` under the envelope
 `sim/<cell>.rows.batch.report.json`, for `tx_cell` and `rx_cell` (#278) and for `tx_clk_cell` and
-`rx_clk_cell` (#279). The `tx_cell` record of record is the re-taken r2 set,
-`sim/tx_cell.rows.r2.<tuple>.batch.report.json` (#297).
+`rx_clk_cell` (#279). The records of record are the re-taken r2 sets,
+`sim/<cell>.rows.r2.<tuple>.batch.report.json` for `tx_cell` (#297), `rx_cell` and the two clock
+cells; the baseline `sim/<cell>.rows.<tuple>.batch.report.json` reports stay as the historical
+comparison.
 
 ## Budget trace and assumption ledger
 
@@ -238,8 +240,10 @@ analog evidence is cited yet, and the verdict of record keeps grading items 5, 6
 Taken while this record was proposed, on the decision-0010 batch flow (ngspice 47 via `klt sim`, OSDI
 BSIM-CMG) at the three bound tuples; every figure is a tool result against a predictive model. The
 limits did not move for any of them. Reports and job ids are indexed in `sim/README.md`. Reports of
-record: `sim/<cell>.rows.<tuple>.batch.report.json` for
-`tx_clk_cell` and `rx_clk_cell`, the re-taken `sim/tx_cell.rows.r2.<tuple>.batch.report.json`
+record: the re-taken `sim/<cell>.rows.r2.<tuple>.batch.report.json` for `tx_clk_cell` and
+`rx_clk_cell` (their `netlist_closure` hashes the current `design/sim/{tx,rx}_clk_cell.osdi.sp`;
+`measurements` are byte-identical to the baseline reports, which stay as the historical comparison
+and pin the earlier netlist bytes), the re-taken `sim/tx_cell.rows.r2.<tuple>.batch.report.json`
 for `tx_cell` (§ The a3 miss at SS), and the re-taken `sim/rx_cell.rows.r2.<tuple>.batch.report.json`
 for `rx_cell` (§ The a4 sample instant).
 

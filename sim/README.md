@@ -45,7 +45,8 @@ batch-set member request (`<cell>.rows.<tuple>.sim.json`) because file-scope `.m
 swept supply; `corners.units` (explicit non-crossed point list) exists at the pin and was checked,
 and the limits side of that is filed generically upstream as 2AMLogic/klayout-tools#7370.
 
-Reports of record: the aggregate envelope `tx_cell.rows.batch.report.json` /
+Reports of record (baseline set; the current records are the r2 sets below, the baselines stay as
+the historical comparison): the aggregate envelope `tx_cell.rows.batch.report.json` /
 `rx_cell.rows.batch.report.json` (one `klt sim --batch-set` per cell) plus the member reports the
 envelopes reference, committed as `<cell>.rows.<tuple>.batch.report.json`. Each envelope's
 per-request `report` field is the repo-relative path of that committed member report
@@ -239,10 +240,13 @@ batch-set member request (`<cell>.rows.<tuple>.sim.json`) for the same parse-tim
 as a1-a6 (2AMLogic/klayout-tools#7370). Measured periods: clock cycles 4-13 (zero-based 3-12),
 satisfying 0013's "averaged over ≥ 10 periods" after three settle cycles; tran 1p 3500p.
 
-Reports of record: the aggregate envelopes `tx_clk_cell.rows.batch.report.json` /
-`rx_clk_cell.rows.batch.report.json` (one `klt sim --batch-set` per cell) plus the member reports
-the envelopes reference, committed as `<cell>.rows.<tuple>.batch.report.json` with repo-relative
-`report` fields (2AMLogic/klayout-tools#7381, as for the data rows).
+Reports of record: the r2 aggregate envelopes `tx_clk_cell.rows.r2.batch.report.json` /
+`rx_clk_cell.rows.r2.batch.report.json` plus the member reports they reference, committed as
+`<cell>.rows.r2.<tuple>.batch.report.json` with repo-relative `report` fields
+(2AMLogic/klayout-tools#7381, as for the data rows); the r2 `netlist_closure` matches the current
+`design/sim/{tx,rx}_clk_cell.osdi.sp`. The baseline `tx_clk_cell.rows.batch.report.json` /
+`rx_clk_cell.rows.batch.report.json` and their `<cell>.rows.<tuple>.batch.report.json` members stay
+as the historical comparison.
 
 Environment (identical across all six member reports): engine ngspice 47, client klt 0.9.2
 (`.github/klt-version` pin), runner klt 0.9.0 (batch fleet), model library
