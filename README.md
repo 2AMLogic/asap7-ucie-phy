@@ -77,7 +77,10 @@ The ratified target specification is [`spec/ucie-phy.md`](spec/ucie-phy.md): eve
 parameter as target, fallback and stretch, each with its rationale and the kind of
 tool run that settles it. Decisions are in [`spec/decisions/`](spec/decisions/) and the
 ASAP7 bring-up under `klt` is in [`spec/asap7-bringup.md`](spec/asap7-bringup.md).
-All figures are layout, DRC, LVS or timing-closure targets, not link-performance claims.
+All figures are layout, DRC, LVS, timing-closure or cell-level circuit-simulation targets, not
+link-performance claims. The cell-level analog rows for the four drawn cells (a1-a10) are
+[decision 0013](spec/decisions/0013-analog-spec-rows.md): simulated targets against the predictive
+model, never silicon.
 
 Headline rows, all layout, DRC, LVS or timing-closure targets (the full table, with rationale and
 evidence type per row, is in [`spec/ucie-phy.md`](spec/ucie-phy.md)):
@@ -119,8 +122,8 @@ The block's T1 evidence state is machine-readable. The block manifest
 evidence; the verdict of record
 ([`manifests/asap7-ucie-phy.signoff.json`](manifests/asap7-ucie-phy.signoff.json))
 is the committed output of `klt signoff` against it. It grades 11 of the 22 T1 rows `met`
-(`t1_met_count: 11`) and the tier is `null`. The per-item table comes from the tool:
-`klt signoff --manifest manifests/asap7-ucie-phy.json --format text` prints one
+(`t1_met_count: 11`), none `not_applicable`, and the tier is `null`. The per-item table comes from
+the tool: `klt signoff --manifest manifests/asap7-ucie-phy.json --format text` prints one
 graded line per row with its reason and citation (exit 3 is the grading status, not an error). CI
 re-checks the verdict against the manifest
 with the `klayout-tools` version pinned in `.github/klt-version`.
@@ -128,12 +131,20 @@ with the `klayout-tools` version pinned in `.github/klt-version`.
 The evidence cited from that table: item 8's characterization evidence
 ([`manifests/evidence/item8.json`](manifests/evidence/item8.json), attested through
 [`manifests/attest/item8.json`](manifests/attest/item8.json) and readable as the
-[characterization report](verification/characterization-report.md)); item 6's declared analog
-gap ([decision 0008](spec/decisions/0008-item6-analog-declared-gap.md)); item 5's pre-route
+[characterization report](verification/characterization-report.md)); item 5's pre-route
 `klt sta` reports ([`sta/`](sta/README.md), with the r5 timing report at
 [`sta/slice.sta.r5.report.json`](sta/slice.sta.r5.report.json)); and item 10 (repo hygiene)
 cited from the
 [`manifests/t1-item10.envelope.json`](manifests/t1-item10.envelope.json) attested below.
+
+Item 6's digital partition grades `unmet / no_evidence` with nothing cited: its former
+`not_applicable` entry was withdrawn when the statistical row a6 was ratified
+([decision 0013](spec/decisions/0013-analog-spec-rows.md)), because at the pinned klt the
+not-applicable scan refuses spec-wide once any row is statistical
+([`2AMLogic/klayout-tools#6938`](https://github.com/2AMLogic/klayout-tools/issues/6938)). Every
+digital spec row is still deterministic; the grade records the tool limit, not a digital Monte
+Carlo claim. The analog partitions of items 5, 6 and 7 stay `unmet / no_evidence` until their
+evidence campaigns (#306) are cited.
 
 The item-10 attestation additionally needs the `klayout` Python module, which
 has its own pin file: `.github/klayout-version`. CI installs that version, and

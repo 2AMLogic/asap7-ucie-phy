@@ -2,9 +2,10 @@
 
 Holds **timing (STA) results** for the lane datapath and for characterized cell models, plus
 **circuit-simulation reports** in three groups: the logic-level functional runs of all four drawn
-cells (the historical baseline), the **proposed data-cell row measurements** of decision 0013
-(issue #278), and the **proposed clock-cell row measurements** of the same decision (issue #279),
-plus the single-cell **`klt pex` probe** record (#279). `tx_cell` is the run recorded in
+cells (the historical baseline), the **data-cell row measurements** of decision 0013 (issue #278),
+and the **clock-cell row measurements** of the same decision (issue #279), plus the single-cell
+**`klt pex` probe** record (#279). The row measurements were taken while 0013 was proposed; it was
+ratified on 2026-12-06 (#306) with no limit changed. `tx_cell` is the run recorded in
 `../spec/decisions/0010-analog-simulation-flow.md` (which supersedes the ngspice 42 blocker in
 decision 0003); the other three extend that same route to the cells 0010 named as not covered.
 Decks and requests: `../design/sim/` (`<cell>.tb.sp`, `<cell>.sim.json`, `<cell>.osdi.sp`; rows
@@ -26,10 +27,13 @@ no delay, rate, eye, jitter or power claim comes from these runs.
 
 These four reports are the append-only baseline: byte-identical to the build base of issue #278.
 
-## Proposed data-cell rows a1-a6 (decision 0013, issue #278) — provisional
+## Data-cell rows a1-a6 (decision 0013, issue #278) — pre-ratification measurements
 
-**Every figure in this section is provisional against the predictive model, and the rows
-themselves are still proposed** (decision 0013 is not ratified; no bound here grades anything).
+**Every figure in this section is a tool result against the predictive model, taken while decision
+0013 was proposed.** 0013 was ratified on 2026-12-06 (#306) with no limit changed, so the values
+below are measurements at the ratified limits (target rate; the 1 GHz fallback budget is
+unmeasured). They are not yet cited in the block manifest: no bound here grades anything until the
+item 5/6/7 analog evidence campaigns (#306) land.
 Rows a1-a3 measure `tx_cell`, a4-a6 `rx_cell`, on the decision-0010 batch flow (ngspice 47 via
 `klt sim`, OSDI BSIM-CMG) at the three matched PVT tuples 0013 binds — TT 0.70 V / 25 °C,
 SS 0.63 V / 100 °C, FF 0.77 V / 0 °C — with per-tuple stimulus swing taken from the tuple supply
@@ -91,11 +95,11 @@ build, rebuilt locally with klt's `fetch-asap7-sim-toolchain.sh` and hash-checke
 ### Row-to-report table
 
 Worst case per row and tuple over the row's measurement set (a1/a4: 8 measurements; a2: 8; a3: 16;
-a5: 1). Verdicts are recomputed from the reported value against the proposed bound; the member
+a5: 1). Verdicts are recomputed from the reported value against the 0013 bound; the member
 reports also carry tool-side limits (target bounds; per-tuple literals). "Target" is the 16 GT/s
 budget, "fallback" the 4 GT/s budget (0013 § budget trace).
 
-| Row | Tuple | Worst value | Proposed bound | Target | Fallback | Report / job |
+| Row | Tuple | Worst value | Bound (0013) | Target | Fallback | Report / job |
 |---|---|---|---|---|---|---|
 | `a1-tx-pad-levels` | TT | hi 0.700 V / lo 0.11 µV | hi ≥ 0.63, lo ≤ 0.07 | pass | pass | `tx_cell.rows.r2.tt.batch.report.json` / `klt-sim-1f03ddcae754` |
 | | SS | hi 0.630 V / lo 3.7 µV | hi ≥ 0.567, lo ≤ 0.063 | pass | pass | `tx_cell.rows.r2.ss.batch.report.json` / `klt-sim-8ae6f5ad9760` |
@@ -173,10 +177,12 @@ a different statistic (the report's `distribution.stddev` is the closer quantity
 declares no `negative_control`, which a gradable campaign would need. The tool works at the pin;
 the missing input is the refused Monte Carlo above.
 
-## Proposed clock rows a7-a10 (decision 0013, issue #279) — provisional
+## Clock rows a7-a10 (decision 0013, issue #279) — pre-ratification measurements
 
-**Every figure in this section is provisional against the predictive model, and the rows
-themselves are still proposed** (decision 0013 is not ratified; no bound here grades anything).
+**Every figure in this section is a tool result against the predictive model, taken while decision
+0013 was proposed.** 0013 was ratified on 2026-12-06 (#306) with no limit changed, so the values
+below are measurements at the ratified limits, not yet cited in the block manifest (see the
+data-cell section above).
 Rows a7-a8 measure `tx_clk_cell`, a9-a10 `rx_clk_cell`, on the same decision-0010 batch flow
 (ngspice 47 via `klt sim`, OSDI BSIM-CMG) at the three matched PVT tuples 0013 binds — TT
 0.70 V / 25 °C, SS 0.63 V / 100 °C, FF 0.77 V / 0 °C — with per-tuple stimulus swing taken from
@@ -209,13 +215,13 @@ reproduced #278's committed a1-a3 TT values at report precision for 28 of the 32
 `tx_cell.rows.tt.batch.report.json` measurements); the four exceptions are the `a1_s0_lo` …
 `a1_s3_lo` low-level readings, differing by 1, 3, 6 and 10 pV (largest: 1.05766e−7 V committed
 versus 1.05776e−7 V rebuilt) — the recorded cross-check that the two builds agree on the
-measured quantities to within that difference. All four still clear the proposed 0.07 V TT limit.
+measured quantities to within that difference. All four still clear the 0.07 V TT limit.
 
 ### Row-to-report table
 
 Worst case per row and tuple over the row's measurement set (a7: 10 periods; a8/a10: 10 periods
 × 2 edge directions, worst edge; a9: 10 periods × both nets). Row verdicts are recomputed from
-the reported values against the proposed bound per the 0013 definitions — the duty rows bound
+the reported values against the 0013 bound per its definitions — the duty rows bound
 the **average** high-time deviation, the delay rows the **worse** edge — while the member
 reports carry tool-side per-measurement limits as target-bound guards (high time within
 T/2 ± 12.5 ps per period; delay ≤ 62.5 ps). "Target" is the 16 GT/s budget, "fallback" the
@@ -224,7 +230,7 @@ T/2 ± 12.5 ps per period; delay ≤ 62.5 ps). "Target" is the 16 GT/s budget, "
 source, so no run exercises a 500 ps half-period. Fallback-budget bounds (± 50 ps, 250 ps) applied
 to these 4 GHz values would be a comparison, not a fallback measurement, and none is claimed.
 
-| Row | Tuple | Worst value | Proposed bound | Target | Fallback | Report / job |
+| Row | Tuple | Worst value | Bound (0013) | Target | Fallback | Report / job |
 |---|---|---|---|---|---|---|
 | `a7-txclk-duty` | TT | −1.887 ps (avg high 123.113 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.tt.batch.report.json` / `klt-sim-2205955c08e3` |
 | | SS | −2.811 ps (avg high 122.189 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.ss.batch.report.json` / `klt-sim-9cc2d7af0488` |
@@ -241,12 +247,12 @@ to these 4 GHz values would be a comparison, not a fallback measurement, and non
 
 All twelve row × tuple verdicts pass at the target budget: no miss, so unlike a3 at SS (#278) no
 design-iteration issue is owed. Fallback-rate (1 GHz) a7-a10 runs for TT/SS/FF, TX and RX, with
-≥ 10 measured periods, remain to be recorded; the operator handoff (#306) carries them as
-unmeasured. a9's pad-side duty error — the source's own error the definition
+≥ 10 measured periods, remain to be recorded; the item 5 analog evidence campaign (#306)
+carries them as unmeasured. a9's pad-side duty error — the source's own error the definition
 subtracts — measured 0.000 ps at every tuple (ideal L3 source), so the transfer equals the
 `rx_clk` duty error; both halves are measured and recorded per the definition.
 
-## Single-cell `klt pex` probe on `tx_cell` (issue #279) — provisional
+## Single-cell `klt pex` probe on `tx_cell` (issue #279) — pre-ratification probe
 
 One pinned probe, recorded per the issue: can the extracted-versus-schematic route produce a
 real single-cell delta at the repository pin? **Yes.** Full envelope committed as
@@ -309,5 +315,5 @@ top-level nets only; the one anonymous net that mattered (`\$39`) is exactly the
 `--tie-net` case.
 
 The probe is **not** graded evidence: it is one cell, one tuple (TT), the target-rate bench,
-against rows that are still proposed. Item 7 analog evidence — the full four-cell campaign — is
-assigned to the operator follow-up (#306), contingent on ratification.
+against rows that were still proposed when it ran. Item 7 analog evidence — the full four-cell
+campaign — is assigned to #306, released by the ratification.
