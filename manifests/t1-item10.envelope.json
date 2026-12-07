@@ -171,7 +171,7 @@
         "role": "hygiene",
         "path": "verification/check-records-json.sh",
         "passed": true,
-        "content_hash": "sha256:a4a8ec34d906706b95407d1e2907b491107d8679339f5af540349606fec25c7c"
+        "content_hash": "sha256:127359045b0215894d4652ec0838ea4e2172be8927acf110a39f8d321bb6cab8"
       },
       {
         "check": "present",
