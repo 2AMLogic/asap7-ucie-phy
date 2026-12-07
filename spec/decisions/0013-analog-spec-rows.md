@@ -238,9 +238,10 @@ analog evidence is cited yet, and the verdict of record keeps grading items 5, 6
 Taken while this record was proposed, on the decision-0010 batch flow (ngspice 47 via `klt sim`, OSDI
 BSIM-CMG) at the three bound tuples; every figure is a tool result against a predictive model. The
 limits did not move for any of them. Reports and job ids are indexed in `sim/README.md`. Reports of
-record: `sim/<cell>.rows.<tuple>.batch.report.json` for `rx_cell`,
-`tx_clk_cell` and `rx_clk_cell`, and the re-taken `sim/tx_cell.rows.r2.<tuple>.batch.report.json`
-for `tx_cell` (§ The a3 miss at SS).
+record: `sim/<cell>.rows.<tuple>.batch.report.json` for
+`tx_clk_cell` and `rx_clk_cell`, the re-taken `sim/tx_cell.rows.r2.<tuple>.batch.report.json`
+for `tx_cell` (§ The a3 miss at SS), and the re-taken `sim/rx_cell.rows.r2.<tuple>.batch.report.json`
+for `rx_cell` (§ The a4 sample instant).
 
 Worst reading per row and tuple (levels: lowest high, highest low; delays: the worst edge or path;
 duty: the average deviation), rounded as in `sim/README.md`:
@@ -250,13 +251,26 @@ duty: the average deviation), rounded as in `sim/README.md`:
 | `a1-tx-pad-levels` | `tx_cell` | hi 0.700 V / lo 0.11 µV | hi 0.630 V / lo 3.7 µV | hi 0.770 V / lo 0.03 µV | hi ≥ 0.9·VDD, lo ≤ 0.1·VDD | pass |
 | `a2-tx-pad-transition` | `tx_cell` | 4.14 ps | 6.56 ps | 2.94 ps | ≤ 15.625 ps | pass |
 | `a3-tx-mux-to-pad-delay` | `tx_cell` | 21.99 ps | 30.84 ps | 17.01 ps | ≤ 31.25 ps | pass (r2) |
-| `a4-rx-sampler-levels` | `rx_cell` | hi 0.69999 V / lo 0.21 µV | hi 0.62871 V / lo 31 µV | hi 0.77000 V / lo 35 nV | hi ≥ 0.9·VDD, lo ≤ 0.1·VDD | pass |
+| `a4-rx-sampler-levels` | `rx_cell` | hi 0.69999 V / lo 0.15 µV | hi 0.62910 V / lo 20 µV | hi 0.77000 V / lo 29 nV | hi ≥ 0.9·VDD, lo ≤ 0.1·VDD | pass at target rate (r2); fallback not measured |
 | `a5-rx-input-threshold` | `rx_cell` | 0.3475 V | 0.3225 V | 0.3760 V | VDD/2 ± 0.1·VDD | pass |
 | `a6-rx-sampler-offset-sigma` | `rx_cell` | not measurable at the pin | not measurable at the pin | not measurable at the pin | 3σ ≤ 0.1·VDD | no measured statistic |
 | `a7-txclk-duty` | `tx_clk_cell` | −1.887 ps | −2.811 ps | −1.513 ps | within ± 12.5 ps | pass |
 | `a8-txclk-delay` | `tx_clk_cell` | 21.885 ps | 30.132 ps | 17.058 ps | ≤ 62.5 ps | pass |
 | `a9-rxclk-duty` | `rx_clk_cell` | +0.855 ps | +1.288 ps | +0.670 ps | within ± 12.5 ps | pass |
 | `a10-rxclk-delay` | `rx_clk_cell` | 20.176 ps | 27.467 ps | 15.815 ps | ≤ 62.5 ps | pass |
+
+**The a4 sample instant.** The first `rx_cell` reports (`sim/rx_cell.rows.<tuple>.batch.report.json`,
+committed unedited as the baseline) read the sampler outputs at the 10 ps ramp *start* of each `ph[k]`
+falling edge plus one UI (e.g. 362.5 ps for `ph[0]`, whose fall runs 300-310 ps), not at B3's t_s, the
+50% crossing plus one UI (305 + 62.5 = 367.5 ps). All 24 `a4_ph*` measurements (8 per tuple) were 5 ps
+early. The requests were re-written as `design/sim/rx_cell.rows.r2.<tuple>.sim.json` with every
+`a4_ph*` instant moved +5 ps and nothing else changed, and re-run (r2). The r2 reports also read the
+current `design/sim/rx_cell.osdi.sp` (the baselines hash an earlier file whose only difference is a
+header comment) and the decision-0010 OSDI module (`4e755d14…`). All 24 r2 readings pass; the worst
+values are in the table above (SS high 0.62871 → 0.62910 V). B3 sets a 250 ps aperture and
+post-close interval at fallback, which no run exercises, so the a4 fallback verdict is **not measured**
+(the earlier "pass" in the fallback column read target-rate runs). The a5 DC trip is unaffected
+(0.3475 / 0.3225 / 0.3760 V, unchanged).
 
 **The a3 miss at SS.** On the baseline reports (`sim/tx_cell.rows.<tuple>.batch.report.json`,
 committed unedited) the two `sel1` select-step paths at SS exceed the 31.25 ps target: `a3_s1f_pr`

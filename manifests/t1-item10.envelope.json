@@ -136,7 +136,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0013-analog-spec-rows.md",
         "passed": true,
-        "content_hash": "sha256:931e11d2484decc30c36f40269af42dcd0da1f0db3395996b9626163d3791d9f"
+        "content_hash": "sha256:9dd682a410ee212c2c63de16e717e3b3ca1f128630e406f16ba7b33489168c92"
       },
       {
         "check": "present",
