@@ -89,8 +89,10 @@ documentation says of that class that "the run omits the state-dependent SDF del
 the removed entries". 8025 of those entries share their arc with an unconditional
 `IOPATH` that survives, so the arc runs at its unconditional delay instead of the
 state-dependent one; the other 20 do not: the `A -> Y` and `B -> Y` arcs of
-`XOR2xp5_ASAP7_75t_R` and `XNOR2xp5_ASAP7_75t_R`, whose only entries carry `COND ~A` /
-`COND ~B`, so nothing in the annotated SDF would delay those four arcs. Clearing the
+`XOR2xp5_ASAP7_75t_R` and `XNOR2xp5_ASAP7_75t_R` have no unconditional `IOPATH`
+fallback, so the state selected by the dropped `COND ~A` / `COND ~B` entries is left
+unannotated, while the complementary state keeps its state-dependent delay from the
+five retained non-zero `COND A` / `COND B` entries per arc. Clearing the
 time-unit refusal therefore cannot by itself make this run citable for item 7: a nominal
 pass would still omit non-zero timing. `klt signoff` grades item 7 on
 `environment.sdf.annotated: true` alone and does not read `dropped`, so that judgement is
