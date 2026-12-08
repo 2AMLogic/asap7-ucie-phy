@@ -143,23 +143,29 @@ independent —
 `klayout-tools` declares `klayout>=0.30`, so without the explicit pin the module
 floats to whatever is newest on PyPI.
 
-The item-10 command is run with `uv run --with`, not the `uvx --from` used elsewhere
-here, and it works only where the `python3` on `PATH` already imports the module.
-Item 10's `pad-checker-self-test` check is a `python3 layout/selftest.py` subprocess
-that klt spawns *outside* its own tool environment: a declared command runs with the
-attesting klt's virtualenv `bin` removed from `PATH`, so a module installed beside klt
-is not importable from the check, which exits 1 with `ModuleNotFoundError: No module
-named 'klayout'` and klt refuses to write the envelope (measured, klt 0.9.1 through
-0.10.0; deliberate, and documented since 0.10.0 as
-[`2AMLogic/klayout-tools#8201`](https://github.com/2AMLogic/klayout-tools/issues/8201);
-the earlier tool gap is
-[`#5565`](https://github.com/2AMLogic/klayout-tools/issues/5565), with the missing
-engine-version record as
-[`#5690`](https://github.com/2AMLogic/klayout-tools/issues/5690)). CI is unaffected:
-it `pip install`s both packages into the runner's own (non-virtualenv) Python, which
-is the `python3` on `PATH`. On a clean host at 0.10.0 the `uv run --with` form fails
-four of item 10's 35 checks the same way, so use two environments there: the modules
-in a venv whose `bin` is on `PATH`, and klt from a second one.
+The two item-10 commands are run with `uv run --with`, not the `uvx --from` used
+elsewhere here. Item 10's `pad-checker-self-test` check is a
+`python3 layout/selftest.py` subprocess that klt spawns *outside* its own tool
+environment, so a module added to that environment is not importable from the
+check: under `uvx --with klayout==…` the self-test exits 1 with
+`ModuleNotFoundError: No module named 'klayout'` and klt refuses to write the
+envelope (measured, klt 0.9.1 and 0.9.2; tool gap filed as
+[`2AMLogic/klayout-tools#5565`](https://github.com/2AMLogic/klayout-tools/issues/5565),
+with the missing engine-version record as
+[`#5690`](https://github.com/2AMLogic/klayout-tools/issues/5690)). `uv run --with`
+puts its environment on the invoking shell's `PATH`, which the subprocess
+inherits, so the pinned module is the one the check imports; at klt 0.10.0 it
+produces all 35 of item 10's checks and a byte-identical envelope. A host that
+already has `klayout` in the `python3` on `PATH` masks the difference between the
+two forms; a clean host does not.
+
+If `uv run --with` ever fails the self-test on a host (a `ModuleNotFoundError`
+from the check), the fallback is two environments: the modules in a venv whose
+`bin` is on `PATH`, and klt from a second one. klt 0.10.0 documents that a declared
+command runs with the attesting klt's own virtualenv `bin` removed from `PATH`
+([`2AMLogic/klayout-tools#8201`](https://github.com/2AMLogic/klayout-tools/issues/8201)).
+This form also produces 35/35 and a byte-identical envelope, but it is not required
+where `uv run --with` passes.
 
 ```
 uv venv /tmp/klt-checkenv && uv pip install --python /tmp/klt-checkenv/bin/python \
@@ -184,8 +190,7 @@ update item 10's `content_hash` in `manifests/asap7-ucie-phy.json` and
 regenerate the verdict as well.
 
 To regenerate the verdict, and the item-10 envelope after changing any
-inventoried file (the second command is CI's form; on a clean host use the
-two-environment form above for it):
+inventoried file:
 
 ```
 uvx --from "klayout-tools==$(cat .github/klt-version)" klt signoff --manifest manifests/asap7-ucie-phy.json --format json > manifests/asap7-ucie-phy.signoff.json
@@ -251,7 +256,6 @@ klt sim design/sim/rx_clk_cell.sim.json --backend batch --wait-for-capacity 600 
 uv run --no-project --with "klayout==$(cat .github/klayout-version)" python3 layout/selftest.py
 
 # T1 item 10 (repo hygiene): re-check the committed attestation envelope
-# (same PATH requirement as the --attest 10 command above)
 uv run --no-project --with "klayout-tools==$(cat .github/klt-version)" --with "klayout==$(cat .github/klayout-version)" klt signoff --attest 10 \
     --inventory manifests/t1-item10-inventory.json --check manifests/t1-item10.envelope.json
 
