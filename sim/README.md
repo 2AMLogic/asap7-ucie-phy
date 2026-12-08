@@ -2,9 +2,10 @@
 
 Holds **timing (STA) results** for the lane datapath and for characterized cell models, plus
 **circuit-simulation reports** in three groups: the logic-level functional runs of all four drawn
-cells (the historical baseline), the **proposed data-cell row measurements** of decision 0013
-(issue #278), and the **proposed clock-cell row measurements** of the same decision (issue #279),
-plus the single-cell **`klt pex` probe** record (#279). `tx_cell` is the run recorded in
+cells (the historical baseline), the **data-cell row measurements** of decision 0013 (issue #278),
+and the **clock-cell row measurements** of the same decision (issue #279), plus the single-cell
+**`klt pex` probe** record (#279). The row measurements were taken while 0013 was proposed; it was
+ratified on 2026-12-06 (#306) with no limit changed. `tx_cell` is the run recorded in
 `../spec/decisions/0010-analog-simulation-flow.md` (which supersedes the ngspice 42 blocker in
 decision 0003); the other three extend that same route to the cells 0010 named as not covered.
 Decks and requests: `../design/sim/` (`<cell>.tb.sp`, `<cell>.sim.json`, `<cell>.osdi.sp`; rows
@@ -26,10 +27,13 @@ no delay, rate, eye, jitter or power claim comes from these runs.
 
 These four reports are the append-only baseline: byte-identical to the build base of issue #278.
 
-## Proposed data-cell rows a1-a6 (decision 0013, issue #278) — provisional
+## Data-cell rows a1-a6 (decision 0013, issue #278) — pre-ratification measurements
 
-**Every figure in this section is provisional against the predictive model, and the rows
-themselves are still proposed** (decision 0013 is not ratified; no bound here grades anything).
+**Every figure in this section is a tool result against the predictive model, taken while decision
+0013 was proposed.** 0013 was ratified on 2026-12-06 (#306) with no limit changed, so the values
+below are measurements at the ratified limits (target rate; the 1 GHz fallback budget is
+unmeasured). They are not yet cited in the block manifest: no bound here grades anything until the
+item 5/6/7 analog evidence campaigns (#306) land.
 Rows a1-a3 measure `tx_cell`, a4-a6 `rx_cell`, on the decision-0010 batch flow (ngspice 47 via
 `klt sim`, OSDI BSIM-CMG) at the three matched PVT tuples 0013 binds — TT 0.70 V / 25 °C,
 SS 0.63 V / 100 °C, FF 0.77 V / 0 °C — with per-tuple stimulus swing taken from the tuple supply
@@ -41,13 +45,42 @@ batch-set member request (`<cell>.rows.<tuple>.sim.json`) because file-scope `.m
 swept supply; `corners.units` (explicit non-crossed point list) exists at the pin and was checked,
 and the limits side of that is filed generically upstream as 2AMLogic/klayout-tools#7370.
 
-Reports of record: the aggregate envelope `tx_cell.rows.batch.report.json` /
+Reports of record (baseline set; the current records are the r2 sets below, the baselines stay as
+the historical comparison): the aggregate envelope `tx_cell.rows.batch.report.json` /
 `rx_cell.rows.batch.report.json` (one `klt sim --batch-set` per cell) plus the member reports the
 envelopes reference, committed as `<cell>.rows.<tuple>.batch.report.json`. Each envelope's
 per-request `report` field is the repo-relative path of that committed member report
 (`sim/<cell>.rows.<tuple>.batch.report.json`). klt emits that field as an absolute path into the
 submitting client's scratch directory (2AMLogic/klayout-tools#7381), so the committed envelopes
 carry repo-relative paths rather than the value klt writes as-run.
+
+**rx_cell rows a4-a5, record of record now r2 (review of #404).** The baseline `rx_cell` requests
+read the a4 outputs at the ramp *start* of each `ph[k]` falling edge plus one UI, 5 ps before B3's
+t_s (50% crossing plus one UI): all 24 `a4_ph*` measurements. `design/sim/rx_cell.rows.r2.<tuple>.sim.json`
+moves every `a4_ph*` instant +5 ps (e.g. `ph[0]` 362.5 → 367.5 ps) and changes nothing else; the
+re-run is `rx_cell.rows.r2.<tuple>.batch.report.json` plus envelope `rx_cell.rows.r2.batch.report.json`.
+The baselines stay committed unedited. Differences the r2 reports carry, disclosed because they
+are append-only:
+
+- **Client klt 0.10.0, not the 0.9.2 pin.** The fleet runner now runs klt 0.10.0 and refuses a 0.9.2
+  client (`batch_runner_version_mismatch`, exit 87, jobs `klt-sim-5de8c0ba990a`, `klt-sim-19180dbf7b7b`,
+  `klt-sim-a06914297cef`, nothing run). The r2 reports come from `uvx --from "klayout-tools==0.10.0"
+  klt sim --batch-set … --wait-for-capacity 600`. `.github/klt-version` is not changed.
+- `design/sim/rx_cell.osdi.sp` is the current file (sha256 `7f144609…`); the baselines hash an
+  earlier file that differs only in a header comment.
+- OSDI module `bsimcmg.osdi` sha256 `4e755d14…`, rebuilt with klt's `fetch-asap7-sim-toolchain.sh`
+  from the same pinned source and compiler, and bit-identical to decision 0010's reference module.
+- **Re-taken for record-path hygiene.** The first r2 reports recorded `client_ngspice_binary` as a
+  home-directory path, which the changed-record gate of decision 0012 refuses. The three reports were
+  re-run on the fleet from a client whose ngspice is `/usr/bin/ngspice`, and replace the first ones.
+  Every measurement is unchanged. Like the tx_cell r2 reports, they carry `client_ngspice_binary` =
+  `/usr/bin/ngspice`, `environment.engine_build` `ngspice-42` and
+  `engine_build_comparison.status` `mismatch`, a client-versus-worker difference only (see the
+  tx_cell r2 note above); the engine of record is `remote.worker_environment.simulator`.
+
+All 24 r2 a4 readings pass the target-rate bounds. B3 specifies a 250 ps aperture and post-close
+interval at fallback, which no request exercises, so the a4 fallback column reads **not measured**.
+a5 (DC) is unchanged: 0.3475 / 0.3225 / 0.3760 V.
 
 **tx_cell rows a1-a3, record of record now r2 (issue #297).** The stage-1 select path of
 `tx_cell` was upsized (sel1b inverter nfin 3 -> 12, stage-1 mux transmission gates nfin 3 -> 5 in
@@ -88,14 +121,30 @@ Environment (identical across all six member reports): engine ngspice 47, client
 `4e755d14e901a84600124be5cb73e36302117b6cfc694e52ffc17640945cd9e3` (decision 0010's reference
 build, rebuilt locally with klt's `fetch-asap7-sim-toolchain.sh` and hash-checked).
 
+**Clock rows a7-a10, record of record now r2 (review of #404, ee F4).** The six member reports above
+pin `design/sim/{tx,rx}_clk_cell.osdi.sp` bytes from before `da3b83b`, which changed only the line-2
+header comment of each file, so their recorded `netlist_closure` hashes no longer verify against the
+tree. The six requests were re-run unchanged (the `design/sim/<cell>.rows.<tuple>.sim.json` inputs are
+not edited) as `<cell>.rows.r2.<tuple>.batch.report.json` plus envelopes
+`tx_clk_cell.rows.r2.batch.report.json` / `rx_clk_cell.rows.r2.batch.report.json`; the originals stay
+as the pre-change baseline, unedited. The r2 closure hashes are the current files (`tx_clk_cell.osdi.sp`
+`3241acc8…`, `rx_clk_cell.osdi.sp` `504d0d92…`). **Every one of the six reports' `measurements`
+arrays is byte-identical to its baseline** (`diff` of `jq -S .measurements` is empty), so no value in
+the table below moved. Differences the r2 reports carry, as for the other r2 sets: client klt 0.10.0
+rather than the 0.9.2 pin (the fleet runner refuses 0.9.2, `batch_runner_version_mismatch`; run with
+`uvx --from "klayout-tools==0.10.0" klt sim --batch-set … --wait-for-capacity 600`; `.github/klt-version`
+is not changed); `client_ngspice_binary` = `/usr/bin/ngspice`; OSDI module `bsimcmg.osdi` sha256
+`4e755d14…`, rebuilt from the same pinned source and compiler and bit-identical to decision 0010's
+reference module (the baselines above used `5d7425d5…`).
+
 ### Row-to-report table
 
 Worst case per row and tuple over the row's measurement set (a1/a4: 8 measurements; a2: 8; a3: 16;
-a5: 1). Verdicts are recomputed from the reported value against the proposed bound; the member
+a5: 1). Verdicts are recomputed from the reported value against the 0013 bound; the member
 reports also carry tool-side limits (target bounds; per-tuple literals). "Target" is the 16 GT/s
 budget, "fallback" the 4 GT/s budget (0013 § budget trace).
 
-| Row | Tuple | Worst value | Proposed bound | Target | Fallback | Report / job |
+| Row | Tuple | Worst value | Bound (0013) | Target | Fallback | Report / job |
 |---|---|---|---|---|---|---|
 | `a1-tx-pad-levels` | TT | hi 0.700 V / lo 0.11 µV | hi ≥ 0.63, lo ≤ 0.07 | pass | pass | `tx_cell.rows.r2.tt.batch.report.json` / `klt-sim-1f03ddcae754` |
 | | SS | hi 0.630 V / lo 3.7 µV | hi ≥ 0.567, lo ≤ 0.063 | pass | pass | `tx_cell.rows.r2.ss.batch.report.json` / `klt-sim-8ae6f5ad9760` |
@@ -106,10 +155,10 @@ budget, "fallback" the 4 GT/s budget (0013 § budget trace).
 | `a3-tx-mux-to-pad-delay` | TT | 21.99 ps (`a3_s1f_pr`) | ≤ 31.25 ps / 125 ps | pass | pass | as a1, per tuple |
 | | SS | 30.84 ps (`a3_s1f_pr`) | ≤ 31.25 ps / 125 ps | pass | pass | select-path sizing: #297 |
 | | FF | 17.01 ps (`a3_s1f_pr`) | ≤ 31.25 ps / 125 ps | pass | pass | |
-| `a4-rx-sampler-levels` | TT | hi 0.69999 V / lo 0.21 µV | hi ≥ 0.63, lo ≤ 0.07 | pass | pass | `rx_cell.rows.tt.batch.report.json` / `klt-sim-4ebeb2c1b436` |
-| | SS | hi 0.62871 V / lo 31 µV | hi ≥ 0.567, lo ≤ 0.063 | pass | pass | `rx_cell.rows.ss.batch.report.json` / `klt-sim-4d9e4239612d` |
-| | FF | hi 0.77000 V / lo 35 nV | hi ≥ 0.693, lo ≤ 0.077 | pass | pass | `rx_cell.rows.ff.batch.report.json` / `klt-sim-dab12e22e18b` |
-| `a5-rx-input-threshold` | TT | 0.3475 V | 0.28-0.42 (VDD/2 ± 0.1 VDD) | pass | pass | as a4, per tuple |
+| `a4-rx-sampler-levels` | TT | hi 0.69999 V / lo 0.15 µV | hi ≥ 0.63, lo ≤ 0.07 | pass | not measured | `rx_cell.rows.r2.tt.batch.report.json` / `klt-sim-e9de1716750d` |
+| | SS | hi 0.62910 V / lo 20 µV | hi ≥ 0.567, lo ≤ 0.063 | pass | not measured | `rx_cell.rows.r2.ss.batch.report.json` / `klt-sim-c385d39b6025` |
+| | FF | hi 0.77000 V / lo 29 nV | hi ≥ 0.693, lo ≤ 0.077 | pass | not measured | `rx_cell.rows.r2.ff.batch.report.json` / `klt-sim-9c34e6533ee9` |
+| `a5-rx-input-threshold` | TT | 0.3475 V | 0.28-0.42 (VDD/2 ± 0.1 VDD) | pass | pass | as a4 (r2), per tuple |
 | | SS | 0.3225 V | 0.252-0.378 | pass | pass | |
 | | FF | 0.3760 V | 0.308-0.462 | pass | pass | |
 | `a6-rx-sampler-offset-sigma` | all | **not measurable at the pin** | 3σ ≤ 0.1·VDD | — | — | refusal recorded below |
@@ -173,10 +222,12 @@ a different statistic (the report's `distribution.stddev` is the closer quantity
 declares no `negative_control`, which a gradable campaign would need. The tool works at the pin;
 the missing input is the refused Monte Carlo above.
 
-## Proposed clock rows a7-a10 (decision 0013, issue #279) — provisional
+## Clock rows a7-a10 (decision 0013, issue #279) — pre-ratification measurements
 
-**Every figure in this section is provisional against the predictive model, and the rows
-themselves are still proposed** (decision 0013 is not ratified; no bound here grades anything).
+**Every figure in this section is a tool result against the predictive model, taken while decision
+0013 was proposed.** 0013 was ratified on 2026-12-06 (#306) with no limit changed, so the values
+below are measurements at the ratified limits, not yet cited in the block manifest (see the
+data-cell section above).
 Rows a7-a8 measure `tx_clk_cell`, a9-a10 `rx_clk_cell`, on the same decision-0010 batch flow
 (ngspice 47 via `klt sim`, OSDI BSIM-CMG) at the three matched PVT tuples 0013 binds — TT
 0.70 V / 25 °C, SS 0.63 V / 100 °C, FF 0.77 V / 0 °C — with per-tuple stimulus swing taken from
@@ -189,10 +240,13 @@ batch-set member request (`<cell>.rows.<tuple>.sim.json`) for the same parse-tim
 as a1-a6 (2AMLogic/klayout-tools#7370). Measured periods: clock cycles 4-13 (zero-based 3-12),
 satisfying 0013's "averaged over ≥ 10 periods" after three settle cycles; tran 1p 3500p.
 
-Reports of record: the aggregate envelopes `tx_clk_cell.rows.batch.report.json` /
-`rx_clk_cell.rows.batch.report.json` (one `klt sim --batch-set` per cell) plus the member reports
-the envelopes reference, committed as `<cell>.rows.<tuple>.batch.report.json` with repo-relative
-`report` fields (2AMLogic/klayout-tools#7381, as for the data rows).
+Reports of record: the r2 aggregate envelopes `tx_clk_cell.rows.r2.batch.report.json` /
+`rx_clk_cell.rows.r2.batch.report.json` plus the member reports they reference, committed as
+`<cell>.rows.r2.<tuple>.batch.report.json` with repo-relative `report` fields
+(2AMLogic/klayout-tools#7381, as for the data rows); the r2 `netlist_closure` matches the current
+`design/sim/{tx,rx}_clk_cell.osdi.sp`. The baseline `tx_clk_cell.rows.batch.report.json` /
+`rx_clk_cell.rows.batch.report.json` and their `<cell>.rows.<tuple>.batch.report.json` members stay
+as the historical comparison.
 
 Environment (identical across all six member reports): engine ngspice 47, client klt 0.9.2
 (`.github/klt-version` pin), runner klt 0.9.0 (batch fleet), model library
@@ -209,13 +263,13 @@ reproduced #278's committed a1-a3 TT values at report precision for 28 of the 32
 `tx_cell.rows.tt.batch.report.json` measurements); the four exceptions are the `a1_s0_lo` …
 `a1_s3_lo` low-level readings, differing by 1, 3, 6 and 10 pV (largest: 1.05766e−7 V committed
 versus 1.05776e−7 V rebuilt) — the recorded cross-check that the two builds agree on the
-measured quantities to within that difference. All four still clear the proposed 0.07 V TT limit.
+measured quantities to within that difference. All four still clear the 0.07 V TT limit.
 
 ### Row-to-report table
 
 Worst case per row and tuple over the row's measurement set (a7: 10 periods; a8/a10: 10 periods
 × 2 edge directions, worst edge; a9: 10 periods × both nets). Row verdicts are recomputed from
-the reported values against the proposed bound per the 0013 definitions — the duty rows bound
+the reported values against the 0013 bound per its definitions — the duty rows bound
 the **average** high-time deviation, the delay rows the **worse** edge — while the member
 reports carry tool-side per-measurement limits as target-bound guards (high time within
 T/2 ± 12.5 ps per period; delay ≤ 62.5 ps). "Target" is the 16 GT/s budget, "fallback" the
@@ -224,29 +278,29 @@ T/2 ± 12.5 ps per period; delay ≤ 62.5 ps). "Target" is the 16 GT/s budget, "
 source, so no run exercises a 500 ps half-period. Fallback-budget bounds (± 50 ps, 250 ps) applied
 to these 4 GHz values would be a comparison, not a fallback measurement, and none is claimed.
 
-| Row | Tuple | Worst value | Proposed bound | Target | Fallback | Report / job |
+| Row | Tuple | Worst value | Bound (0013) | Target | Fallback | Report / job |
 |---|---|---|---|---|---|---|
-| `a7-txclk-duty` | TT | −1.887 ps (avg high 123.113 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.tt.batch.report.json` / `klt-sim-2205955c08e3` |
-| | SS | −2.811 ps (avg high 122.189 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.ss.batch.report.json` / `klt-sim-9cc2d7af0488` |
-| | FF | −1.513 ps (avg high 123.487 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.ff.batch.report.json` / `klt-sim-3f9aeb5c04d4` |
+| `a7-txclk-duty` | TT | −1.887 ps (avg high 123.113 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.r2.tt.batch.report.json` / `klt-sim-a9e041c5a76a` |
+| | SS | −2.811 ps (avg high 122.189 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.r2.ss.batch.report.json` / `klt-sim-5dbf692d9d9d` |
+| | FF | −1.513 ps (avg high 123.487 ps) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `tx_clk_cell.rows.r2.ff.batch.report.json` / `klt-sim-19588c1c78ad` |
 | `a8-txclk-delay` | TT | 21.885 ps (rising) | ≤ 62.5 ps / 250 ps | pass | unmeasured | as a7, per tuple |
 | | SS | 30.132 ps (rising) | ≤ 62.5 ps / 250 ps | pass | unmeasured | |
 | | FF | 17.058 ps (rising) | ≤ 62.5 ps / 250 ps | pass | unmeasured | |
-| `a9-rxclk-duty` | TT | +0.855 ps (rx 125.855, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.tt.batch.report.json` / `klt-sim-b9d50476113a` |
-| | SS | +1.288 ps (rx 126.288, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.ss.batch.report.json` / `klt-sim-c496d86ceeb2` |
-| | FF | +0.670 ps (rx 125.670, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.ff.batch.report.json` / `klt-sim-51491f26b46a` |
+| `a9-rxclk-duty` | TT | +0.855 ps (rx 125.855, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.r2.tt.batch.report.json` / `klt-sim-e7eff0f4c015` |
+| | SS | +1.288 ps (rx 126.288, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.r2.ss.batch.report.json` / `klt-sim-1b3825d12d7c` |
+| | FF | +0.670 ps (rx 125.670, pad 125.000) | \|err\| ≤ 12.5 ps / 50 ps | pass | unmeasured | `rx_clk_cell.rows.r2.ff.batch.report.json` / `klt-sim-329a17a0e8ef` |
 | `a10-rxclk-delay` | TT | 20.176 ps (falling) | ≤ 62.5 ps / 250 ps | pass | unmeasured | as a9, per tuple |
 | | SS | 27.467 ps (falling) | ≤ 62.5 ps / 250 ps | pass | unmeasured | |
 | | FF | 15.815 ps (falling) | ≤ 62.5 ps / 250 ps | pass | unmeasured | |
 
 All twelve row × tuple verdicts pass at the target budget: no miss, so unlike a3 at SS (#278) no
 design-iteration issue is owed. Fallback-rate (1 GHz) a7-a10 runs for TT/SS/FF, TX and RX, with
-≥ 10 measured periods, remain to be recorded; the operator handoff (#306) carries them as
-unmeasured. a9's pad-side duty error — the source's own error the definition
+≥ 10 measured periods, remain to be recorded; the item 5 analog evidence campaign (#306)
+carries them as unmeasured. a9's pad-side duty error — the source's own error the definition
 subtracts — measured 0.000 ps at every tuple (ideal L3 source), so the transfer equals the
 `rx_clk` duty error; both halves are measured and recorded per the definition.
 
-## Single-cell `klt pex` probe on `tx_cell` (issue #279) — provisional
+## Single-cell `klt pex` probe on `tx_cell` (issue #279) — pre-ratification probe
 
 One pinned probe, recorded per the issue: can the extracted-versus-schematic route produce a
 real single-cell delta at the repository pin? **Yes.** Full envelope committed as
@@ -309,5 +363,5 @@ top-level nets only; the one anonymous net that mattered (`\$39`) is exactly the
 `--tie-net` case.
 
 The probe is **not** graded evidence: it is one cell, one tuple (TT), the target-rate bench,
-against rows that are still proposed. Item 7 analog evidence — the full four-cell campaign — is
-assigned to the operator follow-up (#306), contingent on ratification.
+against rows that were still proposed when it ran. Item 7 analog evidence — the full four-cell
+campaign — is assigned to #306, released by the ratification.

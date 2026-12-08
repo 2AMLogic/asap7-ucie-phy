@@ -14,18 +14,6 @@
       "file": "evidence/item1.r18.json",
       "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7"
     },
-    "6.digital": {
-      "not_applicable": {
-        "spec": {
-          "file": "manifests/spec-rows.json",
-          "content_hash": "sha256:7d2adcd4cb1ccc18632b45fc290ce3de5dcae0e0bbd11f2a49d8d87cbbc60b9b"
-        },
-        "statement": {
-          "file": "manifests/item6-na-statement.json",
-          "content_hash": "sha256:754b1ef494b47b4ff0747f87f136c7824adf82c82e4e6ac460de452fb4a54d7e"
-        }
-      }
-    },
     "10": {
       "file": "manifests/t1-item10.envelope.json",
       "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8"

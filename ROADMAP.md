@@ -109,10 +109,11 @@ Direction, each with the question to answer first.
 - **Post-route timing closure at 16 GT/s (spec section 7).** Can the open flow produce parasitics for
   the routed ASAP7 slice at all? `klt place-and-route` refused post-route SPEF/SDF for this library
   (klayout-tools#4468, closed as an early rejection, not support).
-- **Analog corner evidence (item 5 analog) and item 7 analog.** Which claims would a corner matrix be
-  graded against? Proposed, not ratified: decision 0013 (a1-a10) with provisional four-cell target-rate measurements (fallback unmeasured)
-  and a single-cell PEX probe; the operator ratification/amendment request and the evidence runs it
-  releases on ratification are #306.
+- **Analog corner evidence (item 5 analog) and item 7 analog.** The rows are ratified: decision 0013
+  (a1-a10, accepted 2026-12-06, #306), with four-cell target-rate measurements taken against the
+  proposed limits (fallback unmeasured) and a single-cell PEX probe, none cited in the manifest yet.
+  The evidence campaigns this releases — item 5 analog, item 6 analog (a6, blocked at the pin until a
+  klt pin supports ASAP7 mismatch) and item 7 analog — are #306.
 - **Status of the declared analog gaps after decision 0010.** `manifests/item5-analog-gap.json` and
   `manifests/item6-analog-gap.json` still give the ngspice 42 blocker as their reason; does one
   functional run change their status? Decision 0010 leaves this to a follow-up.

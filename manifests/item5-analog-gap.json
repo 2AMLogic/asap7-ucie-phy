@@ -1,15 +1,15 @@
 {
   "item": "5.analog",
   "status": "declared_gap",
-  "claim": "No analog corner-matrix evidence exists for the drawn TX/RX cells. This is a declared gap, not evidence and not a pass.",
-  "reason": "The ratified spec has no analog performance row for the drawn cells (spec/decisions/0006-no-statistical-spec-rows.md, spec/decisions/0008-item6-analog-declared-gap.md), so no target exists for a corner matrix. Circuit simulation itself is no longer blocked: all four cells have logic-level TT/SS/FF runs on ngspice 47 (spec/decisions/0010-analog-simulation-flow.md, superseding 0003's ngspice 42 blocker; sim/README.md). The blocker is the spec, and proposed decision spec/decisions/0013-analog-spec-rows.md supplies draft rows only; they bind nothing until the operator ratifies them.",
+  "claim": "No analog corner-matrix evidence is cited for the drawn TX/RX cells. This is a declared gap, not evidence and not a pass.",
+  "reason": "The ratified analog rows exist: decision 0013 (a1-a5, a7-a10 for this item) was accepted on 2026-12-06 by the operator ruling in #306, so a target now exists for the corner matrix. Target-rate measurements at the ratified tuples are committed under sim/ (sim/README.md), taken while 0013 was proposed with no limit changed by ratification; they are not yet cited in the block manifest, and the fallback-rate (1 GHz) clock rows are unmeasured. The blocker is the evidence campaign (#306), not the spec; the a3 miss at SS was closed by #297 with the limit unchanged.",
   "expected_grade": "unmet / no_evidence",
-  "why_not_in_manifest": "The repo pin is klt 0.9.2 (.github/klt-version). On a disposable copy of the manifest (decision 0013's scratch probe), a top-level spec_rows \"5.analog\" declared-gap entry with no citation grades unmet / partial_coverage with the gap listed under detail.declared_gaps; the klt 0.8.0 behavior this file used to describe (declaration ignored without a citation, 2AMLogic/klayout-tools#4190, closed) is gone at this pin. The declaration is still not added to the manifest of record: the rows exist only in proposed decision 0013, and inserting the key would change the recorded reason of the verdict of record without adding evidence. This file is therefore not cited under evidence and is not content-hash bound.",
+  "why_not_in_manifest": "The repo pin is klt 0.9.2 (.github/klt-version). On a disposable copy of the manifest (decision 0013's scratch probe), a top-level spec_rows \"5.analog\" declared-gap entry with no citation grades unmet / partial_coverage with the gap listed under detail.declared_gaps; the klt 0.8.0 behavior this file used to describe (declaration ignored without a citation, 2AMLogic/klayout-tools#4190, closed) is gone at this pin. The declaration is still not added to the manifest of record: the ratified rows have no cited evidence yet, and inserting the key would change the recorded reason of the verdict of record without adding evidence. This file is therefore not cited under evidence and is not content-hash bound.",
   "owners": {
     "digital_timing_closure": "#39",
     "post_route_sta_rerun": "#18",
     "circuit_simulation": "resolved by decision 0010 (ngspice 47 via the batch fleet); no longer the blocker",
-    "analog_spec_rows": "operator ratification of decision 0013 (status proposed)",
-    "analog_corner_matrix": "#278 (data cells) and #279 (clock cells), provisional pre-ratification measurements"
+    "analog_spec_rows": "ratified: decision 0013 accepted 2026-12-06 (#306)",
+    "analog_corner_matrix": "#306 (item 5 analog evidence campaign: cite the a1-a5 and a7-a10 runs at the ratified tuples; measure the fallback-rate clock rows)"
   }
 }
