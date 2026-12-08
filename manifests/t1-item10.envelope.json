@@ -45,7 +45,7 @@
         "role": "hygiene",
         "path": "spec/asap7-bringup.md",
         "passed": true,
-        "content_hash": "sha256:0b3b58a70b7ad0cc3891ba1bf26e3f233b845fef782ac0bcf9aad77d606ee7d8"
+        "content_hash": "sha256:1074a31361d2617d6dc8af8188d95a4e8497f04be78a2e847750a93f98d7bbd9"
       },
       {
         "check": "present",
@@ -108,7 +108,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0009-cdc-fifo-read-mux-select-timing.md",
         "passed": true,
-        "content_hash": "sha256:f56c218e6ae87d44c4b7d4a332c28cfb423ffdb96923469f7cfb5a42ab6a8825"
+        "content_hash": "sha256:868be3ab77ba90557eec7fa6516fca77de5c4bfebb566a992e957097079f3148"
       },
       {
         "check": "present",
