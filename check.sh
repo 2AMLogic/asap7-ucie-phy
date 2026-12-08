@@ -83,6 +83,13 @@ run_check "sta/regen.py --check-input" \
 run_check "sta/test_check_input.py" \
     python3 -I sta/test_check_input.py
 
+# Self-test of the SDF normalization-chain accounting tool behind the
+# drop-class counts quoted in verification/README.md (issue #274): class
+# counts, the non-zero-delay accounting, deferred entries, and fail-closed on
+# a rewritten delay, an invented entry or an unbalanced SDF. stdlib-only.
+run_check "verification/test_sdf_account.py" \
+    python3 -I verification/test_sdf_account.py
+
 # Every committed JSON project record is a valid JSON document stream
 # (spec/decisions/0011-json-document-stream.md): one or more JSON documents
 # separated only by whitespace -- a single-document record is the n == 1

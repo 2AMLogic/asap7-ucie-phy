@@ -143,8 +143,8 @@ independent —
 `klayout-tools` declares `klayout>=0.30`, so without the explicit pin the module
 floats to whatever is newest on PyPI.
 
-The two item-10 commands are therefore run with `uv run --with`, not the
-`uvx --from` used elsewhere here. Item 10's `pad-checker-self-test` check is a
+The two item-10 commands are run with `uv run --with`, not the `uvx --from` used
+elsewhere here. Item 10's `pad-checker-self-test` check is a
 `python3 layout/selftest.py` subprocess that klt spawns *outside* its own tool
 environment, so a module added to that environment is not importable from the
 check: under `uvx --with klayout==…` the self-test exits 1 with
@@ -154,9 +154,27 @@ envelope (measured, klt 0.9.1 and 0.9.2; tool gap filed as
 with the missing engine-version record as
 [`#5690`](https://github.com/2AMLogic/klayout-tools/issues/5690)). `uv run --with`
 puts its environment on the invoking shell's `PATH`, which the subprocess
-inherits, so the pinned module is the one the check imports. A host that already
-has `klayout` in the `python3` on `PATH` masks the difference; a clean host does
-not.
+inherits, so the pinned module is the one the check imports; at klt 0.10.0 it
+produces all 35 of item 10's checks and a byte-identical envelope. A host that
+already has `klayout` in the `python3` on `PATH` masks the difference between the
+two forms; a clean host does not.
+
+If `uv run --with` ever fails the self-test on a host (a `ModuleNotFoundError`
+from the check), the fallback is two environments: the modules in a venv whose
+`bin` is on `PATH`, and klt from a second one. klt 0.10.0 documents that a declared
+command runs with the attesting klt's own virtualenv `bin` removed from `PATH`
+([`2AMLogic/klayout-tools#8201`](https://github.com/2AMLogic/klayout-tools/issues/8201)).
+This form also produces 35/35 and a byte-identical envelope, but it is not required
+where `uv run --with` passes.
+
+```
+uv venv /tmp/klt-checkenv && uv pip install --python /tmp/klt-checkenv/bin/python \
+    "klayout==$(cat .github/klayout-version)" "klayout-tools==$(cat .github/klt-version)"
+uv venv .venv && uv pip install --python .venv/bin/python \
+    "klayout-tools==$(cat .github/klt-version)" "klayout==$(cat .github/klayout-version)"
+PATH="/tmp/klt-checkenv/bin:$PATH" .venv/bin/klt signoff --attest 10 \
+    --inventory manifests/t1-item10-inventory.json -o manifests/t1-item10.envelope.json
+```
 
 The item-10 envelope binds every file listed in
 [`manifests/t1-item10-inventory.json`](manifests/t1-item10-inventory.json) by
@@ -207,9 +225,10 @@ verification/functional_verification.sh --negative-control   # exit 0 iff the br
 KLT="uvx --from klayout-tools==$(cat .github/klt-version) klt" python3 -I sta/regen.py
 
 # Post-route SDF-annotated cocotb loopback (T1 item 7, digital). Today this is a
-# recorded refusal, not a pass: klt declines a verdict because the back-annotation of
-# layout/slice_routed.sdf "did not fully apply: 4 diagnostic(s)", so the run "would have
-# been a zero-delay one reported as if it were annotated"
+# recorded refusal, not a pass: at klt 0.10.0 the run stops before build because the
+# committed SDF is in 1ps while the ASAP7 cell models are in 1ns, and Icarus would apply
+# every delay 1000x too large ("Use the same time unit for the SDF and the HDL modules
+# that supply these delays' units")
 # (verification/functional-verification-sdf.report.json carries that error and no verdict).
 # Item 7 stays `unmet` / `no_evidence` on both partitions.
 verification/functional_verification_sdf.sh
