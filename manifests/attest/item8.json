@@ -102,6 +102,9 @@
       "layout/pad_check_record.json"
     ]
   },
+  "external_records": [
+    "layout/pad_check_record.json"
+  ],
   "envelope_checks": {
     "layout/pnr/slice.pnr.report.json": {
       "argv": [
