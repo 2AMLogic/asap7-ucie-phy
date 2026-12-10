@@ -939,3 +939,18 @@ byte-identical to the one r9 and the routed layout were built from. The block
 manifest cites `evidence/item1.r18.json` (28/28 checks, klt 0.9.2); item 8 was
 re-pointed and re-attested, item 10 re-attested for this member edit, and the
 verdict regenerated.
+
+## Item-1 inventory of record is now `attest/item1.r12.json` (appended 2026-12-10, issue #72)
+
+Documentation-only pointer; the tool runs behind it are recorded in
+`evidence/item1.r19.json`. The r11 accept fan-out split adds `rtl/slice_accept.v`,
+a registered copy of the accept term reached only with `ACCEPT_COPIES > 0` and
+measured, not adopted (`sta/slice.sta.r11.report.json`). It is a new `sources`
+member and a new input of `design/synth/slice.synth.json`, so
+`attest/item1.r12.json` supersedes `attest/item1.r11.json` by adding that file;
+the `derived` list is unchanged. With `ACCEPT_COPIES = 0` the synthesized netlist
+is byte-identical to the one the routed layout was built from
+(`design/synth/regen.py --check` passes inside the attestation). The block
+manifest cites `evidence/item1.r19.json` (klt 0.10.0); item 8 was re-pointed and
+re-attested, item 10 re-attested for these member edits, and the verdict
+regenerated.
