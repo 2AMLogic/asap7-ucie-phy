@@ -15,8 +15,8 @@ module rx_cdc_fifo #(
     parameter RPIPE = 0,
     // 1 keeps the registered `empty` flag in its own module, rx_cdc_empty_flag.v,
     // so synthesis cannot fold the flag's select into the two compares (#72 r10,
-    // decision 0009). Measured, not adopted: 0.
-    parameter FLAGMOD = 0
+    // decision 0009). Adopted from #72 r11: 1.
+    parameter FLAGMOD = 1
 ) (
     input  wire           wclk,
     input  wire           wrst_n,

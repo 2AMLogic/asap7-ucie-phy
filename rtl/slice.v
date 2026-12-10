@@ -4,7 +4,11 @@
 // input stage and sampler) sit on the boundary ports listed in rtl/README.md.
 // No rate or timing claim is made here; that is a post-route STA statement.
 module slice #(
-    parameter N = 16
+    parameter N = 16,
+    // Copies of the registered accept term (slice_accept.v); each copy drives the
+    // load pins of N/ACCEPT_COPIES lanes. Default: one per lane (#72 r11, decision
+    // 0009). ACCEPT_COPIES must divide N. No port, interface or latency change.
+    parameter ACCEPT_COPIES = N
 ) (
     input  wire             clk,         // parallel clock (supplied, out of scope)
     input  wire             rst_n,       // clk-domain reset, deassert synchronous to clk
@@ -31,7 +35,24 @@ module slice #(
     input  wire [2*N-1:0]   rx_a,
     input  wire [2*N-1:0]   rx_b
 );
-    wire accept = tx_valid & tx_ready;
+    // ACCEPT_COPIES copies of the registered accept term (slice_accept.v), one
+    // per lane group, so `accept` is not one 65-load net. Copy 0 also feeds the
+    // forwarded-clock enable. tx_ready, the port, is unchanged.
+    localparam LPG = N / ACCEPT_COPIES;
+    wire [ACCEPT_COPIES-1:0] accept_c;
+    genvar ga;
+    generate
+        for (ga = 0; ga < ACCEPT_COPIES; ga = ga + 1) begin : g_acc
+            slice_accept u_acc (
+                .clk       (clk),
+                .rst_n     (rst_n),
+                .link_ready(link_ready),
+                .tx_valid  (tx_valid),
+                .accept    (accept_c[ga])
+            );
+        end
+    endgenerate
+    wire accept = accept_c[0];
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) tx_ready <= 1'b0;
@@ -44,7 +65,7 @@ module slice #(
             lane_tx_ser u_tx (
                 .clk  (clk),
                 .rst_n(rst_n),
-                .load (accept),
+                .load (accept_c[i / LPG]),
                 .din  (tx_data[4*i +: 4]),
                 .tx_a (tx_a[2*i +: 2]),
                 .tx_b (tx_b[2*i +: 2])

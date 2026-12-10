@@ -6,11 +6,12 @@ section 2).
 
 | File | Role |
 |---|---|
-| `slice.v` | Slice wrapper: `N` data lanes (default 16; 8 also elaborates) plus one forwarded-clock lane, handshake, CDC |
+| `slice.v` | Slice wrapper: `N` data lanes (default 16; 8 also elaborates) plus one forwarded-clock lane, handshake, CDC; the TX `accept` term is formed by one `slice_accept.v` copy per lane (`ACCEPT_COPIES`, default `N`; #72 r11) |
+| `slice_accept.v` | One registered copy of `link_ready` and its AND with `tx_valid`, a module of its own because synthesis merges identical flops written in `slice.v` (#72 r11). No port, interface or latency change |
 | `lane_tx_ser.v` | Per-lane TX: 4-bit word to two 2-bit streams, stops at the drawn-cell boundary |
 | `lane_rx_des.v` | Per-lane RX: two 2-bit streams from the drawn cell back to a 4-bit word |
-| `rx_cdc_fifo.v` | 8-entry gray-pointer async FIFO from the forwarded-clock domain into the parallel clock; registered one-hot read select and registered `empty` (decision 0009, #72 r5), no latency change; `RPIPE = 1` adds one `rclk` of read latency and `FLAGMOD = 1` moves the `empty` flag into `rx_cdc_empty_flag.v`, both measured (#72 r6, r10), not adopted |
-| `rx_cdc_empty_flag.v` | The FIFO's registered `empty` flag and its next-state select, a module of its own (#72 r10): `klt synthesize` maps each module separately, so the flag's own loop stays flop -> select -> flop instead of being folded into the compares in `rx_cdc_fifo.v`. Taken only with `FLAGMOD = 1`; measured, not adopted |
+| `rx_cdc_fifo.v` | 8-entry gray-pointer async FIFO from the forwarded-clock domain into the parallel clock; registered one-hot read select and registered `empty` (decision 0009, #72 r5), no latency change; `RPIPE = 1` adds one `rclk` of read latency (measured, not adopted, #72 r6); `FLAGMOD = 1`, the default since #72 r11, puts the `empty` flag in `rx_cdc_empty_flag.v` |
+| `rx_cdc_empty_flag.v` | The FIFO's registered `empty` flag and its next-state select, a module of its own (#72 r10): `klt synthesize` maps each module separately, so the flag's own loop stays flop -> select -> flop instead of being folded into the compares in `rx_cdc_fifo.v`. Taken with `FLAGMOD = 1`, the default since #72 r11 (measured as r10) |
 
 ## Drawn-cell boundary ports (spec section 4)
 

@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 4,
   "engine": "icarus",
   "hdl_toplevel": "slice",
   "testbench": "test_slice",
@@ -13,19 +13,19 @@
       "name": "loopback_rx_faster",
       "status": "passed",
       "sim_time_ns": 13870.0,
-      "real_time_s": 0.125
+      "real_time_s": 0.159
     },
     {
       "name": "loopback_rx_slower",
       "status": "passed",
       "sim_time_ns": 13870.0,
-      "real_time_s": 0.119
+      "real_time_s": 0.164
     },
     {
       "name": "loopback_rx_close",
       "status": "passed",
       "sim_time_ns": 13870.0,
-      "real_time_s": 0.126
+      "real_time_s": 0.151
     }
   ],
   "coverage": null,
@@ -33,13 +33,76 @@
   "environment": {
     "engine": "icarus",
     "engine_version": "13.0",
+    "tools": [],
     "cocotb_version": "2.1.0",
-    "results_xml": "/tmp/tmp.KNnp6e6mUJ/run-16/results_icarus.xml",
-    "test_log": "/tmp/tmp.KNnp6e6mUJ/run-16/test_icarus.log",
-    "build_log": "/tmp/tmp.KNnp6e6mUJ/run-16/build_icarus.log",
+    "results_xml": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:510c9badba4900d050562b9914e3e3932a22039a65a8f53e2a8010f98efbf795"
+    },
+    "test_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:c9014c1124865a7df007287aaec1524feb08685434f01fc46258dfc3a5000eae"
+    },
+    "build_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
     "random_seed": 20261023,
-    "source_defines": {},
+    "source_defines": [],
+    "env": {},
+    "parameters": {
+      "N": 16
+    },
+    "plusargs": [],
     "initial_state": null,
-    "sdf": null
+    "sdf": null,
+    "sources": [
+      {
+        "path": "rtl/slice.v",
+        "scope": "repo",
+        "sha256": "67dac6faf4574182c31bdcf77bc33946f4d1184b03cf2870dbf058287bc60d05"
+      },
+      {
+        "path": "rtl/lane_tx_ser.v",
+        "scope": "repo",
+        "sha256": "0f0cac1650ad7118921981f79ec94d693cdde445fbb69a40dd617e19046c9978"
+      },
+      {
+        "path": "rtl/lane_rx_des.v",
+        "scope": "repo",
+        "sha256": "45adf6aa9e31fda9343a88c527218dfb9b226ec0bce6344d42eb82af4dafca03"
+      },
+      {
+        "path": "rtl/rx_cdc_fifo.v",
+        "scope": "repo",
+        "sha256": "f71cc3e9757220efd1867ce7efaa214bc7b545ecda7ae7693806ce950bc7183d"
+      },
+      {
+        "path": "rtl/rx_cdc_empty_flag.v",
+        "scope": "repo",
+        "sha256": "318ac7fd6302ed6d59c21d549d6ea42b776731902c4d1c38c6d68718b12e1cda"
+      },
+      {
+        "path": "rtl/slice_accept.v",
+        "scope": "repo",
+        "sha256": "354721a2b4e603b38b3cdb9098e30a3e17179842fb8dc18da285d216e3c457ad"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:74793b3c927f6f4096493553191460a2c0f64b4bff304819582e932e31950308"
+    },
+    "request_sha256": "03cb0452eef59f09ee74db5ec10a8922b47984a0018e45e0219dfcb79d6ae31e"
   }
 }

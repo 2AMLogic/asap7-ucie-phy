@@ -12,10 +12,9 @@
 // flop QN -> INV -> NOR2 -> AOI21 -> XOR2 -> NOR4 -> flop D (-0.09690 ns).
 // eq_hold and eq_adv therefore stay in the FIFO and enter here as ports.
 //
-// rx_cdc_fifo.v takes the flag from here only with FLAGMOD = 1. Measured in
-// sta/slice.sta.r10.report.json and not adopted: the loop passes (+0.092 ns at
-// ss) but ss still fails on paths outside it, and the committed netlist stays
-// the one the routed layout was built from.
+// rx_cdc_fifo.v takes the flag from here with FLAGMOD = 1, the default since
+// #72 r11. Measured in sta/slice.sta.r10.report.json: the loop passes (+0.092 ns
+// at ss) but ss still fails on paths outside it (sta/worst-path-analysis.r11.md).
 module rx_cdc_empty_flag (
     input  wire rclk,
     input  wire rrst_n,

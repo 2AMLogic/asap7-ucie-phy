@@ -48,9 +48,11 @@ OPCOND = HERE / "operating-conditions.json"
 #: and r9 is the issue-#287 record of the netlist re-synthesized with the 17
 #: klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters added to constraints.dont_use. r10
 #: is the issue-#72 record of the FLAGMOD = 1 variant of that netlist (the
-#: `empty` flag in its own module), measured and not adopted, so its netlist is
-#: not the committed one either.
-CURRENT_RECORD = "slice.sta.r9.report.json"
+#: `empty` flag in its own module), measured and not adopted at the time, and
+#: r11 is the issue-#72 record of the committed netlist now: FLAGMOD = 1 adopted
+#: plus one registered accept copy per lane (rtl/slice_accept.v). r11 is the
+#: --check-input default; r9 and r10 describe netlists that have since drifted.
+CURRENT_RECORD = "slice.sta.r11.report.json"
 
 def _load_lambdapdk():
     path = REPO / "design" / "lambdapdk.py"

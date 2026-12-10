@@ -7,12 +7,12 @@
   },
   "evidence": {
     "1.analog": {
-      "file": "evidence/item1.r18.json",
-      "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7"
+      "file": "evidence/item1.r19.json",
+      "content_hash": "sha256:886ce806b60745a3a4645244c19d59a22ff5ab7c8af54f50cff4dc4b907729b8"
     },
     "1.digital": {
-      "file": "evidence/item1.r18.json",
-      "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7"
+      "file": "evidence/item1.r19.json",
+      "content_hash": "sha256:886ce806b60745a3a4645244c19d59a22ff5ab7c8af54f50cff4dc4b907729b8"
     },
     "6.digital": {
       "not_applicable": {

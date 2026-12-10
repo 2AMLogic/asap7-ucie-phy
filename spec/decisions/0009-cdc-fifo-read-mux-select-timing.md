@@ -93,3 +93,23 @@ own loop, through a select that synthesis had folded into the two compares
 - Per the ruling no further lever was tried. What remains is not in the flag: the `accept`
   fan-out, the read mux and the flag's fan-out tree each need a change of their own, under a new
   ruling. Option 4 and any constraint, period or waiver change stay rejected.
+
+## Outcome of the `accept` fan-out fix and `FLAGMOD = 1` adoption (#72 r11), ss still fails
+
+Auto-selected 2026-12-09 under `--yolo` (option a; reversible, not an attended operator ruling): fix
+the 65-load `accept` fan-out in `slice.v` with no interface or latency change, and adopt
+`FLAGMOD = 1` in the same round.
+
+- **Change:** `rtl/slice_accept.v` (new) holds one registered copy of `link_ready` and its AND with
+  `tx_valid`; `slice.v` instantiates it once per lane (`ACCEPT_COPIES`, default `N`). The copies are a
+  module because synthesis merged identical flops written inside `slice.v` (two attempts, no record).
+  `FLAGMOD` defaults to 1. Cocotb passes at widths 16 and 8 (6 of 6, the same 4955 words).
+- **Result (`sta/slice.sta.r11.report.json`, klt 0.10.0):** setup tt +0.03962, ss -0.06944,
+  ff +0.09914 ns (0 / 91 / 0 violations), hold positive. ss violations fall from 156 to 91; the worst
+  path is the flag's compare-to-select path r10 already had. Four copies instead of sixteen was
+  measured and is worse at ss (-0.08691, 156 violations); see `sta/worst-path-analysis.r11.md`.
+- **Stop condition met.** ss is negative, so 5.digital stays `unmet` and is not re-cited. No further
+  lever was taken. The read mux (64 endpoints, inferred) and the flag's fan-out tree (26) are
+  untouched and need a new ruling. Option 4 and any constraint, period or waiver change stay rejected.
+- **Netlist replaced.** The netlist-bound layout and routed records are stale; the #287-style
+  re-take is a named follow-up, not part of this change.
