@@ -56,8 +56,8 @@ hand edit would break the hash pins above.
   `./check.sh` (stdlib-only by design) — see `../README.md`, section
   Regenerate / check.
 - CI re-hashes every item-1 inventoried file: `.github/workflows/signoff.yml`
-  runs `klt signoff --attest 1 --inventory attest/item1.r11.json --check
-  evidence/item1.r18.json`, both paths read from the block manifest. All four
+  runs `klt signoff --attest 1 --inventory attest/item1.r12.json --check
+  evidence/item1.r19.json`, both paths read from the block manifest. All four
   `.osdi.sp` files are `derived` members, so any byte drift turns the
   `signoff` job red.
 

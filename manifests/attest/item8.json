@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 8,
-  "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18.",
+  "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18. Issue #72 (r11 accept fan-out split, measured and not adopted) moves the design-source inventory to item1.r12, which binds rtl/slice_accept.v, and the design-source envelope to item1.r19.",
   "report": "verification/characterization-report.md",
   "spec_rows": [
     "s1-data-lanes",
@@ -27,15 +27,15 @@
   ],
   "citations": {
     "s1-data-lanes": [
-      "evidence/item1.r18.json",
+      "evidence/item1.r19.json",
       "evidence/item2.r13.json"
     ],
     "s1-clock-lanes": [
-      "evidence/item1.r18.json",
+      "evidence/item1.r19.json",
       "evidence/item2.r13.json"
     ],
     "s1-spare-lanes": [
-      "evidence/item1.r18.json",
+      "evidence/item1.r19.json",
       "evidence/item2.r13.json"
     ],
     "s2-rate-per-lane": [
@@ -45,7 +45,7 @@
       "sta/slice.sta.r9.report.json"
     ],
     "s2-serialization-ratio": [
-      "evidence/item1.r18.json",
+      "evidence/item1.r19.json",
       "sta/slice.sta.r9.report.json"
     ],
     "s3-bump-pitch": [
@@ -77,12 +77,12 @@
       "layout/pnr/slice.pnr.report.json"
     ],
     "s4-drawn-cells": [
-      "evidence/item1.r18.json",
+      "evidence/item1.r19.json",
       "evidence/item2.r13.json",
       "evidence/item4-lvs/tx_cell.r3.report.json"
     ],
     "s4-serializer-boundary": [
-      "evidence/item1.r18.json",
+      "evidence/item1.r19.json",
       "evidence/item4-lvs/tx_cell.r3.report.json",
       "evidence/item4-lvs/slice_routed.r20.report.json",
       "sta/slice.sta.r9.report.json"
@@ -132,16 +132,16 @@
       ],
       "cwd": "."
     },
-    "evidence/item1.r18.json": {
+    "evidence/item1.r19.json": {
       "argv": [
         "klt",
         "signoff",
         "--attest",
         "1",
         "--inventory",
-        "attest/item1.r11.json",
+        "attest/item1.r12.json",
         "--check",
-        "evidence/item1.r18.json"
+        "evidence/item1.r19.json"
       ],
       "cwd": "."
     },

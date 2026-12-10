@@ -39,25 +39,25 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "evidence/item1.r18.json",
+        "file": "evidence/item1.r19.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7",
+        "content_hash": "sha256:4ab75903bf24b8c01e93446bd91e37beacd9fbfce06409b787bd4c142f74f120",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7",
+          "content_hash": "sha256:4ab75903bf24b8c01e93446bd91e37beacd9fbfce06409b787bd4c142f74f120",
           "input_verified": true,
           "members": [
             {
               "path": {
-                "path": "attest/item1.r11.json",
+                "path": "attest/item1.r12.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:f198bae7feb61014513475596620378b697f5fee05ea863d307d4ee2e981a595",
+              "content_hash": "sha256:9df41b8f05c9aa255dbcf0a994a93370f39127c3a70047ff66b47302324821df",
               "status": "verified"
             },
             {
@@ -169,7 +169,7 @@
                 "path": "design/synth/slice.synth.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:128ac8358cfad0a9821efc9588b72392f61ba977bc2a96eed5ea52e16e7a65aa",
+              "content_hash": "sha256:87b204150fed73316a1523ed96e38f91ec397fd96ef4385a46cf66dc90d99dcc",
               "status": "verified"
             },
             {
@@ -209,17 +209,26 @@
                 "path": "rtl/slice.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:918090805b616874c9a1d5eeae6d4d44f1a2e0a05f6d7c3ff702c5d6ef0468b8",
+              "content_hash": "sha256:2c15a231142a33e0a68e31020bef165cfb6a0dea1f8bf7f5f72c85f69bd55fd2",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "rtl/slice_accept.v",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:354721a2b4e603b38b3cdb9098e30a3e17179842fb8dc18da285d216e3c457ad",
               "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 28/28 attestation checks passed (klt signoff --attest)",
-          "source": "attest/item1.r11.json",
+          "summary": "T1 item 1 (Design sources): 29/29 attestation checks passed (klt signoff --attest)",
+          "source": "attest/item1.r12.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 28,
-            "passed_count": 28
+            "check_count": 29,
+            "passed_count": 29,
+            "description": "Design sources of the mixed-signal block: the synthesized lane datapath (rtl/) and the drawn TX/RX cells (design/gen_cells.py). Predictive-model netlists only."
           }
         }
       }
@@ -236,25 +245,25 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "evidence/item1.r18.json",
+        "file": "evidence/item1.r19.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7",
+        "content_hash": "sha256:4ab75903bf24b8c01e93446bd91e37beacd9fbfce06409b787bd4c142f74f120",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7",
+          "content_hash": "sha256:4ab75903bf24b8c01e93446bd91e37beacd9fbfce06409b787bd4c142f74f120",
           "input_verified": true,
           "members": [
             {
               "path": {
-                "path": "attest/item1.r11.json",
+                "path": "attest/item1.r12.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:f198bae7feb61014513475596620378b697f5fee05ea863d307d4ee2e981a595",
+              "content_hash": "sha256:9df41b8f05c9aa255dbcf0a994a93370f39127c3a70047ff66b47302324821df",
               "status": "verified"
             },
             {
@@ -366,7 +375,7 @@
                 "path": "design/synth/slice.synth.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:128ac8358cfad0a9821efc9588b72392f61ba977bc2a96eed5ea52e16e7a65aa",
+              "content_hash": "sha256:87b204150fed73316a1523ed96e38f91ec397fd96ef4385a46cf66dc90d99dcc",
               "status": "verified"
             },
             {
@@ -406,17 +415,26 @@
                 "path": "rtl/slice.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:918090805b616874c9a1d5eeae6d4d44f1a2e0a05f6d7c3ff702c5d6ef0468b8",
+              "content_hash": "sha256:2c15a231142a33e0a68e31020bef165cfb6a0dea1f8bf7f5f72c85f69bd55fd2",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "rtl/slice_accept.v",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:354721a2b4e603b38b3cdb9098e30a3e17179842fb8dc18da285d216e3c457ad",
               "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 28/28 attestation checks passed (klt signoff --attest)",
-          "source": "attest/item1.r11.json",
+          "summary": "T1 item 1 (Design sources): 29/29 attestation checks passed (klt signoff --attest)",
+          "source": "attest/item1.r12.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 28,
-            "passed_count": 28
+            "check_count": 29,
+            "passed_count": 29,
+            "description": "Design sources of the mixed-signal block: the synthesized lane datapath (rtl/) and the drawn TX/RX cells (design/gen_cells.py). Predictive-model netlists only."
           }
         }
       }
@@ -956,7 +974,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:fb2e3be5b041b23352ad90a6a890b765de6781da13271e13b6f5b1c89de67a1d",
+        "content_hash": "sha256:4cca97501b4be0f36cec5d0709e0d8ac1f80cf5f6a7f4e0318e5890d4f2093e2",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {
@@ -964,7 +982,7 @@
           "producer": "klt signoff --attest",
           "check_count": 50,
           "passed_count": 50,
-          "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18."
+          "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18. Issue #72 (r11 accept fan-out split, measured and not adopted) moves the design-source inventory to item1.r12, which binds rtl/slice_accept.v, and the design-source envelope to item1.r19."
         }
       }
     },
@@ -984,7 +1002,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:fb2e3be5b041b23352ad90a6a890b765de6781da13271e13b6f5b1c89de67a1d",
+        "content_hash": "sha256:4cca97501b4be0f36cec5d0709e0d8ac1f80cf5f6a7f4e0318e5890d4f2093e2",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {
@@ -992,7 +1010,7 @@
           "producer": "klt signoff --attest",
           "check_count": 50,
           "passed_count": 50,
-          "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18."
+          "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18. Issue #72 (r11 accept fan-out split, measured and not adopted) moves the design-source inventory to item1.r12, which binds rtl/slice_accept.v, and the design-source envelope to item1.r19."
         }
       }
     },
