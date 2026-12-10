@@ -9,11 +9,12 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 11,
+  "t1_met_count": 9,
   "t1_not_applicable_count": 1,
   "unmet_reason_counts": {
     "check_failed": 2,
-    "no_evidence": 8
+    "no_evidence": 8,
+    "stale_evidence": 2
   },
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:6df22f04827861ce3f33e4a8753e1bcee7c78c79fdd806e2d04802efab2f05ca",
@@ -39,25 +40,25 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "evidence/item1.r18.json",
+        "file": "evidence/item1.r19.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7",
+        "content_hash": "sha256:886ce806b60745a3a4645244c19d59a22ff5ab7c8af54f50cff4dc4b907729b8",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7",
+          "content_hash": "sha256:886ce806b60745a3a4645244c19d59a22ff5ab7c8af54f50cff4dc4b907729b8",
           "input_verified": true,
           "members": [
             {
               "path": {
-                "path": "attest/item1.r11.json",
+                "path": "attest/item1.r12.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:f198bae7feb61014513475596620378b697f5fee05ea863d307d4ee2e981a595",
+              "content_hash": "sha256:9df41b8f05c9aa255dbcf0a994a93370f39127c3a70047ff66b47302324821df",
               "status": "verified"
             },
             {
@@ -97,7 +98,7 @@
                 "path": "design/netlist/slice_asap7.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:64208d822f245cf5fa1a755a272e8ab46b0e113ae56923acb510cf7dc29d96b5",
+              "content_hash": "sha256:312223784e40b5d93754e7bff2dfb96d5bf4bf3a88e735dd5254af91173c8273",
               "status": "verified"
             },
             {
@@ -169,7 +170,7 @@
                 "path": "design/synth/slice.synth.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:128ac8358cfad0a9821efc9588b72392f61ba977bc2a96eed5ea52e16e7a65aa",
+              "content_hash": "sha256:87b204150fed73316a1523ed96e38f91ec397fd96ef4385a46cf66dc90d99dcc",
               "status": "verified"
             },
             {
@@ -193,7 +194,7 @@
                 "path": "rtl/rx_cdc_empty_flag.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:12ccdc9427cbf937c01d0bd7a16b1ec1fae342304debd6a08a319f03f8168f6a",
+              "content_hash": "sha256:318ac7fd6302ed6d59c21d549d6ea42b776731902c4d1c38c6d68718b12e1cda",
               "status": "verified"
             },
             {
@@ -201,7 +202,7 @@
                 "path": "rtl/rx_cdc_fifo.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:ff3438867ee2b4f1b9f518165249122bb8536f4c2053c8714e1f1ea438a6b833",
+              "content_hash": "sha256:f71cc3e9757220efd1867ce7efaa214bc7b545ecda7ae7693806ce950bc7183d",
               "status": "verified"
             },
             {
@@ -209,17 +210,26 @@
                 "path": "rtl/slice.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:918090805b616874c9a1d5eeae6d4d44f1a2e0a05f6d7c3ff702c5d6ef0468b8",
+              "content_hash": "sha256:67dac6faf4574182c31bdcf77bc33946f4d1184b03cf2870dbf058287bc60d05",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "rtl/slice_accept.v",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:354721a2b4e603b38b3cdb9098e30a3e17179842fb8dc18da285d216e3c457ad",
               "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 28/28 attestation checks passed (klt signoff --attest)",
-          "source": "attest/item1.r11.json",
+          "summary": "T1 item 1 (Design sources): 29/29 attestation checks passed (klt signoff --attest)",
+          "source": "attest/item1.r12.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 28,
-            "passed_count": 28
+            "check_count": 29,
+            "passed_count": 29,
+            "description": "Design sources of the mixed-signal block: the synthesized lane datapath (rtl/) and the drawn TX/RX cells (design/gen_cells.py). Predictive-model netlists only."
           }
         }
       }
@@ -236,25 +246,25 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "evidence/item1.r18.json",
+        "file": "evidence/item1.r19.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7",
+        "content_hash": "sha256:886ce806b60745a3a4645244c19d59a22ff5ab7c8af54f50cff4dc4b907729b8",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:40e56705b5d81ec33a8e8ba44defe05cdca4006287d70a7b6ce823fd57ff84c7",
+          "content_hash": "sha256:886ce806b60745a3a4645244c19d59a22ff5ab7c8af54f50cff4dc4b907729b8",
           "input_verified": true,
           "members": [
             {
               "path": {
-                "path": "attest/item1.r11.json",
+                "path": "attest/item1.r12.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:f198bae7feb61014513475596620378b697f5fee05ea863d307d4ee2e981a595",
+              "content_hash": "sha256:9df41b8f05c9aa255dbcf0a994a93370f39127c3a70047ff66b47302324821df",
               "status": "verified"
             },
             {
@@ -294,7 +304,7 @@
                 "path": "design/netlist/slice_asap7.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:64208d822f245cf5fa1a755a272e8ab46b0e113ae56923acb510cf7dc29d96b5",
+              "content_hash": "sha256:312223784e40b5d93754e7bff2dfb96d5bf4bf3a88e735dd5254af91173c8273",
               "status": "verified"
             },
             {
@@ -366,7 +376,7 @@
                 "path": "design/synth/slice.synth.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:128ac8358cfad0a9821efc9588b72392f61ba977bc2a96eed5ea52e16e7a65aa",
+              "content_hash": "sha256:87b204150fed73316a1523ed96e38f91ec397fd96ef4385a46cf66dc90d99dcc",
               "status": "verified"
             },
             {
@@ -390,7 +400,7 @@
                 "path": "rtl/rx_cdc_empty_flag.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:12ccdc9427cbf937c01d0bd7a16b1ec1fae342304debd6a08a319f03f8168f6a",
+              "content_hash": "sha256:318ac7fd6302ed6d59c21d549d6ea42b776731902c4d1c38c6d68718b12e1cda",
               "status": "verified"
             },
             {
@@ -398,7 +408,7 @@
                 "path": "rtl/rx_cdc_fifo.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:ff3438867ee2b4f1b9f518165249122bb8536f4c2053c8714e1f1ea438a6b833",
+              "content_hash": "sha256:f71cc3e9757220efd1867ce7efaa214bc7b545ecda7ae7693806ce950bc7183d",
               "status": "verified"
             },
             {
@@ -406,17 +416,26 @@
                 "path": "rtl/slice.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:918090805b616874c9a1d5eeae6d4d44f1a2e0a05f6d7c3ff702c5d6ef0468b8",
+              "content_hash": "sha256:67dac6faf4574182c31bdcf77bc33946f4d1184b03cf2870dbf058287bc60d05",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "rtl/slice_accept.v",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:354721a2b4e603b38b3cdb9098e30a3e17179842fb8dc18da285d216e3c457ad",
               "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 28/28 attestation checks passed (klt signoff --attest)",
-          "source": "attest/item1.r11.json",
+          "summary": "T1 item 1 (Design sources): 29/29 attestation checks passed (klt signoff --attest)",
+          "source": "attest/item1.r12.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 28,
-            "passed_count": 28
+            "check_count": 29,
+            "passed_count": 29,
+            "description": "Design sources of the mixed-signal block: the synthesized lane datapath (rtl/) and the drawn TX/RX cells (design/gen_cells.py). Predictive-model netlists only."
           }
         }
       }
@@ -704,14 +723,14 @@
           "citation": "verification/functional-verification-16.report.json",
           "status": "met",
           "reason": null,
-          "content_hash": null,
+          "content_hash": "sha256:74793b3c927f6f4096493553191460a2c0f64b4bff304819582e932e31950308",
           "input_verified": null
         },
         {
           "citation": "verification/functional-verification-8.report.json",
           "status": "met",
           "reason": null,
-          "content_hash": null,
+          "content_hash": "sha256:74793b3c927f6f4096493553191460a2c0f64b4bff304819582e932e31950308",
           "input_verified": null
         }
       ],
@@ -1082,34 +1101,29 @@
       "partition_boundary": "The drawn TX/RX cells: tx_cell, rx_cell, tx_clk_cell, rx_clk_cell (design/netlist/*.sp) and their boundary nets tx_a/tx_b, rx_a/rx_b, sel1/sel2, ph, clk/fwd_en/rx_clk and the pad nets.",
       "text": "a README stating what the block is, its spec table, and how to reproduce every result; a license; CI that at minimum keeps the harness and evidence formats valid.",
       "notes": [],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "stale_evidence",
       "graded_by_build": true,
-      "citation": {
-        "file": "manifests/t1-item10.envelope.json",
-        "command": null,
-        "kind": "generic",
-        "check_status": "pass",
-        "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8",
-        "input_verified": true,
-        "exit_status": 0,
+      "citation": null,
+      "detail": {
         "artifact_binding": {
-          "t1_item": 10,
-          "path": {
-            "path": "manifests/t1-item10-inventory.json",
-            "scope": "repo"
-          },
-          "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8",
-          "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
-          "source": "manifests/t1-item10-inventory.json",
-          "attestation": {
-            "producer": "klt signoff --attest",
-            "inventory_schema_version": 1,
-            "check_count": 35,
-            "passed_count": 35,
-            "description": "Repo hygiene: README, license, the ratified spec and decision records, and the signoff workflow, audited by the commands declared in the checks array below."
-          }
+          "members": [
+            {
+              "path": "README.md",
+              "content_hash": "sha256:4913b214d69d0c6afbeb0f9c3dc623e1677aac16de0a99b01c9cf353c0ff5754",
+              "status": "stale"
+            },
+            {
+              "path": "spec/asap7-bringup.md",
+              "content_hash": "sha256:1074a31361d2617d6dc8af8188d95a4e8497f04be78a2e847750a93f98d7bbd9",
+              "status": "stale"
+            },
+            {
+              "path": "spec/decisions/0009-cdc-fifo-read-mux-select-timing.md",
+              "content_hash": "sha256:868be3ab77ba90557eec7fa6516fca77de5c4bfebb566a992e957097079f3148",
+              "status": "stale"
+            }
+          ]
         }
       }
     },
@@ -1121,34 +1135,29 @@
       "partition_boundary": "Module slice and its submodules lane_tx_ser, lane_rx_des, rx_cdc_fifo (rtl/); the interface to the drawn cells is the boundary-port table in rtl/README.md.",
       "text": "a README stating what the block is, its spec table, and how to reproduce every result; a license; CI that at minimum keeps the harness and evidence formats valid.",
       "notes": [],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "stale_evidence",
       "graded_by_build": true,
-      "citation": {
-        "file": "manifests/t1-item10.envelope.json",
-        "command": null,
-        "kind": "generic",
-        "check_status": "pass",
-        "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8",
-        "input_verified": true,
-        "exit_status": 0,
+      "citation": null,
+      "detail": {
         "artifact_binding": {
-          "t1_item": 10,
-          "path": {
-            "path": "manifests/t1-item10-inventory.json",
-            "scope": "repo"
-          },
-          "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8",
-          "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
-          "source": "manifests/t1-item10-inventory.json",
-          "attestation": {
-            "producer": "klt signoff --attest",
-            "inventory_schema_version": 1,
-            "check_count": 35,
-            "passed_count": 35,
-            "description": "Repo hygiene: README, license, the ratified spec and decision records, and the signoff workflow, audited by the commands declared in the checks array below."
-          }
+          "members": [
+            {
+              "path": "README.md",
+              "content_hash": "sha256:4913b214d69d0c6afbeb0f9c3dc623e1677aac16de0a99b01c9cf353c0ff5754",
+              "status": "stale"
+            },
+            {
+              "path": "spec/asap7-bringup.md",
+              "content_hash": "sha256:1074a31361d2617d6dc8af8188d95a4e8497f04be78a2e847750a93f98d7bbd9",
+              "status": "stale"
+            },
+            {
+              "path": "spec/decisions/0009-cdc-fifo-read-mux-select-timing.md",
+              "content_hash": "sha256:868be3ab77ba90557eec7fa6516fca77de5c4bfebb566a992e957097079f3148",
+              "status": "stale"
+            }
+          ]
         }
       }
     },

@@ -118,8 +118,11 @@ The block's T1 evidence state is machine-readable. The block manifest
 ([`manifests/asap7-ucie-phy.json`](manifests/asap7-ucie-phy.json)) cites the
 evidence; the verdict of record
 ([`manifests/asap7-ucie-phy.signoff.json`](manifests/asap7-ucie-phy.signoff.json))
-is the committed output of `klt signoff` against it. It grades 11 of the 22 T1 rows `met`
-(`t1_met_count: 11`) and the tier is `null`. The per-item table comes from the tool:
+is the committed output of `klt signoff` against it. It grades 9 of the 22 T1 rows `met`
+(`t1_met_count: 9`) and the tier is `null`. Items 10 (both partitions) went `unmet` / `stale_evidence`
+when #72 r11 replaced the synthesized netlist: the item-10 envelope cannot be regenerated while the
+routed-layout records are bound to the old netlist (`layout/pnr/regen.py --check-input` exits 3), so it
+waits on the layout re-take follow-up. The per-item table comes from the tool:
 `klt signoff --manifest manifests/asap7-ucie-phy.json --format text` prints one
 graded line per row with its reason and citation (exit 3 is the grading status, not an error). CI
 re-checks the verdict against the manifest

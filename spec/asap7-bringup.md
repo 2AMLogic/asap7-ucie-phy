@@ -939,3 +939,18 @@ byte-identical to the one r9 and the routed layout were built from. The block
 manifest cites `evidence/item1.r18.json` (28/28 checks, klt 0.9.2); item 8 was
 re-pointed and re-attested, item 10 re-attested for this member edit, and the
 verdict regenerated.
+
+## Item-1 inventory of record is now `attest/item1.r12.json`; the netlist is replaced (appended 2026-12-10, issue #72 r11)
+
+`attest/item1.r12.json` supersedes `attest/item1.r11.json` by adding `rtl/slice_accept.v`; the
+`derived` list is unchanged. The block manifest cites `evidence/item1.r19.json` (29/29 checks, klt
+0.10.0), pinned by its `provenance.input.content_hash`. The committed netlist is now the `FLAGMOD = 1`
+synthesis with one registered accept copy per lane, measured as `sta/slice.sta.r11.report.json`
+(tt +0.03962, ss -0.06944, ff +0.09914 ns; 5.digital stays `unmet`; `sta/worst-path-analysis.r11.md`).
+Because the netlist changed, `layout/pnr/regen.py --check-input` exits 3, so the item-8 and item-10
+attestations cannot be regenerated (each fails its P&R freshness check and writes no envelope) and the
+verdict grades item 10 `unmet` / `stale_evidence` (`t1_met_count` 11 -> 9). Item 8 is still graded
+`met` only because its evidence file is unchanged; its inventory still names the r18 envelope. The
+#287-style re-take (re-route, column, routed-slice LVS, routed STA, re-cite items 2, 4, 8, 10) is the
+named follow-up and is not part of this change.
+
