@@ -24,7 +24,11 @@
 #   --changed       a changed multi-document record reaches klt as exact
 #                   per-document slices, and a non-zero splitter exit fails
 #                   the gate closed ("the stream splitter failed") rather
-#                   than passing with no parts
+#                   than passing with no parts; a deletion-only range is a
+#                   computed empty changed-record list (exit 0, klt never
+#                   invoked) while a range with no diff at all still fails
+#                   the empty-range guard, and a deletion beside an added
+#                   record gates only the addition (#403)
 #
 # Stdlib only: bash, git, python3 and an exported klt function stub. No
 # network, no runner assumptions, no real klayout-tools; everything lives
@@ -309,6 +313,70 @@ assert_eq "klt receives the #308 doc 1 slice byte-for-byte (18 bytes)" \
     "$(stub_hex "/data__stream.json.doc1.json")" "$(hex_of "$expect/crlf308.doc1.bin")"
 assert_eq "klt receives the #308 doc 2 slice byte-for-byte (2 bytes)" \
     "$(stub_hex "/data__stream.json.doc2.json")" "$(hex_of "$expect/crlf308.doc2.bin")"
+
+# Range shape (#403): the empty-range guard is about a range that names NO
+# file. A range that only deletes files names files, so it is a computed
+# empty changed-record list -- the loud pass, exit 0, and klt never invoked
+# (a deleted path is not on disk to hand to it). The guard itself must stay:
+# a range with no diff at all still fails. The deletion removes a plain file
+# and a tracked record alike.
+del_base="$(git -C "$repo" rev-parse HEAD)"
+git -C "$repo" rm -q README.md data/one.json
+git -C "$repo" -c user.name=t -c user.email=t@example.com commit -qm deletion-only
+
+: > "$stublog"
+rc=0
+( cd "$repo" && KLT_STUB_LOG="$stublog" \
+    bash verification/check-records-json.sh --changed --base "$del_base" ) \
+    > "$tmp/del.out" 2> "$tmp/del.err" || rc=$?
+assert_eq "--changed exits 0 on a deletion-only range" "$rc" "0"
+if grep -q "0 of them added or changed" "$tmp/del.out" \
+    && grep -q "nothing to gate forward" "$tmp/del.out"; then
+    ok "--changed reports a deletion-only range as a computed empty changed-record list"
+else
+    not_ok "--changed did not report the loud pass for a deletion-only range: $(cat "$tmp/del.out" "$tmp/del.err")"
+fi
+if [ -s "$stublog" ]; then
+    not_ok "klt was invoked for a deletion-only range: $(cut -f2 "$stublog" | tr '\n' ' ')"
+else
+    ok "klt is never invoked for a deletion-only range"
+fi
+
+rc=0
+( cd "$repo" && KLT_STUB_LOG="$stublog" \
+    bash verification/check-records-json.sh --changed --base HEAD ) \
+    > "$tmp/empty.out" 2> "$tmp/empty.err" || rc=$?
+assert_eq "--changed exits 1 on a truly empty range (base == HEAD)" "$rc" "1"
+if grep -q "names no file" "$tmp/empty.err" \
+    && grep -q "cannot be computed (empty range)" "$tmp/empty.err"; then
+    ok "--changed keeps the empty-range guard (cannot be computed)"
+else
+    not_ok "--changed did not cite the empty-range guard: $(cat "$tmp/empty.err")"
+fi
+
+# A deletion beside an added record: the addition is still gated (klt
+# receives its slices) and the deleted path never reaches klt.
+: > "$stublog"
+rc=0
+( cd "$repo" && KLT_STUB_LOG="$stublog" \
+    bash verification/check-records-json.sh --changed --base "$base" ) \
+    > "$tmp/mix.out" 2> "$tmp/mix.err" || rc=$?
+assert_eq "--changed exits 0 when a range deletes a file and adds a record" "$rc" "0"
+if grep -q "changed-record gate: PASS" "$tmp/mix.out"; then
+    ok "--changed reports PASS over the record added beside a deletion"
+else
+    not_ok "--changed did not report PASS beside a deletion: $(cat "$tmp/mix.out" "$tmp/mix.err")"
+fi
+if grep -qF "README.md" "$stublog"; then
+    not_ok "klt received the deleted path README.md beside an added record"
+else
+    ok "klt never receives a deleted path beside an added record"
+fi
+if grep -qF "/data__stream.json.doc1.json" "$stublog"; then
+    ok "klt still receives the record added beside a deletion"
+else
+    not_ok "klt did not receive the record added beside a deletion: $(cut -f2 "$stublog" | tr '\n' ' ')"
+fi
 
 # Failing case: a non-zero splitter exit must fail --changed closed rather
 # than pass with no parts. The gate resolves its workdir with mktemp -d

@@ -2,6 +2,6 @@
   "schema_version": 1,
   "error": {
     "command": "functional-verification",
-    "message": "SDF back-annotation of 'layout/slice_routed.sdf' did not fully apply: 4 diagnostic(s) in the icarus transcript -- SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1679: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1680: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1681: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1682: Could not find intermodpath!. The simulator exits 0 after skipping an annotation it cannot apply, so this run's verdict would have been a zero-delay one reported as if it were annotated."
+    "message": "options.sdf: the SDF file is in 1ps but Icarus Verilog ignores an SDF's TIMESCALE. Delays applied in another HDL time unit: the retained INTERCONNECT entries (annotation module 'klt_sdf_annotate', `timescale 1ns): 1000x too large; '_04_' (CELLTYPE \"INVxp67_ASAP7_75t_R\", `timescale 1ns): 1000x too large; '_05_' (CELLTYPE \"INVx1_ASAP7_75t_R\", `timescale 1ns): 1000x too large; ... and 42 more. Use the same time unit for the SDF and the HDL modules that supply these delays' units"
   }
 }

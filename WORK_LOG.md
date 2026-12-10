@@ -5,6 +5,17 @@ triage role; entries are newest first.
 
 ## Entries
 
+### 2026-12-08
+
+- **PR #410**: chore(loom): resync installed Loom to v0.20.112
+- **PR #405**: feat(rtl): add rx_cdc_empty_flag behind FLAGMOD, record r10 STA
+
+### 2026-12-07
+
+- **PR #409**: chore(loom): resync installed Loom to v0.20.108
+- **PR #407**: chore(loom): resync installed Loom to v0.20.103
+- **PR #406**: fix: stop the record gate failing on deletion-only commit ranges
+
 ### 2026-12-06
 
 - **PR #395**: chore(loom): resync installed Loom to v0.20.95

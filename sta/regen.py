@@ -46,7 +46,10 @@ OPCOND = HERE / "operating-conditions.json"
 #: r6 carried the RPIPE=1 read-pipeline variant that was not adopted, r7 was the
 #: issue-#228 step-1 resynthesis record, r8 the issue-#253 driving_cell record,
 #: and r9 is the issue-#287 record of the netlist re-synthesized with the 17
-#: klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters added to constraints.dont_use.
+#: klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters added to constraints.dont_use. r10
+#: is the issue-#72 record of the FLAGMOD = 1 variant of that netlist (the
+#: `empty` flag in its own module), measured and not adopted, so its netlist is
+#: not the committed one either.
 CURRENT_RECORD = "slice.sta.r9.report.json"
 
 def _load_lambdapdk():

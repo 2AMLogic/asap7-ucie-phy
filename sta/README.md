@@ -1,5 +1,19 @@
 # sta
 
+> **Update (#72, r11):** `slice.sta.r11.report.json` is the record of `FLAGMOD = 1` together with one
+> registered accept copy per lane (`rtl/slice_accept.v`, `ACCEPT_COPIES = N`), taken with klt 0.10.0 and
+> **not adopted** (auto-selection of 2026-12-10, reversible). tt +0.040, ss -0.069, ff +0.099 ns; ss
+> violations 156 -> 91, so still `unmet` (ss) and 5.digital is not re-cited; see
+> `worst-path-analysis.r11.md`. The committed netlist is unchanged, r9 stays the adopted record and
+> `regen.py --check-input` still defaults to it.
+>
+> **Update (#72, r10):** `slice.sta.r10.report.json` is the `FLAGMOD = 1` record: the `empty` flag
+> in its own module (`rtl/rx_cdc_empty_flag.v`, operator ruling of 2026-12-06), measured and
+> **not adopted**. tt +0.040, ss -0.069, ff +0.095 ns, so still `unmet` (ss); see
+> `worst-path-analysis.r10.md`. The flag's own loop is +0.092 ns at ss; what still fails is
+> outside it. The committed netlist is unchanged and r9 stays the adopted record. Recorded with
+> the pinned klt 0.9.2.
+>
 > **Update (#72, r5/r6):** `slice.sta.r5.report.json` (registered `empty`, no latency change) and
 > `slice.sta.r6.report.json` (plus one `rclk` of read-pipeline latency, `RPIPE = 1`, not adopted) are the
 > fifth and sixth records. r5: tt +0.030, ss -0.097, ff +0.085 ns; r6: ss -0.097 ns. Still `unmet` (ss); see
@@ -154,3 +168,29 @@ Zero instances of all 27 excluded masters appear in either netlist.
   5111.67 MHz. Caveats as before: `annotation_complete: false` (2,519 of 2,713 nets named by the SPEF — the
   known net-name-coverage gap), 0.5 ns is the P&R constraint and not the section 2 clock, and clock
   uncertainty remains unapplied (klayout-tools#4240). The rate row stays open and is not claimed closed.
+
+## Issue #72 option (a): r10 (pre-route), the `empty` flag in its own module, not adopted (2026-12-07)
+
+The operator ruled (2026-12-06) a further restructure of the `empty` self-loop with no latency or
+interface change. `rtl/rx_cdc_empty_flag.v` holds the flag and its select in a module of their
+own, so that `klt synthesize`, which maps each module separately, cannot fold the select into the
+two compares that feed it; `rx_cdc_fifo.v` takes it with `FLAGMOD = 1`.
+`constraints.abc_constr`, `dont_use` (27 masters), the 0.25 ns clock and every waiver are
+unchanged; zero instances of the excluded masters appear in the `FLAGMOD = 1` netlist.
+
+- **`slice.sta.r10.report.json`**: the `FLAGMOD = 1` synthesis (`regen.py --report
+  slice.sta.r10.report.json`, same request, `netlist_estimate`, 0.25 ns clock, pinned klt 0.9.2).
+  Worst setup slack tt +0.03962 / ss −0.06944 / ff +0.09540 ns (0 / 156 / 0 violations, so
+  **ss still fails**), hold +0.05625 / +0.08135 / +0.03821 ns, 0 violations. Fmax
+  4753.41 / 3130.46 / 6468.1 MHz. The flag's own loop is +0.0919 ns at ss (r9: −0.0969); the ss
+  worst path is now a flag fan-out path to a read-pointer flop. `worst-path-analysis.r10.md`
+  has the r9 trace, the per-class census of the 156 failing ss endpoints, the reproduction
+  recipe and the trial results. The `accept` net feeds 64 failing `lane_tx_ser` endpoints and
+  one failing top-level endpoint at the forwarded-clock enable register (`_08_/D`, −0.02888 ns).
+- **Not adopted.** It does not close ss, and with `FLAGMOD = 0` (the committed default) the
+  synthesis is byte-identical to r9's netlist, so the routed-layout evidence stays bound to the
+  netlist in the tree. Adopting it replaces that netlist and needs the #287-style re-take
+  (re-route, column, routed-slice LVS, routed STA, then re-cite items 2, 4, 8 and 10) before
+  `check.sh` and the attestation checks pass again. r9 stays the adopted record
+  (`regen.py --check-input` targets it); r10's netlist is not the committed one, as with r6.
+- 5.digital stays `unmet` and is not re-cited.

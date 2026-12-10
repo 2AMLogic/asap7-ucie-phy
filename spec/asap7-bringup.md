@@ -924,3 +924,33 @@ and writes the adapter's UTF-8 bytes. The item-10 self-test converts a generated
 RX netlist to CRLF and also exercises an invalid UTF-8 byte. For each change it
 checks that the command reports drift and that regeneration restores the original
 SHA-256.
+
+## Item-1 inventory of record is now `attest/item1.r11.json` (appended 2026-12-07, issue #72)
+
+Documentation-only pointer; the tool runs behind it are recorded in
+`evidence/item1.r18.json`. Issue #72 (operator ruling 2026-12-06) adds
+`rtl/rx_cdc_empty_flag.v`, the CDC FIFO's registered `empty` flag in a module of
+its own, reached only with `FLAGMOD = 1` and measured, not adopted
+(`sta/slice.sta.r10.report.json`). A new RTL source is a new `sources` member,
+which mints a new inventory revision as the #145 convention describes:
+`attest/item1.r11.json` supersedes `attest/item1.r10.json` by adding that file;
+the `derived` list is unchanged. With `FLAGMOD = 0` the synthesized netlist is
+byte-identical to the one r9 and the routed layout were built from. The block
+manifest cites `evidence/item1.r18.json` (28/28 checks, klt 0.9.2); item 8 was
+re-pointed and re-attested, item 10 re-attested for this member edit, and the
+verdict regenerated.
+
+## Item-1 inventory of record is now `attest/item1.r12.json` (appended 2026-12-10, issue #72)
+
+Documentation-only pointer; the tool runs behind it are recorded in
+`evidence/item1.r19.json`. The r11 accept fan-out split adds `rtl/slice_accept.v`,
+a registered copy of the accept term reached only with `ACCEPT_COPIES > 0` and
+measured, not adopted (`sta/slice.sta.r11.report.json`). It is a new `sources`
+member and a new input of `design/synth/slice.synth.json`, so
+`attest/item1.r12.json` supersedes `attest/item1.r11.json` by adding that file;
+the `derived` list is unchanged. With `ACCEPT_COPIES = 0` the synthesized netlist
+is byte-identical to the one the routed layout was built from
+(`design/synth/regen.py --check` passes inside the attestation). The block
+manifest cites `evidence/item1.r19.json` (klt 0.10.0); item 8 was re-pointed and
+re-attested, item 10 re-attested for these member edits, and the verdict
+regenerated.

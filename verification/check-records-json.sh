@@ -90,7 +90,10 @@
 # all, or when the record-set rule itself selects nothing on this tree. Only
 # after all four validations is an empty changed-record list a computed
 # result ("this range changes no tracked record"), reported loudly rather
-# than silently; the whole-set validity gate still covered parsing.
+# than silently; the whole-set validity gate still covered parsing. "Names
+# no file" is judged over the whole range, deletions included: a range that
+# only deletes files is that computed result -- a deleted path is never
+# gated -- not a failure to compute.
 #
 # SCOPE -- read this before quoting an exit 0.
 # --validate is the mode check.sh consumes: git and python3 only, never klt,
@@ -373,19 +376,25 @@ if [ "$CHANGED" -eq 1 ]; then
     if ! git merge-base --is-ancestor "$BASE_SHA" HEAD 2>/dev/null; then
         fail "base $BASE_SHA is not an ancestor of HEAD -- the changed-record range cannot be trusted, so the gate refuses rather than guess"
     fi
-    mapfile -t range_files < <(git diff --name-only --diff-filter=ACMR "$BASE_SHA" HEAD)
+    mapfile -t range_files < <(git diff --name-only "$BASE_SHA" HEAD)
     if [ "${#range_files[@]}" -eq 0 ]; then
         fail "git diff $BASE_SHA HEAD names no file -- the changed-record list cannot be computed (empty range), and a gate with nothing to look at must not look like it passed"
     fi
 
-    mapfile -t changed_records < <(printf '%s\n' "${range_files[@]}" \
+    # The emptiness test above is over the whole range, deletions included: a
+    # range that only deletes files names files, so it is a computed result
+    # (nothing to gate forward), not a failure to compute. The record filter
+    # keeps ACMR so a deleted path is never gated -- it cannot carry a new
+    # absolute host path, and it is no longer on disk for klt to read.
+    mapfile -t range_acmr < <(git diff --name-only --diff-filter=ACMR "$BASE_SHA" HEAD)
+    mapfile -t changed_records < <(printf '%s\n' "${range_acmr[@]}" \
         | grep -Fxf <(printf '%s\n' "${records[@]}"))
     if [ "${#changed_records[@]}" -eq 0 ]; then
         # A computed result, not a failure to compute: the four validations
-        # above passed, the range names files, and none of them is a tracked
-        # JSON record. Say so loudly and pass -- the whole-set validity gate
-        # still covers every committed record.
-        echo "records-json: changed-record gate: ${#range_files[@]} file(s) changed since ${BASE_SHA:0:12}, none is a tracked JSON record -- nothing to gate forward (the whole-set validity gate still ran)"
+        # above passed, the range names files, and none of the paths it adds
+        # or changes is a tracked JSON record. Say so loudly and pass -- the
+        # whole-set validity gate still covers every committed record.
+        echo "records-json: changed-record gate: ${#range_files[@]} path(s) in the ${BASE_SHA:0:12}..HEAD range, ${#range_acmr[@]} of them added or changed and none of those a tracked JSON record -- nothing to gate forward (the whole-set validity gate still ran)"
         exit 0
     fi
     echo "records-json: changed-record gate: ${#changed_records[@]} record(s) added or changed since ${BASE_SHA:0:12}: ${changed_records[*]}"
