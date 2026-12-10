@@ -108,7 +108,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0009-cdc-fifo-read-mux-select-timing.md",
         "passed": true,
-        "content_hash": "sha256:868be3ab77ba90557eec7fa6516fca77de5c4bfebb566a992e957097079f3148"
+        "content_hash": "sha256:e669a8f809375500ef08e4037d542fa62c8ed8c705fdcbec12fdcfcd30188ccb"
       },
       {
         "check": "present",

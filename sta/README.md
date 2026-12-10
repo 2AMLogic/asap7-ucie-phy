@@ -1,5 +1,12 @@
 # sta
 
+> **Update (#72, r11):** `slice.sta.r11.report.json` is the record of `FLAGMOD = 1` together with one
+> registered accept copy per lane (`rtl/slice_accept.v`, `ACCEPT_COPIES = N`), taken with klt 0.10.0 and
+> **not adopted** (auto-selection of 2026-12-10, reversible). tt +0.040, ss -0.069, ff +0.099 ns; ss
+> violations 156 -> 91, so still `unmet` (ss) and 5.digital is not re-cited; see
+> `worst-path-analysis.r11.md`. The committed netlist is unchanged, r9 stays the adopted record and
+> `regen.py --check-input` still defaults to it.
+>
 > **Update (#72, r10):** `slice.sta.r10.report.json` is the `FLAGMOD = 1` record: the `empty` flag
 > in its own module (`rtl/rx_cdc_empty_flag.v`, operator ruling of 2026-12-06), measured and
 > **not adopted**. tt +0.040, ss -0.069, ff +0.095 ns, so still `unmet` (ss); see

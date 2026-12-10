@@ -93,3 +93,27 @@ own loop, through a select that synthesis had folded into the two compares
 - Per the ruling no further lever was tried. What remains is not in the flag: the `accept`
   fan-out, the read mux and the flag's fan-out tree each need a change of their own, under a new
   ruling. Option 4 and any constraint, period or waiver change stay rejected.
+
+## Outcome of the `accept` fan-out fix with `FLAGMOD = 1` (#72 r11), ss still fails, not adopted
+
+Auto-selected 2026-12-10 under `--yolo` (option a; reversible, not an attended operator ruling): record
+r11 as measured and not adopted, the r10 precedent. The 2026-12-09 selection to adopt was not built.
+
+- **Change:** `rtl/slice_accept.v` (new) holds one registered copy of `link_ready` and its AND with
+  `tx_valid`; `slice.v` instantiates it `ACCEPT_COPIES` times, one per lane group. The default is
+  `ACCEPT_COPIES = 0` (the single `accept` net) and `FLAGMOD` stays 0, so
+  `design/synth/regen.py --check` still reproduces the committed netlist byte-for-byte. The copies are
+  a module because synthesis merged identical flops written inside `slice.v` (two attempts, no record).
+  Cocotb passes at widths 16 and 8 (6 of 6, the same 4955 words) with the defaults and with
+  `FLAGMOD = 1`, `ACCEPT_COPIES = N`.
+- **Result (`sta/slice.sta.r11.report.json`, klt 0.10.0, `FLAGMOD = 1`, `ACCEPT_COPIES = 16`):** setup
+  tt +0.03962, ss -0.06944, ff +0.09914 ns (0 / 91 / 0 violations), hold positive. ss violations fall
+  from 156 to 91; the worst path is the flag's compare-to-select path r10 already had. Four copies
+  instead of sixteen was measured and is worse at ss (-0.08691, 156 violations); see
+  `sta/worst-path-analysis.r11.md`.
+- **Stop condition met.** ss is negative, so 5.digital stays `unmet` and is not re-cited. No further
+  lever was taken. The read mux (64 endpoints, inferred) and the flag's fan-out tree (26) are
+  untouched and need a new ruling. Option 4 and any constraint, period or waiver change stay rejected.
+- **Not adopted.** The committed netlist and the layout and routed records bound to it are
+  unchanged. Adoption (`FLAGMOD = 1`, `ACCEPT_COPIES` per lane, netlist regeneration) and the
+  #287-style re-take are a named follow-up.

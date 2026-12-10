@@ -1,6 +1,6 @@
 {
   "engine": "icarus",
-  "sources": ["../rtl/slice.v", "../rtl/lane_tx_ser.v", "../rtl/lane_rx_des.v", "../rtl/rx_cdc_fifo.v", "../rtl/rx_cdc_empty_flag.v"],
+  "sources": ["../rtl/slice.v", "../rtl/lane_tx_ser.v", "../rtl/lane_rx_des.v", "../rtl/rx_cdc_fifo.v", "../rtl/rx_cdc_empty_flag.v", "../rtl/slice_accept.v"],
   "hdl_toplevel": "slice",
   "parameters": {"N": 16},
   "testbench": {"module": "test_slice"},
