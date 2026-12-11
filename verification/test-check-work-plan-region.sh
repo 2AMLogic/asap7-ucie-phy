@@ -327,7 +327,16 @@ tick() { # tick GUIDE DOCS_WT RENDER_FILE CLOCK -> last line WROTE or SKIPPED
         /^<!-- guide:plan-body:start -->$/ { print; while ((getline l < body) > 0) print l; skip = 1; next }
         /^<!-- guide:plan-body:end -->$/ { skip = 0 }
         !skip { print }' "$plan" > "$plan.new" && cat "$plan.new" > "$plan"
-      rc=$?; rm -f "$incoming" "$plan.new"; exit "$rc"
+      rc=$?
+      if [[ "$rc" == 0 ]]; then
+        # #17358: the real verb records the `written` receipt itself and prints
+        # the render hash (stamp removed, one trailing newline, first 12 hex of
+        # sha256) as the ONLY thing on stdout.
+        record_work_plan_receipt written
+        printf '%s\n' "$(sed -e '1{/^_Generated: .* (snapshot; compare against live labels)_$/d;}' "$incoming")" \
+          | { sha256sum 2>/dev/null || shasum -a 256; } 2>/dev/null | cut -c1-12
+      fi
+      rm -f "$incoming" "$plan.new"; exit "$rc"
     )
     date() {
       if [[ "$*" == "-u +%Y-%m-%dT%H:%M:%SZ" ]]; then printf '%s\n' "$FAKE_CLOCK"; return 0; fi
@@ -335,7 +344,7 @@ tick() { # tick GUIDE DOCS_WT RENDER_FILE CLOCK -> last line WROTE or SKIPPED
     }
     if update_work_plan; then
       # the whole-region Guide leaves the splice to its caller; it writes no stamp
-      command -v splice_plan_body >/dev/null 2>&1 || printf '%s\n' "$(render_plan_body)" | loom-daemon guide work-plan-splice --docs-worktree "$wt"
+      command -v splice_plan_body >/dev/null 2>&1 || printf '%s\n' "$(render_plan_body)" | loom-daemon guide work-plan-splice --docs-worktree "$wt" >/dev/null
       echo WROTE
     else
       echo SKIPPED
