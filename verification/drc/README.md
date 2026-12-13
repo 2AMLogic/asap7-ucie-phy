@@ -1060,3 +1060,28 @@ No new rule family appeared, `M1.S.5` cleared to 0, and every rule count on `lay
 **16 x** `layout/slice_routed.gds` (`d6e2ca5b...`): 0 violations from the four drawn cells and 0 from column assembly. `klt signoff` item 3
 stays **unmet** and no record in this directory is cited by the manifest.
 
+## Issue #27: re-taken DRC after drawn well/substrate taps and column M1-M7 supply routing (r16, 2026-12-13)
+
+Record: `lane_column.r16.drc.run-record.json`, with `tx_cell.r16.envelope.json`, `rx_cell.r16.envelope.json`,
+`tx_clk_cell.r16.envelope.json`, `rx_clk_cell.r16.envelope.json`, and `lane_column.r16.envelope.json` (summary-only, `--max-violations 0`)
+committed beside it; `layout/slice_routed.gds` (`d6e2ca5b...`) did not change and stays bound by `slice_routed.r15.envelope.json`. Same
+pinned `klt 0.10.0` / `klayout 0.30.12` toolchain and full 272-category packaged ASAP7 deck (`sha256:82a03bff...`), no `--rules`, no
+`--waivers`, nothing filtered. Earlier records stay untouched. Still **not clean**; layout results against a predictive PDK, not
+measurements.
+
+**Why this run exists.** Issue #27 added drawn N+ well-to-VDD and P+ substrate-to-VSS taps (and extended `WELL` to the top rail boundary) in
+`layout/gen_cells_gds.py`, and added M1-M7 / V1-V6 column supply routing in `layout/assemble_column.py` joining all 16 slices and 34 drawn
+cell instances onto single VDD and VSS electrical islands.
+
+| Stream | sha256 | Status | Violations / rules | Coverage | Envelope |
+|---|---|---|---|---|---|
+| `layout/cells/tx_cell.gds` | `1d63e01c...` | `clean` | **0 / 0** | 272/272, 0 skipped, 62 unmodeled, 0 unchecked | `tx_cell.r16.envelope.json` |
+| `layout/cells/rx_cell.gds` | `f9fdeec7...` | `clean` | **0 / 0** | 272/272, 0 skipped, 62 unmodeled, 0 unchecked | `rx_cell.r16.envelope.json` |
+| `layout/cells/tx_clk_cell.gds` | `8d1d90b6...` | `clean` | **0 / 0** | 272/272, 0 skipped, 62 unmodeled, 0 unchecked | `tx_clk_cell.r16.envelope.json` |
+| `layout/cells/rx_clk_cell.gds` | `7658f143...` | `clean` | **0 / 0** | 272/272, 0 skipped, 62 unmodeled, 0 unchecked | `rx_clk_cell.r16.envelope.json` |
+| `layout/lane_column.gds` | `51a33909...` | `violations` | **6,496 / 4** (`V1.M1.EN.1` 4,256, `M1.S.4` 1,680, `M1.S.3` 544, `M1.S.2` 16) | 272/272, 0 skipped, 62 unmodeled, `PAD.*` (96/0) unchecked | `lane_column.r16.envelope.json` |
+
+All four tapped drawn cells remain **0 violations (`status: clean`)**, and every rule count on `layout/lane_column.gds` (`51a33909...`)
+stays exactly **16 x** `layout/slice_routed.gds` (`d6e2ca5b...`, 406 violations across 4 rules): 0 violations from the four drawn cells and
+0 from the column M1-M7 supply grid. `klt signoff` item 3 stays **unmet** and no record in this directory is cited by the manifest.
+

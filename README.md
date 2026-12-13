@@ -12,7 +12,7 @@ FinFET node for research and teaching; no fab manufactures it. This block is
 this repo is a tool result against a predictive model — there is no silicon,
 no shuttle and no measurement at the end of the ladder.
 
-**Status: spec ratified, ASAP7 brought up, lane RTL and its testbench in place, the drawn TX/RX cells and the lane column committed as layout, pad-centre checker in place, and LVS clean on both partitions.** DRC is not done (T1 item 3, `unmet` / `no_evidence` on both partitions); LVS is `met` on both the analog and digital partitions (item 4, `power_connectivity.status: match`); post-route STA is not done (item 7, `unmet` / `no_evidence` on both partitions). The committed T1 verdict reports each item as `met` or `unmet` (see "T1 evidence"); this is not a claim of any tier.
+**Status: spec ratified, ASAP7 brought up, lane RTL and its testbench in place, the drawn TX/RX cells and the lane column committed as layout, pad-centre checker in place, LVS clean on both partitions, and structural power delivery (T1 item 11) met on both partitions.** DRC is not done (T1 item 3, `unmet` / `no_evidence` on both partitions); LVS is `met` on both the analog and digital partitions (item 4, `power_connectivity.status: match`); post-route STA is not done (item 7, `unmet` / `no_evidence` on both partitions); structural power delivery is `met` on both partitions (item 11, unified VDD/VSS grid, drawn taps, and `common_native_substrate` checked). The committed T1 verdict reports each item as `met` or `unmet` (see "T1 evidence"); this is not a claim of any tier.
 
 **Built agent-native.** Every specification, decision record, testbench, and
 line of documentation here is produced by AI agents working from a ratified
@@ -116,8 +116,8 @@ The block's T1 evidence state is machine-readable. The block manifest
 ([`manifests/asap7-ucie-phy.json`](manifests/asap7-ucie-phy.json)) cites the
 evidence; the verdict of record
 ([`manifests/asap7-ucie-phy.signoff.json`](manifests/asap7-ucie-phy.signoff.json))
-is the committed output of `klt signoff` against it. It grades 12 of the 22 T1 rows `met`
-(`t1_met_count: 12`) and the tier is `null`. The per-item table comes from the tool:
+is the committed output of `klt signoff` against it. It grades 14 of the 22 T1 rows `met`
+(`t1_met_count: 14`) and the tier is `null`. The per-item table comes from the tool:
 `klt signoff --manifest manifests/asap7-ucie-phy.json --format text` prints one
 graded line per row with its reason and citation (exit 3 is the grading status, not an error). CI
 re-checks the verdict against the manifest
@@ -195,15 +195,17 @@ uvx --from "klayout-tools==$(cat .github/klt-version)" klt signoff --manifest ma
 uv run --no-project --with "klayout-tools==$(cat .github/klt-version)" --with "klayout==$(cat .github/klayout-version)" klt signoff --attest 10 --inventory manifests/t1-item10-inventory.json -o manifests/t1-item10.envelope.json
 ```
 
-### Item 11: supply ERC (ERC half, measured)
+### Item 11: power delivery (structural)
 
-[`verification/erc/`](verification/erc/README.md) holds a `klt erc` supply spec and reports for the four drawn
-cells and the lane column (klt 0.9.2 and KLayout 0.30.12, each replays `match`; `supply.r2.json` declares both the
-VDD well tie and the VSS substrate tie, `r1` is kept). Each cell resolves VDD and VSS to one island with three
-`erc.missing_tie` (one VDD well tap, two VSS substrate taps, none drawn) and `erc.floating_gate` findings that klt
-documents as not meaningful on ASAP7. The column resolves 50 islands each for VDD and VSS (the placed cells are not
-routed to the slice) and reports 2 `erc.unconnected_net`, 8,836 `erc.floating_gate` and 34 `erc.missing_tie` (all
-`nwell_tie`; none for `substrate_tie`). Item 11 stays `unmet` on both partitions; the reports are not cited in the manifest.
+[`verification/erc/`](verification/erc/README.md) holds the `klt erc` supply specs and reports for the four drawn
+cells and the assembled lane column (historical `r1`/`r2` preserved append-only; current `r3` at klt 0.10.0 and
+KLayout 0.30.12 with `--deck asap7`, each replaying `match`). `supply.r3.json` declares VDD and VSS `kind: "supply"`,
+stackup Gate/LISD/M1..M7 and V0..V6 (covering all P&R strap layers M1/M2/M5/M6 and the column M7 supply trunks),
+both `nwell_tie` (VDD) and `substrate_tie` (VSS), and `common_native_substrate: true` (physical basis documented in
+`verification/erc/README.md`). Every cited stream resolves VDD and VSS to 1 of 1 island with 0 `erc.unconnected_net`,
+0 `erc.supply_short` (metal and substrate, `erc.supply_short.substrate` in `erc_coverage.checked`), and 0
+`erc.missing_tie`. Both `11.digital` (column ERC + P&R response + digital LVS) and `11.analog` (four per-cell
+`[ERC, LVS]` citation groups) are cited in `manifests/asap7-ucie-phy.json` and grade **`met`**.
 
 ## Reproduce
 

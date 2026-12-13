@@ -116,11 +116,11 @@ def check_drc_run(record_path):
     deck = record["tool"]["deck"]["content_hash"]
     expected_envelopes = {
         "slice_routed": "slice_routed.r15.envelope.json",
-        "lane_column": "lane_column.r15.envelope.json",
-        "tx_cell": "tx_cell.r14.envelope.json",
-        "rx_cell": "rx_cell.r14.envelope.json",
-        "tx_clk_cell": "tx_clk_cell.r14.envelope.json",
-        "rx_clk_cell": "rx_clk_cell.r14.envelope.json",
+        "lane_column": "lane_column.r16.envelope.json",
+        "tx_cell": "tx_cell.r16.envelope.json",
+        "rx_cell": "rx_cell.r16.envelope.json",
+        "tx_clk_cell": "tx_clk_cell.r16.envelope.json",
+        "rx_clk_cell": "rx_clk_cell.r16.envelope.json",
     }
     for name, result in results.items():
         envelope_name = expected_envelopes[name]

@@ -5,9 +5,11 @@ Reads the device-level topology that design/gen_cells.py renders to
 design/netlist/{tx,rx,tx_clk,rx_clk}_cell.sp and writes one GDS per cell to
 layout/cells/. Each device is drawn (fin, active, select, gate, S/D trench
 contact and LISD, gate LIG) in an NMOS row and a PMOS row between VSS and VDD M1
-rails, under one well over the PMOS row. Each net is routed: V0 and M1 verticals
-to an M2 track per net in the channel between the rows (V1), supplies to the M1
-rails. Each boundary port is named by a text label on M1 (19/251).
+rails, under one well over the PMOS row through the VDD rail, with drawn
+substrate-to-VSS (P+) and well-to-VDD (N+) taps in the right-hand tap column.
+Each net is routed: V0 and M1 verticals to an M2 track per net in the channel
+between the rows (V1), supplies to the M1 rails. Each boundary port is named by
+a text label on M1 (19/251).
 
 The cells run clean against klt's packaged ASAP7 DRC deck standing alone (#64,
 verification/drc/); the extraction (#20) is whatever `klt lvs` reports, recorded as it comes. Nothing
@@ -53,6 +55,7 @@ V1_M1_ENDCAP = 2  # nm, M1 extension past V1 at the track end (V1.M1.EN.1: 5 nm 
 COL_PITCH = 6 * SLOT  # device pitch within a row; adjacent islands never abut
 PMOS_SHIFT = 3 * SLOT  # PMOS row offset, so no M1 vertical of either row shares an x
 RAIL_H, MARGIN, GATE_EXT, PAD_SZ, WELL_EN = 60, 54, 44, 24, 54  # nm
+TAP_NFIN = 2
 BUDGET_UM = {"target": (45.0, 90.0), "fallback": (55.0, 110.0)}  # spec section 4
 
 DEV = re.compile(r"^(M\d+) (\S+) (\S+) (\S+) (\S+) (nmos_rvt|pmos_rvt) l=\S+ w=\S+ nfin=(\d+)$")
@@ -85,7 +88,8 @@ def draw(name):
     rows = {"nmos_rvt": [d for d in devs if d[1] == "nmos_rvt"],
             "pmos_rvt": [d for d in devs if d[1] == "pmos_rvt"]}
     cols = max(len(r) for r in rows.values())
-    width = 2 * MARGIN + cols * COL_PITCH + PMOS_SHIFT
+    tap_bx = MARGIN + cols * COL_PITCH + PMOS_SHIFT
+    width = 2 * MARGIN + (cols + 1) * COL_PITCH + PMOS_SHIFT
     row_h = max(d[2] for d in devs) * FIN_PITCH
     # nets that need an M2 track: not a rail, and more than one terminal
     count = {}
@@ -103,8 +107,23 @@ def draw(name):
     for label, (y0, y1) in rail_y.items():
         box(sh[M1], 0, y0, width, y1)
         sh[M1_LABEL].insert(db.Text(label, db.Trans(width // 2 * NM, (y0 + y1) // 2 * NM)))
-    # one well over the whole PMOS row (body net of every PMOS)
-    box(sh[WELL], 0, y_p - WELL_EN, width, y_p + row_h + WELL_EN)
+    # one well over the whole PMOS row through the VDD rail, leaving one contiguous substrate region below
+    box(sh[WELL], 0, y_p - WELL_EN, width, height)
+    tap_h = TAP_NFIN * FIN_PITCH
+    for y0, sel, ry in ((y_n, PSEL, RAIL_H // 2), (y_p, NSEL, y_vdd + RAIL_H // 2)):
+        box(sh[ACTIVE], tap_bx + ACT_X0, y0, tap_bx + ACT_X1, y0 + tap_h)
+        for f in range(TAP_NFIN):
+            yf = y0 + f * FIN_PITCH + FIN_OFF
+            box(sh[FIN], tap_bx + FIN_X0, yf, tap_bx + FIN_X0 + FIN_W, yf + FIN_H)
+        box(sh[sel], tap_bx + ACT_X0 - SEL_H, y0 - SEL_V, tap_bx + ACT_X1 + SEL_H, y0 + tap_h + SEL_V)
+        box(sh[LISD], tap_bx + LISD_S[0], y0, tap_bx + LISD_S[1], y0 + tap_h)
+        box(sh[SDT], tap_bx + SDT_S[0], y0, tap_bx + SDT_S[1], y0 + tap_h)
+        xc = tap_bx + 27
+        x0, x1 = xc - WIRE // 2, xc + WIRE // 2
+        vy = y0 + 4
+        box(sh[V0], x0, vy, x1, vy + WIRE)
+        yv = vy + WIRE // 2
+        box(sh[M1], x0, min(yv, ry) - WIRE // 2, x1, max(yv, ry) + WIRE // 2)
     stubs, labelled = {}, set()  # net -> [(x centre, y of its V0 centre)]
     for kind, y0, sel, shift in (("nmos_rvt", y_n, NSEL, 0), ("pmos_rvt", y_p, PSEL, PMOS_SHIFT)):
         up = kind == "nmos_rvt"  # NMOS wires leave upward to the channel, PMOS downward

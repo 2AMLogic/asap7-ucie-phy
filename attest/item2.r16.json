@@ -1,0 +1,97 @@
+{
+ "schema_version": 1,
+ "kind": "layout-stream-inventory",
+ "description": "Layout-stream inventory for issue #27 (T1 item 11 power delivery). Combines the four r16 DRC-clean drawn TX/RX cells with drawn N+ well-to-VDD and P+ substrate-to-VSS taps, the unchanged issue #20 / decision 0016 routed slice, and M1-M7 column supply routing connecting all 16 slices and 34 drawn-cell instances onto unified VDD and VSS nets while preserving all 34 bump pads.",
+ "assembled": {
+  "path": "layout/lane_column.gds",
+  "generator": "python3 layout/assemble_column.py",
+  "check": [
+   "python3",
+   "layout/assemble_column.py",
+   "--check"
+  ],
+  "top": "lane_column",
+  "lane_cells": 17,
+  "data_lanes": 16,
+  "clock_lane_index": 8,
+  "bump_pitch_um": 45,
+  "pads": 34,
+  "note": "The assembler embeds the four tapped drawn cells and the unchanged issue #20 / decision 0016 routed slice, and routes M1-M7 VDD/VSS trunks, cross-straps, and via towers joining all 50 instances into one VDD island and one VSS island. Its --check reproduces the column byte for byte."
+ },
+ "pad_check": {
+  "record": "layout/pad_check_record.json",
+  "argv": [
+   "python3",
+   "layout/check_pads.py",
+   "--gds",
+   "layout/lane_column.gds",
+   "--top",
+   "lane_column",
+   "--map",
+   "layout/bump_map_target.csv",
+   "--out",
+   "layout/pad_check_record.json"
+  ],
+  "status": "pass",
+  "note": "The pad check on the assembled column matched all 34 pads and reproduced the committed record byte for byte."
+ },
+ "streams": [
+  {
+   "path": "layout/lane_column.gds",
+   "sha256": "sha256:51a33909036b678cfab02da1f701df3039e32bd7c3d6d7294534cda9b99dfddc"
+  },
+  {
+   "path": "layout/slice_routed.gds",
+   "sha256": "sha256:d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7"
+  },
+  {
+   "path": "layout/cells/tx_cell.gds",
+   "sha256": "sha256:1d63e01cc10abc3d0124c40984a665554de61ad5317bcd0d419175e62c35ce24"
+  },
+  {
+   "path": "layout/cells/rx_cell.gds",
+   "sha256": "sha256:f9fdeec7a8d1f07e7eb3ffbf54a6138a54e1ddca4d66018a4bf455761e6a0ac5"
+  },
+  {
+   "path": "layout/cells/tx_clk_cell.gds",
+   "sha256": "sha256:8d1d90b6d7445af4f6c0a90a260f2ab315c335295fa3317f9af0052772b58f6c"
+  },
+  {
+   "path": "layout/cells/rx_clk_cell.gds",
+   "sha256": "sha256:7658f14370a2e6de28eb3eff659837020ce5ac4b46247aa3d324e759a0aa1717"
+  }
+ ],
+ "generator": {
+  "path": "layout/pnr/regen.py",
+  "check_input": [
+   "python3",
+   "-I",
+   "layout/pnr/regen.py",
+   "--check-input"
+  ],
+  "check": [
+   "python3",
+   "-I",
+   "layout/pnr/regen.py",
+   "--check"
+  ],
+  "report": "layout/pnr/slice.pnr.report.json",
+  "note": "Unchanged from item2.r15: routed at the klt 0.10.0 pin on the decision-0016 38-excluded netlist with pure-assign feedthroughs inlined under a Yosys formal equivalence gate."
+ },
+ "envelope": {
+  "file": "evidence/item2.r16.json",
+  "command": [
+   "klt",
+   "signoff",
+   "--attest",
+   "2",
+   "--input",
+   "layout/lane_column.gds",
+   "--generator",
+   "python3 layout/assemble_column.py",
+   "--regenerated-hash",
+   "sha256:51a33909036b678cfab02da1f701df3039e32bd7c3d6d7294534cda9b99dfddc"
+  ],
+  "note": "The klt-produced envelope the block manifest cites for item 2; this file is the companion stream inventory."
+ }
+}
