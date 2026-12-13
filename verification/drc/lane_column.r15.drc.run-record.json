@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "kind": "drc-run-record",
+  "issue": 20,
+  "t1_item": 3,
+  "run_date": "2026-12-13",
+  "status": "violations",
+  "claim": "Re-taken DRC for the issue #20 / decision 0016 re-synthesized and re-routed slice (38 dont_use masters covering all 28 klt 0.10.0 KNOWN_UNSUPPORTED_ASAP7_CELLS masters plus the 10 #228 DRC deviators, and lane_rx_des pure-assign feedthrough inlined in layout/pnr/regen.py's scratch staging netlist with a Yosys formal equivalence gate) and re-assembled lane column at the pinned klt 0.10.0 packaged asap7.drc deck (272 categories, no waivers, no filtering). The four drawn cells are unchanged from r14 and stay clean (0 violations each). On the re-routed slice (d6e2ca5b...), violations fall from 422 / 5 rules (r14) to 406 / 4 rules (M1.S.5 cleared 1 -> 0; V1.M1.EN.1 269 -> 266; M1.S.3 47 -> 34; M1.S.4 104 -> 105; M1.S.2 1 -> 1; no new rule family). On the re-assembled lane column (e2d89686...), total violations fall from 6,752 / 5 rules (r14) to 6,496 / 4 rules (exactly 16 x the slice on every rule; 0 from the drawn cells, 0 from assembly). Still not clean and not T1 item 3 evidence: the 406-per-slice / 6,496-column remainder is upstream (2AMLogic/klayout-tools#9122, documented without repair by klt PR #9126). Layout results against a predictive PDK, not measurements.",
+  "scope": {
+    "committed_streams_changed": true,
+    "pin_changed": false,
+    "measured_here": "the issue #20 / decision 0016 re-routed slice and re-assembled lane column under the pinned klt 0.10.0 packaged asap7.drc deck (272 categories, no waivers, no filtering), paired with the unchanged r14 clean drawn-cell envelopes",
+    "not_done_here": [
+      "the 406-per-slice / 6,496-column upstream remainder (2AMLogic/klayout-tools#9122, closed as documentation by klt PR #9126)",
+      "PAD and bump rules, which the packaged deck does not check",
+      "T1 item 3 citation (item 3 stays unmet until the column grades status: clean)"
+    ]
+  },
+  "tool": {
+    "klt": "0.10.0 (the repo pin in .github/klt-version)",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "engine": "klayout",
+    "klayout": {
+      "engine": "standalone klayout binary on PATH, 0.30.12 (the .github/klayout-version pin)",
+      "engine_binary_sha256": "1e67b171e2582f584cff1e719244bc14a9f24dda04d3228cab1a1c0af4005395",
+      "envelope_reports": "0.30.12",
+      "klayout_version_mismatch": true
+    },
+    "openroad": "26Q3-1510-g6cb3f2b704",
+    "deck": {
+      "name": "asap7.drc",
+      "content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f",
+      "selected_with": "--deck-file (the packaged deck of the pinned 0.10.0 wheel, worktree-relative .venv path)"
+    },
+    "expectation": "272-id category set derived with --list-rule-categories at 0.10.0 (same 272-id set as r13/r14); satisfied on all runs with missing_names=[] and unexpected_names=[]",
+    "invocation": "klt drc <gds> --engine klayout --deck-file <asap7.drc> --expect-rule-categories-file <272 ids> --min-klayout-version 0.30.12 -o <envelope> --format json, plus --max-violations 0 on the lane column (summary-only) and --timeout-s 5400 on the slice and column; no --rules, no --waivers, nothing filtered"
+  },
+  "committed_streams": {
+    "slice_routed": {
+      "input": "layout/slice_routed.gds",
+      "input_content_hash": "sha256:d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7",
+      "status": "violations",
+      "violation_count": 406,
+      "rules_violated": 4,
+      "rule_counts": {
+        "M1.S.2": 1,
+        "M1.S.3": 34,
+        "M1.S.4": 105,
+        "V1.M1.EN.1": 266
+      },
+      "envelope": "slice_routed.r15.envelope.json",
+      "coverage_assertion_satisfied": true,
+      "markers_in_envelope": 406,
+      "violations_truncated": false,
+      "wall_s": 101,
+      "note": "Re-synthesized with 38 dont_use masters (decision 0016) and re-routed at the klt 0.10.0 pin via layout/pnr/regen.py with lane_rx_des feedthrough inlined in scratch staging (Yosys formal equiv proven). V4.M4.EN.1/V4.M5.EN.2/M3.S.2 remain 0 via power_stack_repair (728 patches); V1.M1.EN.1 drops 269 -> 266, M1.S.3 47 -> 34, M1.S.5 1 -> 0, M1.S.4 104 -> 105, M1.S.2 unchanged at 1."
+    },
+    "lane_column": {
+      "input": "layout/lane_column.gds",
+      "input_content_hash": "sha256:e2d896861b73d12cc59064094c303083cd32f031ff1b0c599c8e137762a60c0a",
+      "status": "violations",
+      "violation_count": 6496,
+      "rules_violated": 4,
+      "rule_counts": {
+        "M1.S.2": 16,
+        "M1.S.3": 544,
+        "M1.S.4": 1680,
+        "V1.M1.EN.1": 4256
+      },
+      "envelope": "lane_column.r15.envelope.json",
+      "coverage_assertion_satisfied": true,
+      "markers_in_envelope": 0,
+      "violations_truncated": true,
+      "wall_s": 1737,
+      "note": "Re-assembled column under the pinned klt 0.10.0 deck, summary-only. Every rule count is exactly 16 x the routed slice (6,496 = 16 x 406): 0 violations from the four drawn cells and 0 from column assembly. Down from 6,752 / 5 rules in r14 (-256)."
+    },
+    "cells": {
+      "tx_cell": {
+        "input": "layout/cells/tx_cell.gds",
+        "input_content_hash": "sha256:ea89fcebd77d79ff7f61f61d1dcc01994c2ee510225edd8bc886cb4cf2002c71",
+        "status": "clean",
+        "violation_count": 0,
+        "rule_counts": {},
+        "envelope": "tx_cell.r14.envelope.json",
+        "coverage_assertion_satisfied": true,
+        "note": "Unchanged from r14; clean on the full 272-category deck; LVS tx_cell.r4.report.json grades match."
+      },
+      "rx_cell": {
+        "input": "layout/cells/rx_cell.gds",
+        "input_content_hash": "sha256:81c2721e04fa5464e36c6d8340f1c94bb2eea5df6b5ea722f91c1f2194cd0161",
+        "status": "clean",
+        "violation_count": 0,
+        "rule_counts": {},
+        "envelope": "rx_cell.r14.envelope.json",
+        "coverage_assertion_satisfied": true,
+        "note": "Unchanged from r14; clean on the full 272-category deck; LVS rx_cell.r3.report.json grades match."
+      },
+      "tx_clk_cell": {
+        "input": "layout/cells/tx_clk_cell.gds",
+        "input_content_hash": "sha256:73ee863a0f9c30dd6bc4ef7f530dfacb427acd1f3d628c12f564d6d821233f0a",
+        "status": "clean",
+        "violation_count": 0,
+        "rule_counts": {},
+        "envelope": "tx_clk_cell.r14.envelope.json",
+        "coverage_assertion_satisfied": true,
+        "note": "Unchanged from r14; clean on the full 272-category deck; LVS tx_clk_cell.r3.report.json grades match."
+      },
+      "rx_clk_cell": {
+        "input": "layout/cells/rx_clk_cell.gds",
+        "input_content_hash": "sha256:23d8954f5997111120ff0ae1bf4d68c3d36f1f13b2eca2d8251f57980316f5fb",
+        "status": "clean",
+        "violation_count": 0,
+        "rule_counts": {},
+        "envelope": "rx_clk_cell.r14.envelope.json",
+        "coverage_assertion_satisfied": true,
+        "note": "Unchanged from r14; clean on the full 272-category deck; LVS rx_clk_cell.r3.report.json grades match."
+      }
+    }
+  },
+  "pnr_merge_repairs": {
+    "power_stack_repair": {
+      "status": "repaired",
+      "patches": 728,
+      "v4_m4_enclosure": {"repaired": 636, "targets": 636, "left": 0},
+      "v4_m5_enclosure": {"repaired": 12, "targets": 12, "left": 0},
+      "m3_stub_spacing": {"repaired": 80, "targets": 80, "left": 0}
+    },
+    "m4_grid_repair": {
+      "status": "clean",
+      "patches": 0,
+      "targets": 0,
+      "left": 0
+    },
+    "via_pad_trim": {
+      "status": "trimmed",
+      "m1_v1_enclosures_repaired": 6857,
+      "m1_v1_enclosures_remaining": 266,
+      "m1_landing_pad_wire_pairs_extended": 67,
+      "m1_landing_pairs_extended": 1,
+      "tip_check_violations": {"M1.S.2": 1, "M1.S.3": 34, "M1.S.4": 105}
+    }
+  },
+  "column_identity": {
+    "formula": "column_rule_count == 16 * slice_rule_count for every violated rule",
+    "verified": true,
+    "drawn_cell_contribution": 0,
+    "assembly_contribution": 0
+  },
+  "dispositions": {
+    "V1.M1.EN.1": {
+      "slice": 266,
+      "column": 4256,
+      "cause": "router VIA_VIA12 landing pads that keep no 5 nm / 2 nm opposite-side enclosure once clearance and connectivity are preserved (via_pad_trim m1_v1_enclosures_remaining)",
+      "upstream": "2AMLogic/klayout-tools#9122 (closed as documentation by klt PR #9126; no repair or request field in 0.10.0)"
+    },
+    "M1.S.2_M1.S.3_M1.S.4": {
+      "slice": 140,
+      "column": 2240,
+      "breakdown_column": {"M1.S.2": 16, "M1.S.3": 544, "M1.S.4": 1680},
+      "cause": "105 pad-attributed M1.S.4, 34 tie-cell M1.S.3, and 1 M1.S.2 per slice (via_pad_trim tip_check); M1.S.5 cleared to 0",
+      "upstream": "2AMLogic/klayout-tools#9122 (closed as documentation by klt PR #9126; no repair or request field in 0.10.0)"
+    }
+  },
+  "signoff": {
+    "item_2": "evidence/item2.r15.json (attest/item2.r15.json)",
+    "item_3": "unmet (not cited in manifests/asap7-ucie-phy.json)",
+    "item_4_analog": [
+      "evidence/item4-lvs/tx_cell.r4.report.json",
+      "evidence/item4-lvs/rx_cell.r3.report.json",
+      "evidence/item4-lvs/tx_clk_cell.r3.report.json",
+      "evidence/item4-lvs/rx_clk_cell.r3.report.json"
+    ],
+    "item_4_digital": "evidence/item4-lvs/slice_routed.r23.report.json",
+    "post_route_sta": "sta/slice.sta.routed.r5.report.json"
+  }
+}

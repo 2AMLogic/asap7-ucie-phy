@@ -24,6 +24,7 @@
     "spec/decisions/0013-analog-spec-rows.md",
     "spec/decisions/0014-asap7-lvs-unsupported-cells-dont-use.md",
     "spec/decisions/0015-routed-lvs-report-storage.md",
+    "spec/decisions/0016-asap7-lvs-series-order-port-swap-dont-use.md",
     ".github/workflows/signoff.yml",
     "verification/check-records-json.sh",
     "verification/resolve-record-base.sh",
