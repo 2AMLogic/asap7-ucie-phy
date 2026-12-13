@@ -6,10 +6,23 @@
     "route_congestion_iterations": null,
     "signal_layers": "M2-M7"
   },
+  "clock_roots": [
+    {
+      "clocked_registers": 163,
+      "period_ns": 0.5,
+      "port": "clk"
+    }
+  ],
   "clock_skew_ns": 0.00933,
   "congestion": {
     "completeness": {
-      "partially_routed_net_count": null,
+      "partially_routed_net_count": 0,
+      "pin_connectivity": {
+        "checked_net_count": 2709,
+        "def_wired_signal_net_count": 2691,
+        "open_nets": [],
+        "status": "checked"
+      },
       "signal_net_count": 2691,
       "unrouted_net_count": 0
     },
@@ -30,6 +43,7 @@
       "max_horizontal_overflow": 0,
       "max_layer_usage_pct": 23.78,
       "max_vertical_overflow": 0,
+      "overflow_by_region": null,
       "overflow_per_layer": {
         "M1": {
           "demand": 0,
@@ -94,8 +108,8 @@
       "usage_pct": 10.03
     },
     "null_reasons": {
-      "completeness.partially_routed_net_count": "OpenROAD exposes no per-net connectivity check; only nets with no routed wire at all are counted",
       "global_route.max_gcell_usage_pct": "OpenROAD's global router reports usage per routing layer, not per GCell",
+      "global_route.overflow_by_region": "no `global_route -congestion_report_file` report was produced or it held no congestion violations",
       "global_route.overflow_regions": "no `global_route -congestion_report_file` report was produced or it held no congestion violations"
     },
     "placement": {
@@ -105,7 +119,21 @@
     }
   },
   "core_area_um2": 914.545,
-  "corners": [],
+  "corners": [
+    {
+      "hold_slack_ns": 0.05125,
+      "library_limit_report_path": null,
+      "max_capacitance_violation_count": 0,
+      "max_capacitance_violation_count_vs_library": 0,
+      "max_transition_violation_count": 0,
+      "max_transition_violation_count_vs_library": 0,
+      "name": "tt",
+      "setup_slack_ns": 0.24515,
+      "timing_status": "constrained",
+      "total_negative_hold_slack_ns": 0,
+      "total_negative_setup_slack_ns": 0
+    }
+  ],
   "coverage": {
     "density_compliance": {
       "evaluated": false,
@@ -127,11 +155,12 @@
   "engine": "openroad",
   "engine_logs": [
     {
+      "container_id": null,
       "directory": {
         "path": null,
         "scope": "external"
       },
-      "invocation_id": "0cbc9b70602d438dba46070b6ed85b04",
+      "invocation_id": "e5a8df72f3124aa59ecdc7e11477fa2a",
       "metadata_path": {
         "path": null,
         "scope": "external"
@@ -148,7 +177,7 @@
         "path": null,
         "scope": "external"
       },
-      "script_sha256": "e08f72627a22c331bf74539b6c9c5213c91f35b7bb4577a4cc6ed5ffb9ae2270",
+      "script_sha256": "34b63151e08ac46d35ac8fd71fa12e28ed5d97d792a1fa5dcfa48aa4603eeda2",
       "stderr_path": {
         "path": null,
         "scope": "external"
@@ -159,11 +188,12 @@
       }
     },
     {
+      "container_id": null,
       "directory": {
         "path": null,
         "scope": "external"
       },
-      "invocation_id": "cef19413d04341e787a0fc313ac7fe66",
+      "invocation_id": "153a321c6d334e56a435ec9179b75161",
       "metadata_path": {
         "path": null,
         "scope": "external"
@@ -180,7 +210,7 @@
         "path": null,
         "scope": "external"
       },
-      "script_sha256": "abd6e627132104cd86b83132c6770746f48324c72965f594b7259c8ed32b9354",
+      "script_sha256": "f1a20fba7ebdc0b57886af8cfa7cc43f75da191cecd5aedf66bfba0b8aad0df6",
       "stderr_path": {
         "path": null,
         "scope": "external"
@@ -191,11 +221,12 @@
       }
     },
     {
+      "container_id": null,
       "directory": {
         "path": null,
         "scope": "external"
       },
-      "invocation_id": "b53107fefe9a490bb0bc29761306900e",
+      "invocation_id": "abec1be4417a4cf89dfd6b5a5b778cda",
       "metadata_path": {
         "path": null,
         "scope": "external"
@@ -212,7 +243,7 @@
         "path": null,
         "scope": "external"
       },
-      "script_sha256": "0d4461414530045593e50dc8ee8e7ef4821eb4fc80c16cad0b3d1a195748bdd4",
+      "script_sha256": "97c390686abeca97d485c25884bafee60f16576b720b106e2601e5539db56368",
       "stderr_path": {
         "path": null,
         "scope": "external"
@@ -223,11 +254,12 @@
       }
     },
     {
+      "container_id": null,
       "directory": {
         "path": null,
         "scope": "external"
       },
-      "invocation_id": "994dc3f91f81488181d18c5dd00ae31d",
+      "invocation_id": "6060a58848a74b4f9c9cb1e6f931fc6f",
       "metadata_path": {
         "path": null,
         "scope": "external"
@@ -244,7 +276,7 @@
         "path": null,
         "scope": "external"
       },
-      "script_sha256": "2796bec8531523966120b03ad76a084922b05a0cbbca87b8411438faeeb47443",
+      "script_sha256": "85ce2573552c1dcbc29ea2a05a75c0062aab5faead83d72bb514418e5febde13",
       "stderr_path": {
         "path": null,
         "scope": "external"
@@ -255,11 +287,45 @@
       }
     },
     {
+      "container_id": null,
       "directory": {
         "path": null,
         "scope": "external"
       },
-      "invocation_id": "943bcfb80d264df785cfe3f27d66e371",
+      "invocation_id": "a426f5c8791a49ec8a862087891f6c25",
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "outcome": "exited",
+      "retention_errors": [],
+      "returncode": 0,
+      "script_name": "pnr_slice_route_corners.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "a21cb6146655061d1db27e063598c8aafd2edc287393a73189d49475eac33ee9",
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      }
+    },
+    {
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "invocation_id": "0316e372268140f5a8a95381e70a036f",
       "metadata_path": {
         "path": null,
         "scope": "external"
@@ -276,7 +342,7 @@
         "path": null,
         "scope": "external"
       },
-      "script_sha256": "2d86b38d5fc6dfba76230e0bd1d5daff828d2a0b06a79e695dcc4b47452466fc",
+      "script_sha256": "933a19850cb3f076537e553896a7668fe5f61d4cfc374a49381d72201531eb3f",
       "stderr_path": {
         "path": null,
         "scope": "external"
@@ -288,6 +354,9 @@
     }
   ],
   "engine_version": "26Q3-1510-g6cb3f2b704",
+  "environment": {
+    "threads": 1
+  },
   "estimated_power_mw": 0.6567,
   "fmax_mhz": 3923.93,
   "gds_dbu_um": 0.00025,
@@ -300,11 +369,20 @@
     "path": "<scratch>/pdk/klayout/tech/asap7.map",
     "resolution": "exact"
   },
+  "library_limit_report_path": null,
+  "m4_grid_repair": {
+    "left": 0,
+    "patches": 0,
+    "reason": null,
+    "repaired": 0,
+    "status": "clean",
+    "targets": 0
+  },
   "macros": [],
-  "max_capacitance_violation_count": null,
-  "max_capacitance_violation_count_vs_library": null,
-  "max_transition_violation_count": null,
-  "max_transition_violation_count_vs_library": null,
+  "max_capacitance_violation_count": 0,
+  "max_capacitance_violation_count_vs_library": 0,
+  "max_transition_violation_count": 0,
+  "max_transition_violation_count_vs_library": 0,
   "min_area_repair": {
     "patches": 0,
     "reason": "PDK variant 'asap7' resolves to no curated deck, so no minimum-area rule is available to floor routed metal against",
@@ -320,6 +398,56 @@
   },
   "nominal_hold_slack_ns": 0.05125,
   "pin_abutment": [],
+  "pin_conductor": {
+    "layers": [
+      {
+        "datatype": 0,
+        "layer": 19,
+        "layer_name": "M1"
+      },
+      {
+        "datatype": 0,
+        "layer": 20,
+        "layer_name": "M2"
+      },
+      {
+        "datatype": 0,
+        "layer": 30,
+        "layer_name": "M3"
+      },
+      {
+        "datatype": 0,
+        "layer": 40,
+        "layer_name": "M4"
+      },
+      {
+        "datatype": 0,
+        "layer": 50,
+        "layer_name": "M5"
+      },
+      {
+        "datatype": 0,
+        "layer": 60,
+        "layer_name": "M6"
+      },
+      {
+        "datatype": 0,
+        "layer": 70,
+        "layer_name": "M7"
+      },
+      {
+        "datatype": 0,
+        "layer": 80,
+        "layer_name": "M8"
+      },
+      {
+        "datatype": 0,
+        "layer": 90,
+        "layer_name": "M9"
+      }
+    ],
+    "status": "staged"
+  },
   "pins": [
     {
       "edge": "north",
@@ -2320,6 +2448,26 @@
     "duty": null,
     "parasitics": "estimate_only"
   },
+  "power_stack_repair": {
+    "m3_stub_spacing": {
+      "left": 0,
+      "repaired": 80,
+      "targets": 80
+    },
+    "patches": 728,
+    "reason": null,
+    "status": "repaired",
+    "v4_m4_enclosure": {
+      "left": 0,
+      "repaired": 636,
+      "targets": 636
+    },
+    "v4_m5_enclosure": {
+      "left": 0,
+      "repaired": 12,
+      "targets": 12
+    }
+  },
   "provenance": {
     "deck": {
       "content_hash": "sha256:3721639ec4c94cf84d3a6a8b14d45a2a42966f8338a5cb904a34c34d59675742",
@@ -2335,12 +2483,14 @@
       "role": "netlist"
     },
     "klayout_version": "0.30.12",
-    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
-    "klt_reinstall_spec": "klayout-tools==0.9.2",
-    "klt_version": "0.9.2",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.0",
     "pdk": {
+      "install": null,
       "name": "asap7",
       "source": "--pdk-root flag",
+      "store_layout": "flat",
       "version": null
     }
   },
@@ -2350,31 +2500,49 @@
   "setup_violation_count": 0,
   "spef_sta": {
     "annotation_complete": false,
-    "annotation_warning": "only 2519 of 2713 nets in the linked design are named by this SPEF -- the slack/violation values in this block are NOT a real-parasitics measurement to the extent annotation is missing, and should not be compared against the top-level estimate_parasitics-derived fields as if they were. See docs/cli/place-and-route.md's 'Net-name correlation' subsection.",
+    "annotation_warning": "only 2519 of 2711 nets in the linked design are named by this SPEF -- the slack/violation values in this block are NOT a real-parasitics measurement to the extent annotation is missing, and should not be compared against the top-level estimate_parasitics-derived fields as if they were. See docs/cli/place-and-route.md's 'Net-name correlation' subsection.",
     "design_nets_annotated": 2519,
-    "design_nets_total": 2713,
+    "design_nets_total": 2711,
     "hold_violation_count": 0,
     "nets_annotated": 2519,
     "nets_total": 2711,
+    "sdf_content_hash": "sha256:a8c407f2255fcca67382e3dc992b6cc21e2c44c07d17458d7f3eada227e6f0ea",
+    "sdf_converted_from": "1ps",
     "sdf_path": "<scratch>/run/.klt/place-and-route/slice_route.sdf",
+    "sdf_time_unit": "1ns",
     "setup_violation_count": 0,
     "spef_path": "<scratch>/run/.klt/place-and-route/slice_route.spef",
     "timing_status": "constrained",
     "total_negative_slack_ns": 0,
-    "worst_slack_ns": 0.24002
+    "worst_slack_ns": 0.24001
   },
   "stage_reached": "route",
   "stages": [
     {
+      "clock_roots": [
+        {
+          "clocked_registers": 163,
+          "period_ns": 0.5,
+          "port": "clk"
+        }
+      ],
       "core_area_um2": 914.545,
       "die_area_um2": 1056.3,
       "name": "floorplan",
+      "threads": 1,
       "timing_status": "constrained",
       "total_negative_slack_ns": 0,
       "utilization_pct": 41.3959,
       "worst_slack_ns": 0.27954
     },
     {
+      "clock_roots": [
+        {
+          "clocked_registers": 163,
+          "period_ns": 0.5,
+          "port": "clk"
+        }
+      ],
       "core_area_um2": 914.545,
       "die_area_um2": 1056.3,
       "estimated_power_mw": 0.438,
@@ -2383,6 +2551,7 @@
       "name": "place",
       "nominal_hold_slack_ns": 0.05375,
       "setup_violation_count": 0,
+      "threads": 1,
       "timing_status": "constrained",
       "total_negative_slack_ns": 0,
       "utilization_pct": 39.7762,
@@ -2390,6 +2559,13 @@
       "worst_slack_ns": 0.20551
     },
     {
+      "clock_roots": [
+        {
+          "clocked_registers": 163,
+          "period_ns": 0.5,
+          "port": "clk"
+        }
+      ],
       "clock_skew_ns": 0.00854,
       "core_area_um2": 914.545,
       "die_area_um2": 1056.3,
@@ -2399,6 +2575,7 @@
       "name": "cts",
       "nominal_hold_slack_ns": 0.05217,
       "setup_violation_count": 0,
+      "threads": 1,
       "timing_status": "constrained",
       "total_negative_slack_ns": 0,
       "utilization_pct": 40.2799,
@@ -2407,10 +2584,23 @@
     },
     {
       "antenna_violation_count": 0,
+      "clock_roots": [
+        {
+          "clocked_registers": 163,
+          "period_ns": 0.5,
+          "port": "clk"
+        }
+      ],
       "clock_skew_ns": 0.00933,
       "congestion": {
         "completeness": {
-          "partially_routed_net_count": null,
+          "partially_routed_net_count": 0,
+          "pin_connectivity": {
+            "checked_net_count": 2709,
+            "def_wired_signal_net_count": 2691,
+            "open_nets": [],
+            "status": "checked"
+          },
           "signal_net_count": 2691,
           "unrouted_net_count": 0
         },
@@ -2431,6 +2621,7 @@
           "max_horizontal_overflow": 0,
           "max_layer_usage_pct": 23.78,
           "max_vertical_overflow": 0,
+          "overflow_by_region": null,
           "overflow_per_layer": {
             "M1": {
               "demand": 0,
@@ -2495,8 +2686,8 @@
           "usage_pct": 10.03
         },
         "null_reasons": {
-          "completeness.partially_routed_net_count": "OpenROAD exposes no per-net connectivity check; only nets with no routed wire at all are counted",
           "global_route.max_gcell_usage_pct": "OpenROAD's global router reports usage per routing layer, not per GCell",
+          "global_route.overflow_by_region": "no `global_route -congestion_report_file` report was produced or it held no congestion violations",
           "global_route.overflow_regions": "no `global_route -congestion_report_file` report was produced or it held no congestion violations"
         },
         "placement": {
@@ -2506,23 +2697,50 @@
         }
       },
       "core_area_um2": 914.545,
-      "corners": [],
+      "corners": [
+        {
+          "hold_slack_ns": 0.05125,
+          "library_limit_report_path": null,
+          "max_capacitance_violation_count": 0,
+          "max_capacitance_violation_count_vs_library": 0,
+          "max_transition_violation_count": 0,
+          "max_transition_violation_count_vs_library": 0,
+          "name": "tt",
+          "setup_slack_ns": 0.24515,
+          "timing_status": "constrained",
+          "total_negative_hold_slack_ns": 0,
+          "total_negative_setup_slack_ns": 0
+        }
+      ],
       "die_area_um2": 1056.3,
       "estimated_power_mw": 0.6567,
       "fmax_mhz": 3923.93,
       "hold_violation_count": 0,
+      "library_limit_report_path": null,
+      "max_capacitance_violation_count": 0,
+      "max_capacitance_violation_count_vs_library": 0,
+      "max_transition_violation_count": 0,
+      "max_transition_violation_count_vs_library": 0,
       "name": "route",
       "nominal_hold_slack_ns": 0.05125,
       "route_drc_violation_count": 0,
       "setup_violation_count": 0,
+      "threads": 1,
       "timing_status": "constrained",
       "total_negative_slack_ns": 0,
       "utilization_pct": 40.2799,
       "wirelength_um": 13052,
+      "worst_hold_slack_ns": 0.05125,
+      "worst_setup_slack_ns": 0.24515,
       "worst_slack_ns": 0.24515
     }
   ],
   "status": "ok",
+  "timing_repair": {
+    "hold_margin_ns": null,
+    "parasitic_basis": "placement",
+    "setup_margin_ns": null
+  },
   "timing_status": "constrained",
   "total_negative_slack_ns": 0,
   "unrouted_def_path": null,
@@ -2530,15 +2748,1651 @@
   "verilog_path": "<scratch>/run/.klt/place-and-route/slice.v",
   "via_pad_trim": {
     "cells_touched": 1,
-    "pads_left": 1,
+    "layers": [
+      {
+        "layer": [
+          19,
+          0
+        ],
+        "layer_name": "M1",
+        "pads_left": 1,
+        "pads_shrunk": 0,
+        "pads_trimmed": 1
+      },
+      {
+        "layer": [
+          20,
+          0
+        ],
+        "layer_name": "M2",
+        "pads_left": 2,
+        "pads_shrunk": 0,
+        "pads_trimmed": 1
+      },
+      {
+        "layer": [
+          30,
+          0
+        ],
+        "layer_name": "M3",
+        "pads_left": 2,
+        "pads_shrunk": 0,
+        "pads_trimmed": 0
+      }
+    ],
+    "m1_landing_pad_wire_pairs_extended": 56,
+    "m1_landing_pairs_extended": 5,
+    "m1_v1_enclosures_remaining": 269,
+    "m1_v1_enclosures_repaired": 6798,
+    "pads_left": 5,
     "pads_shrunk": 0,
-    "pads_trimmed": 1,
+    "pads_trimmed": 2,
     "reason": null,
-    "status": "trimmed"
+    "status": "trimmed",
+    "tip_check": {
+      "reason": null,
+      "router_fill_scan": {
+        "reason": null,
+        "status": "scanned",
+        "unresolved": 0
+      },
+      "router_fill_violations": 0,
+      "rules": [
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                7.811,
+                30.987,
+                7.812,
+                31.005
+              ],
+              "router_fill": false,
+              "via_pad": false
+            }
+          ],
+          "markers_truncated": false,
+          "router_fill": 0,
+          "rule": "M1.S.2",
+          "threshold_nm": 25.0,
+          "via_pads": 0,
+          "violations": 1
+        },
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                2.443,
+                23.265,
+                2.444,
+                23.29
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                2.659,
+                29.09,
+                2.66,
+                29.115
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                2.767,
+                20.025,
+                2.768,
+                20.05
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                2.767,
+                23.265,
+                2.768,
+                23.29
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                2.767,
+                26.93,
+                2.768,
+                26.955
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                2.767,
+                35.685,
+                2.768,
+                35.71
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                3.091,
+                36.65,
+                3.092,
+                36.675
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                3.199,
+                28.55,
+                3.2,
+                28.575
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                3.199,
+                31.905,
+                3.2,
+                31.93
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                3.307,
+                20.565,
+                3.308,
+                20.59
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                3.307,
+                33.95,
+                3.308,
+                33.975
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                3.523,
+                20.99,
+                3.524,
+                21.015
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                3.523,
+                27.47,
+                3.524,
+                27.495
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                3.631,
+                29.63,
+                3.632,
+                29.655
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                3.955,
+                28.125,
+                3.956,
+                28.15
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                4.171,
+                20.99,
+                4.172,
+                21.015
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                4.171,
+                23.805,
+                4.172,
+                23.83
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                4.171,
+                30.825,
+                4.172,
+                30.85
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                4.279,
+                24.77,
+                4.28,
+                24.795
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                4.387,
+                26.39,
+                4.388,
+                26.415
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                4.927,
+                33.525,
+                4.928,
+                33.55
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                5.791,
+                34.065,
+                5.792,
+                34.09
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                6.547,
+                36.765,
+                6.548,
+                36.79
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                6.871,
+                33.95,
+                6.872,
+                33.975
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                6.979,
+                24.77,
+                6.98,
+                24.795
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                7.303,
+                31.79,
+                7.304,
+                31.815
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                7.735,
+                30.285,
+                7.736,
+                30.31
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                8.167,
+                37.845,
+                8.168,
+                37.87
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                8.275,
+                32.985,
+                8.276,
+                33.01
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                9.031,
+                32.445,
+                9.032,
+                32.47
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                9.139,
+                34.605,
+                9.14,
+                34.63
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                9.355,
+                38.81,
+                9.356,
+                38.835
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                9.571,
+                32.87,
+                9.572,
+                32.895
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                10.975,
+                10.305,
+                10.976,
+                10.33
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                12.487,
+                36.225,
+                12.488,
+                36.25
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                13.351,
+                22.61,
+                13.352,
+                22.635
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                13.999,
+                5.985,
+                14.0,
+                6.01
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                14.539,
+                35.145,
+                14.54,
+                35.17
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.103,
+                15.59,
+                18.104,
+                15.615
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.427,
+                22.61,
+                18.428,
+                22.635
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.535,
+                29.205,
+                18.536,
+                29.23
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.643,
+                5.445,
+                18.644,
+                5.47
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.643,
+                22.185,
+                18.644,
+                22.21
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.587,
+                17.75,
+                20.588,
+                17.775
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                21.667,
+                37.845,
+                21.668,
+                37.87
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                21.883,
+                24.77,
+                21.884,
+                24.795
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                21.991,
+                21.105,
+                21.992,
+                21.13
+              ],
+              "router_fill": false,
+              "via_pad": false
+            }
+          ],
+          "markers_truncated": false,
+          "router_fill": 0,
+          "rule": "M1.S.3",
+          "threshold_nm": 27.0,
+          "via_pads": 0,
+          "violations": 47
+        },
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                1.877,
+                24.469,
+                1.899,
+                24.473
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                2.096,
+                33.876,
+                2.115,
+                33.887
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                2.849,
+                31.147,
+                2.871,
+                31.151
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.061,
+                29.869,
+                7.083,
+                29.873
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.601,
+                27.133,
+                7.623,
+                27.143
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.136,
+                27.745,
+                8.163,
+                27.747
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.136,
+                30.445,
+                8.163,
+                30.447
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.357,
+                25.549,
+                8.379,
+                25.553
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.005,
+                21.193,
+                9.027,
+                21.203
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.221,
+                14.977,
+                9.243,
+                14.987
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.329,
+                23.077,
+                9.351,
+                23.087
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.383,
+                36.853,
+                9.405,
+                36.864
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.437,
+                20.113,
+                9.459,
+                20.123
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.441,
+                38.169,
+                9.468,
+                38.171
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.54,
+                35.269,
+                9.567,
+                35.271
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.545,
+                30.373,
+                9.567,
+                30.383
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.545,
+                38.473,
+                9.567,
+                38.484
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.761,
+                38.196,
+                9.783,
+                38.207
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.197,
+                25.749,
+                10.224,
+                25.751
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.305,
+                9.349,
+                10.332,
+                9.351
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.521,
+                15.489,
+                10.548,
+                15.491
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.733,
+                31.489,
+                10.755,
+                31.493
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.845,
+                27.709,
+                10.872,
+                27.711
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.953,
+                23.389,
+                10.98,
+                23.391
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.98,
+                13.043,
+                10.989,
+                13.066
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.057,
+                17.137,
+                11.079,
+                17.147
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.165,
+                5.029,
+                11.187,
+                5.033
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.381,
+                5.797,
+                11.403,
+                5.807
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.489,
+                27.367,
+                11.511,
+                27.371
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.492,
+                30.096,
+                11.511,
+                30.107
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.709,
+                5.769,
+                11.736,
+                5.771
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.709,
+                41.749,
+                11.736,
+                41.751
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.813,
+                11.737,
+                11.835,
+                11.747
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.813,
+                12.277,
+                11.835,
+                12.287
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.461,
+                27.673,
+                12.483,
+                27.683
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.677,
+                13.093,
+                12.699,
+                13.103
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.785,
+                2.293,
+                12.807,
+                2.303
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.785,
+                4.453,
+                12.807,
+                4.463
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.789,
+                41.949,
+                12.816,
+                41.951
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.221,
+                23.589,
+                13.248,
+                23.591
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.221,
+                33.309,
+                13.248,
+                33.311
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.329,
+                24.469,
+                13.356,
+                24.471
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.433,
+                30.373,
+                13.455,
+                30.383
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.757,
+                29.017,
+                13.779,
+                29.027
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.865,
+                27.397,
+                13.887,
+                27.407
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.297,
+                25.777,
+                14.319,
+                25.787
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.513,
+                19.573,
+                14.535,
+                19.583
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.517,
+                35.809,
+                14.544,
+                35.811
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.837,
+                27.673,
+                14.859,
+                27.683
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.053,
+                41.713,
+                15.075,
+                41.723
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.057,
+                30.949,
+                15.084,
+                30.951
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.273,
+                26.289,
+                15.3,
+                26.291
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.485,
+                2.557,
+                15.507,
+                2.567
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.485,
+                18.217,
+                15.507,
+                18.227
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.593,
+                5.533,
+                15.615,
+                5.543
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.593,
+                27.169,
+                15.615,
+                27.173
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.593,
+                38.197,
+                15.615,
+                38.207
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.701,
+                18.529,
+                15.723,
+                18.533
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.701,
+                21.457,
+                15.723,
+                21.467
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.921,
+                34.729,
+                15.948,
+                34.731
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                16.029,
+                24.469,
+                16.056,
+                24.471
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                16.133,
+                29.017,
+                16.155,
+                29.027
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                16.241,
+                23.893,
+                16.263,
+                23.903
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                16.457,
+                42.517,
+                16.479,
+                42.527
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                16.565,
+                23.077,
+                16.587,
+                23.087
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                16.889,
+                38.737,
+                16.911,
+                38.747
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.109,
+                7.389,
+                17.136,
+                7.391
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.433,
+                22.509,
+                17.46,
+                22.511
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.433,
+                27.909,
+                17.46,
+                27.911
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.645,
+                11.473,
+                17.667,
+                11.483
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.649,
+                14.209,
+                17.676,
+                14.211
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.649,
+                23.589,
+                17.676,
+                23.591
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.753,
+                37.393,
+                17.775,
+                37.403
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.865,
+                29.329,
+                17.892,
+                29.331
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.072,
+                22.309,
+                18.099,
+                22.311
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.077,
+                6.337,
+                18.099,
+                6.347
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.185,
+                33.877,
+                18.207,
+                33.887
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.189,
+                42.289,
+                18.216,
+                42.291
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.293,
+                39.277,
+                18.315,
+                39.287
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.405,
+                6.109,
+                18.432,
+                6.111
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.405,
+                19.069,
+                18.432,
+                19.071
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.837,
+                30.069,
+                18.864,
+                30.071
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.265,
+                40.633,
+                19.287,
+                40.643
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.373,
+                28.477,
+                19.395,
+                28.487
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.377,
+                16.029,
+                19.404,
+                16.031
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.485,
+                11.169,
+                19.512,
+                11.171
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.589,
+                4.993,
+                19.611,
+                5.003
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.8,
+                13.293,
+                19.827,
+                13.295
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.809,
+                31.149,
+                19.836,
+                31.151
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.809,
+                37.429,
+                19.836,
+                37.431
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                20.232,
+                26.089,
+                20.259,
+                26.091
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                20.237,
+                3.373,
+                20.259,
+                3.383
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                20.345,
+                33.877,
+                20.367,
+                33.887
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                20.561,
+                39.553,
+                20.583,
+                39.563
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                20.885,
+                7.693,
+                20.907,
+                7.703
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                20.885,
+                37.117,
+                20.907,
+                37.127
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.425,
+                2.557,
+                21.447,
+                2.567
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.425,
+                27.937,
+                21.447,
+                27.947
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.425,
+                34.957,
+                21.447,
+                34.967
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.744,
+                30.609,
+                21.771,
+                30.611
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.753,
+                21.429,
+                21.78,
+                21.431
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.753,
+                37.429,
+                21.78,
+                37.431
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.861,
+                16.369,
+                21.888,
+                16.371
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.861,
+                42.289,
+                21.888,
+                42.291
+              ],
+              "router_fill": false,
+              "via_pad": true
+            }
+          ],
+          "markers_truncated": false,
+          "router_fill": 0,
+          "rule": "M1.S.4",
+          "threshold_nm": 31.0,
+          "via_pads": 104,
+          "violations": 104
+        },
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                18.328,
+                14.436,
+                18.356,
+                14.454
+              ],
+              "router_fill": false,
+              "via_pad": false
+            }
+          ],
+          "markers_truncated": false,
+          "router_fill": 0,
+          "rule": "M1.S.5",
+          "threshold_nm": 31.0,
+          "via_pads": 0,
+          "violations": 1
+        }
+      ],
+      "status": "violations",
+      "via_pad_violations": 104,
+      "violations": 153
+    }
   },
   "warnings": [],
   "wirelength_um": 13052,
-  "worst_hold_slack_ns": null,
-  "worst_setup_slack_ns": null,
+  "worst_hold_slack_ns": 0.05125,
+  "worst_setup_slack_ns": 0.24515,
   "worst_slack_ns": 0.24515
 }

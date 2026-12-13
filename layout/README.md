@@ -67,10 +67,14 @@ or a route layer deleted as negative controls), so run it in the klt tool interp
 - **What is not**: no tap or bulk tie (NMOS body is klt's synthesized `vsubs`, PMOS body the well net; the
   LVS requests use klt's `finfet_bulk` comparison-side policy, which klt reports as a warning), no
   well-to-VDD contact, no sizing. Cell dimensions are a placement choice, not tuned. The drawn cells are not connected to the slice in the column.
-- **DRC (#64)**: the four cells run clean (0 violations) against the packaged ASAP7 deck, klt 0.8.0, 263-id
-  expectation file, nothing waived (`verification/drc/components.r2.drc.run-record.json`). That is a rule check on
-  these cells standing alone, not a column-level or LVS claim; the deck does not check `Pad`, and 67 rules are
-  listed `unmodeled_rules` in the run's `coverage` block.
+- **DRC (#64, #394)**: the four cells originally ran clean (0 violations) against the klt 0.8.0 packaged ASAP7 deck
+  (263-id expectation file, `verification/drc/components.r2.drc.run-record.json`), where `V1.M1.EN.1` was unmodeled;
+  on the klt 0.10.0 deck (`r13`), every drawn V1 cut was flagged (56 / 120 / 21 / 16). `gen_cells_gds.py` now extends
+  each channel M1 vertical by `V1_M1_ENDCAP = 2` nm past its V1 cut at the track end, and all four cells again grade
+  **0 violations (`status: clean`)** on the pinned klt 0.10.0 packaged deck (272-id expectation file, nothing waived,
+  `verification/drc/{tx,rx,tx_clk,rx_clk}_cell.r14.envelope.json`). That is a rule check on these cells standing alone,
+  not a column-level or LVS claim; the deck does not check `Pad`, and 62 rules are listed `unmodeled_rules` in the
+  0.10.0 run's `coverage` block.
 - **Budget**: `--report` prints each cell's bounding box against the spec section 4 lane-cell rows
   (45 x 90 um target, 55 x 110 um fallback). Those are geometric bounding-box areas only; the
   routed-slice share from the sibling P&R issue (#33) is not included. No sizing, rate or

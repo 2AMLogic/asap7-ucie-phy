@@ -61,6 +61,25 @@ def well_ok(ly, cell):
     return not pchan.is_empty() and pchan.not_inside(well).is_empty()
 
 
+def v1_m1_enclosure_ok(ly, cell):
+    m1 = db.Region(cell.begin_shapes_rec(ly.find_layer(*g.M1))).merged()
+    v1 = db.Region(cell.begin_shapes_rec(ly.find_layer(*g.V1)))
+    if v1.is_empty():
+        return False
+    en_big, en_small = 5 * g.NM, 2 * g.NM
+    for poly in v1.each():
+        b = poly.bbox()
+        candidates = (
+            db.Box(b.left - en_big, b.bottom, b.right + en_small, b.top),
+            db.Box(b.left - en_small, b.bottom, b.right + en_big, b.top),
+            db.Box(b.left, b.bottom - en_big, b.right, b.top + en_small),
+            db.Box(b.left, b.bottom - en_small, b.right, b.top + en_big),
+        )
+        if not any(db.Region(c).not_inside(m1).is_empty() for c in candidates):
+            return False
+    return True
+
+
 def main():
     ok = True
 
@@ -79,6 +98,7 @@ def main():
         expect(name + " one fin line per fin", cell.shapes(ly.find_layer(*g.FIN)).size() == nfin)
         expect(name + " one top cell", len(ly.top_cells()) == 1)
         expect(name + " well encloses every PMOS channel", well_ok(ly, cell))
+        expect(name + " every V1 has 5/2 nm opposite-side M1 enclosure", v1_m1_enclosure_ok(ly, cell))
         expect(name + " extracts to the netlist's devices and nets", extract(ly, name) == expected(name))
         expect(name + " no well: extraction refused", extract(without(path, name, g.WELL), name) is None)
         for lay, what in ((g.M2, "M2 track"), (g.V1, "V1"), (g.V0, "V0"), (g.LIG, "LIG"), (g.SDT, "SDT")):

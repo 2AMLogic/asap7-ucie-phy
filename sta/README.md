@@ -194,3 +194,17 @@ unchanged; zero instances of the excluded masters appear in the `FLAGMOD = 1` ne
   `check.sh` and the attestation checks pass again. r9 stays the adopted record
   (`regen.py --check-input` targets it); r10's netlist is not the committed one, as with r6.
 - 5.digital stays `unmet` and is not re-cited.
+
+## Issue #394: post-route STA r4 on the klt 0.10.0 re-routed slice (2026-12-13)
+
+Re-routing `layout/pnr/slice.pnr.json` at the klt 0.10.0 pin (with `"post_route_sdf_time_unit": "1ns"`) kept the
+routed DEF (`86e61cc4...`) and post-route netlist (`cd4fe2e6...`) byte-identical while updating the extracted SPEF
+(all 2,711 `*D_NET` blocks emitted, up from 2,519 at 0.9.2).
+
+- **`slice.sta.routed.r4.report.json`**: post-route successor to r3 (`klt sta sta/slice.sta.routed.json` at the
+  0.10.0 pin, 0.5 ns constraint, tt/ss/ff). Setup slack +0.24001 / +0.09432 / +0.30436 ns and hold slack +0.05157 /
+  +0.07469 / +0.03454 ns — **0 setup / 0 hold violations at tt / ss / ff**. Fmax 3846.25 / 2465.0 / 5111.49 MHz.
+  `spef_annotation.annotation_complete: true` (2,711 of 2,711 design nets annotated; 64 partially unannotated driver
+  pins and 15 floating clock-load drivers reported). The 0.5 ns constraint is still the P&R constraint (not the
+  0.25 ns section 2 target clock) and clock uncertainty remains unapplied (klayout-tools#4240), so the rate row stays
+  open. Pre-route `slice.sta.r9.report.json` is unchanged (`design/netlist/slice_asap7.v` did not change).
