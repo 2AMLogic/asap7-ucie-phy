@@ -227,13 +227,7 @@ def _historical_signature(repo_root: Path, tag: str) -> dict[str, object]:
         for m in rep["mismatches"]
         if m.get("category") == "hints.rejected"
     }
-    split_names = sorted(
-        {
-            (m.get("net") or {}).get("layout")
-            for m in rep["mismatches"]
-            if m.get("category") == "net.split"
-        }
-    )
+    splits = [m["net"] for m in rep["mismatches"] if m.get("category") == "net.split"]
     merged_des = sum(
         1
         for m in rep["mismatches"]
@@ -250,11 +244,23 @@ def _historical_signature(repo_root: Path, tag: str) -> dict[str, object]:
         "hints_rejected_all_rx_a_or_rx_b": bool(hr)
         and all(p.startswith(("RX_A[", "RX_B[")) for p in hr),
         "net_merged_des_word_count": merged_des,
-        "net_split_count": sum(
-            1 for m in rep["mismatches"] if m.get("category") == "net.split"
-        ),
-        "net_split_unique_layout_names": split_names,
+        "net_split_count": len(splits),
+        "net_split_unique_layout_names": sorted({net["layout"] for net in splits}),
+        "net_split_unique_layout_ids": sorted({net["layout_id"] for net in splits if "layout_id" in net}),
     }
+
+
+# Input digests recorded at measurement time, shared by the seven probe rows.
+MEASURED_LAYOUT = "e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46"
+MEASURED_VERILOG = "cd4fe2e6e22aa562545a85d0bf6155f7cc1cbfda36a75e3cd3b18905b2552c06"
+MEASURED_SCRATCH = "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49"
+R22_DEF = "86e61cc4d67d8ab225458625d3c678dfbe8196892873e8c2e47d859527a21b64"
+R21_REPORT = "40b78d95ddd5347ff6ef59d20d9a8f0671b87c49485bfc62a092492df6450231"
+
+
+def require_digest(label: str, actual: str, expected: str) -> None:
+    if actual != expected:
+        raise ValueError(f"r22 {label} SHA-256 mismatch: expected {expected}, got {actual}")
 
 
 SCRATCH_DIAGNOSTIC_PROBES = [
@@ -263,7 +269,7 @@ SCRATCH_DIAGNOSTIC_PROBES = [
         "klt_version": "0.10.0",
         "klayout_version": "0.30.12",
         "reference": "layout/slice_routed.v (committed, unpatched)",
-        "reference_sha256": "cd4fe2e6e22aa562545a85d0bf6155f7cc1cbfda36a75e3cd3b18905b2552c06",
+        "reference_sha256": MEASURED_VERILOG,
         "finfet_bulk": {"nmos": "VSS", "pmos": "VDD"},
         "normalize_stacks": False,
         "status": "mismatch",
@@ -280,7 +286,7 @@ SCRATCH_DIAGNOSTIC_PROBES = [
         "klt_version": "0.10.0",
         "klayout_version": "0.30.12",
         "reference": "layout/slice_routed.v (committed, unpatched)",
-        "reference_sha256": "cd4fe2e6e22aa562545a85d0bf6155f7cc1cbfda36a75e3cd3b18905b2552c06",
+        "reference_sha256": MEASURED_VERILOG,
         "finfet_bulk": {"nmos": "VSS"},
         "normalize_stacks": True,
         "status": "mismatch",
@@ -297,7 +303,7 @@ SCRATCH_DIAGNOSTIC_PROBES = [
         "klt_version": "0.9.2",
         "klayout_version": "0.30.12",
         "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
-        "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+        "reference_sha256": MEASURED_SCRATCH,
         "finfet_bulk": {"nmos": "VSS", "pmos": "VDD"},
         "normalize_stacks": None,
         "status": "mismatch",
@@ -314,7 +320,7 @@ SCRATCH_DIAGNOSTIC_PROBES = [
         "klt_version": "0.10.0",
         "klayout_version": "0.30.12",
         "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
-        "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+        "reference_sha256": MEASURED_SCRATCH,
         "finfet_bulk": {"nmos": "VSS", "pmos": "VDD"},
         "normalize_stacks": False,
         "status": "mismatch",
@@ -331,7 +337,7 @@ SCRATCH_DIAGNOSTIC_PROBES = [
         "klt_version": "0.10.0",
         "klayout_version": "0.30.12",
         "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
-        "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+        "reference_sha256": MEASURED_SCRATCH,
         "finfet_bulk": {"nmos": "VSS"},
         "normalize_stacks": False,
         "status": "mismatch",
@@ -348,7 +354,7 @@ SCRATCH_DIAGNOSTIC_PROBES = [
         "klt_version": "0.10.0",
         "klayout_version": "0.30.12",
         "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
-        "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+        "reference_sha256": MEASURED_SCRATCH,
         "finfet_bulk": {"nmos": "VSS", "pmos": "VDD"},
         "normalize_stacks": True,
         "status": "match",
@@ -365,7 +371,7 @@ SCRATCH_DIAGNOSTIC_PROBES = [
         "klt_version": "0.10.0",
         "klayout_version": "0.30.12",
         "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
-        "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+        "reference_sha256": MEASURED_SCRATCH,
         "finfet_bulk": {"nmos": "VSS"},
         "normalize_stacks": True,
         "status": "match",
@@ -380,22 +386,40 @@ SCRATCH_DIAGNOSTIC_PROBES = [
 ]
 
 
+def measured_probes(layout_sha: str, verilog_sha: str, scratch_sha: str) -> list[dict]:
+    require_digest("GDS", layout_sha, MEASURED_LAYOUT)
+    require_digest("unpatched reference", verilog_sha, MEASURED_VERILOG)
+    require_digest("scratch reference", scratch_sha, MEASURED_SCRATCH)
+    return [{**probe, "layout_sha256": MEASURED_LAYOUT} for probe in SCRATCH_DIAGNOSTIC_PROBES]
+
+
 def build_census(repo_root: Path) -> dict[str, object]:
     def_path = repo_root / "layout" / "slice_routed.def"
     v_path = repo_root / "layout" / "slice_routed.v"
     gds_path = repo_root / "layout" / "slice_routed.gds"
     r21_path = repo_root / "evidence" / "item4-lvs" / "slice_routed.r21.report.json"
 
-    def_text = def_path.read_text()
-    v_text = v_path.read_text()
-    r21 = json.loads(r21_path.read_text())
+    def_bytes = def_path.read_bytes()
+    v_bytes = v_path.read_bytes()
+    report_bytes = r21_path.read_bytes()
+    layout_sha = _sha256_file(gds_path)
+    verilog_sha = hashlib.sha256(v_bytes).hexdigest()
+    def_sha = hashlib.sha256(def_bytes).hexdigest()
+    report_sha = hashlib.sha256(report_bytes).hexdigest()
+    require_digest("r21 report", report_sha, R21_REPORT)
+    r21 = json.loads(report_bytes)
+    def_text = def_bytes.decode("utf-8")
+    v_text = v_bytes.decode("utf-8")
 
     pins = parse_def_pins(def_text)
     aliases = aliased_def_pins(pins)
     audit = audit_verilog_bindings(v_text, aliases)
-    xcheck = crosscheck_lvs_report(r21, audit["dropped"])
     scratch_ref = emit_scratch_reference(v_text, aliases)
     scratch_sha = hashlib.sha256(scratch_ref.encode("utf-8")).hexdigest()
+
+    probes = measured_probes(layout_sha, verilog_sha, scratch_sha)
+    require_digest("DEF", def_sha, R22_DEF)
+    xcheck = crosscheck_lvs_report(r21, audit["dropped"])
 
     if len(pins) != 268:
         raise ValueError(f"expected 268 DEF pins (266 signal + VDD/VSS), got {len(pins)}")
@@ -436,10 +460,10 @@ def build_census(repo_root: Path) -> dict[str, object]:
             "evidence/item4-lvs/slice_routed.r21.report.json",
         ],
         "input_sha256": {
-            "layout/slice_routed.gds": _sha256_file(gds_path),
-            "layout/slice_routed.def": _sha256_file(def_path),
-            "layout/slice_routed.v": _sha256_file(v_path),
-            "evidence/item4-lvs/slice_routed.r21.report.json": _sha256_file(r21_path),
+            "layout/slice_routed.gds": layout_sha,
+            "layout/slice_routed.def": def_sha,
+            "layout/slice_routed.v": verilog_sha,
+            "evidence/item4-lvs/slice_routed.r21.report.json": report_sha,
         },
         "def_pins": {
             "total": len(pins),
@@ -489,7 +513,7 @@ def build_census(repo_root: Path) -> dict[str, object]:
                 "of record. Reproducing the probes below requires a scratch copy and PDK_ROOT."
             ),
         },
-        "scratch_diagnostic_probes": SCRATCH_DIAGNOSTIC_PROBES,
+        "scratch_diagnostic_probes": probes,
         "self_checks_passed": 6,
     }
 
@@ -509,7 +533,10 @@ def main(argv: list[str] | None = None) -> int:
         args.emit_scratch_reference.write_text(rendered, encoding="utf-8")
         return 0
 
-    census = build_census(args.repo)
+    try:
+        census = build_census(args.repo)
+    except ValueError as exc:
+        ap.exit(1, f"{exc}\n")
     rendered = json.dumps(census, indent=1, sort_keys=True) + "\n"
     if args.output is not None:
         args.output.write_text(rendered, encoding="utf-8")

@@ -2,9 +2,10 @@
 import hashlib
 import importlib.util
 import json
-import os
 import sys
+import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -27,12 +28,61 @@ def check(name, cond, detail=""):
     return bool(cond)
 
 
-def raises_value_error(fn):
+def raises_value_error(fn, message=""):
     try:
         fn()
-    except ValueError:
-        return True
+    except ValueError as exc:
+        return message in str(exc)
     return False
+
+
+def check_history(mod, repo):
+    evidence = repo / "evidence" / "item4-lvs"
+    census = json.loads((evidence / "slice_routed.r22.portalias.json").read_bytes())
+    report_bytes = (evidence / "slice_routed.r21.report.json").read_bytes()
+    r21 = json.loads(report_bytes)
+    environment = r21["environment"]
+    aliases = [
+        {"pin": f"rx_{bank}[{bit}]", "net": f"des_word[{2 * bit + offset}]"}
+        for bit in range(32) for offset, bank in enumerate(("a", "b"))
+    ]
+    ok = check(
+        "r22 pins the original r21 report, GDS, DEF and Verilog",
+        census["input_sha256"] == {
+            "layout/slice_routed.gds": environment["layout_sha256"],
+            "layout/slice_routed.v": environment["reference_sha256"],
+            "layout/slice_routed.def": mod.R22_DEF,
+            "evidence/item4-lvs/slice_routed.r21.report.json": hashlib.sha256(report_bytes).hexdigest(),
+        } and hashlib.sha256(report_bytes).hexdigest() == mod.R21_REPORT,
+    )
+    pins = census["def_pins"]
+    audit = census["verilog_audit"]
+    ok &= check(
+        "r22 records 64 dropped bindings over 512 loads on the original netlist",
+        pins["total"] == 268 and pins["signal"] == 266
+        and pins["aliased_pin_ne_net"] == audit["dropped_count"] == 64
+        and audit["assign_count"] == 0 and audit["total_aliased_net_loads"] == 512,
+    )
+    ok &= check(
+        "r21 cross-check reproduces from the 64 historical DEF bindings",
+        mod.crosscheck_lvs_report(r21, aliases) == census["r21_crosscheck"],
+    )
+    history = [mod._historical_signature(repo, f"r{rev}") for rev in range(17, 22)]
+    ok &= check(
+        "r17-r21 net deltas, splits and reported layout IDs match the record",
+        history == census["historical_signature"] and [
+            (row["nets"]["reference"] - row["nets"]["layout"],
+             row["net_split_count"], row["net_split_unique_layout_ids"])
+            for row in history
+        ] == [(-122, 1328, [])] * 3 + [(64, 958, []), (64, 958, [2711])],
+    )
+    layout_sha = environment["layout_sha256"]
+    verilog_sha = environment["reference_sha256"]
+    scratch_sha = census["scratch_reference"]["sha256"]
+    probes = mod.measured_probes(layout_sha, verilog_sha, scratch_sha)
+    ok &= check("all seven measured probes match the historical record",
+                len(probes) == 7 and probes == census["scratch_diagnostic_probes"])
+    return ok
 
 
 def main() -> int:
@@ -160,44 +210,44 @@ endmodule
         raises_value_error(lambda: mod.crosscheck_lvs_report(bad_surplus, aliases)),
     )
 
-    census = mod.build_census(REPO)
-    ok &= check(
-        "committed DEF/Verilog census pins 268 DEF pins (266 signal) and 64 dropped aliases",
-        census["def_pins"]["total"] == 268
-        and census["def_pins"]["signal"] == 266
-        and census["def_pins"]["power_ground"] == 2
-        and census["def_pins"]["aliased_pin_ne_net"] == 64
-        and census["verilog_audit"]["dropped_count"] == 64
-        and census["verilog_audit"]["assign_count"] == 0,
-    )
-    ok &= check(
-        "committed r21 cross-check pins 64 hints.rejected and +64 net surplus",
-        census["r21_crosscheck"]["hints_rejected_count"] == 64
-        and census["r21_crosscheck"]["hints_rejected_exact_match"]
-        and census["r21_crosscheck"]["reference_net_surplus"] == 64
-        and census["r21_crosscheck"]["net_split_count"] == 958
-        and census["r21_crosscheck"]["net_split_unique_layout_ids"] == [2711],
-    )
-    scratch_ref = mod.emit_scratch_reference(
-        (REPO / "layout" / "slice_routed.v").read_text(),
-        mod.aliased_def_pins(mod.parse_def_pins((REPO / "layout" / "slice_routed.def").read_text())),
-    )
-    scratch_sha = hashlib.sha256(scratch_ref.encode("utf-8")).hexdigest()
-    ok &= check(
-        "deterministic scratch reference reproduces pinned diagnostic sha256",
-        scratch_sha == census["scratch_reference"]["sha256"],
-        f"got {scratch_sha}",
-    )
+    # Exercise the item-10 historical checks in a checkout whose live netlist
+    # already contains the repair. Only the revisioned evidence is shared.
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp)
+        (repo / "evidence").symlink_to(REPO / "evidence", target_is_directory=True)
+        layout = repo / "layout"
+        layout.mkdir()
+        verilog = layout / "slice_routed.v"
+        verilog.write_text(repaired_v)
+        ok &= check_history(mod, repo)
 
-    committed_json = HERE / "slice_routed.r22.portalias.json"
-    if committed_json.is_file():
-        recorded = json.loads(committed_json.read_text())
-        ok &= check(
-            "committed slice_routed.r22.portalias.json matches fresh build_census()",
-            recorded == census,
-        )
-    else:
-        ok &= check("committed slice_routed.r22.portalias.json exists", False)
+        # Pin the small fixture's original bytes, then change one input at a
+        # time. Exercise the generator that would publish the measurements.
+        design = layout / "slice_routed.def"
+        gds = layout / "slice_routed.gds"
+        design.write_text(sample_def)
+        gds.write_bytes(b"fixture layout")
+        verilog.write_text(dropped_v)
+        swapped_def = sample_def.replace("NET bus_w[0]", "NET swap").replace(
+            "NET bus_w[1]", "NET bus_w[0]").replace("NET swap", "NET bus_w[1]")
+        with patch.multiple(
+            mod,
+            MEASURED_LAYOUT=hashlib.sha256(gds.read_bytes()).hexdigest(),
+            MEASURED_VERILOG=hashlib.sha256(verilog.read_bytes()).hexdigest(),
+            MEASURED_SCRATCH=hashlib.sha256(repaired_v.encode()).hexdigest(),
+        ):
+            for path, changed, expected in [
+                (design, swapped_def.encode(), "scratch reference"),
+                (gds, b"other layout", "GDS"),
+                (verilog, repaired_v.encode(), "unpatched reference"),
+            ]:
+                original = path.read_bytes()
+                path.write_bytes(changed)
+                ok &= check(
+                    f"census rejects changed {expected} before publishing probes",
+                    raises_value_error(lambda: mod.build_census(repo), f"r22 {expected} SHA-256 mismatch"),
+                )
+                path.write_bytes(original)
 
     return 0 if ok else 1
 
