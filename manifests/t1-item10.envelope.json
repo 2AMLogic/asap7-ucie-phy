@@ -45,7 +45,7 @@
         "role": "hygiene",
         "path": "spec/asap7-bringup.md",
         "passed": true,
-        "content_hash": "sha256:694c57eba6cf8578d7b3f463d8bd8b562508b78410eea6053ddc4f3f89747b66"
+        "content_hash": "sha256:9bdd6e15763536880641260bc2900df22c385c20a7d94edb3c3a97e157cf463b"
       },
       {
         "check": "present",

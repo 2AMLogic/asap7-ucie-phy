@@ -373,7 +373,6 @@
   "sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49"
  },
  "script": "evidence/item4-lvs/slice_routed.r22.portalias.py",
- "self_checks_passed": 6,
  "upstream_issue": "2AMLogic/klayout-tools#9892",
  "verilog_audit": {
   "assign_count": 0,

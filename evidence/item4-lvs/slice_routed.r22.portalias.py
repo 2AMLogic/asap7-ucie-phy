@@ -514,7 +514,6 @@ def build_census(repo_root: Path) -> dict[str, object]:
             ),
         },
         "scratch_diagnostic_probes": probes,
-        "self_checks_passed": 6,
     }
 
 
