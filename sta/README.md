@@ -208,3 +208,27 @@ routed DEF (`86e61cc4...`) and post-route netlist (`cd4fe2e6...`) byte-identical
   pins and 15 floating clock-load drivers reported). The 0.5 ns constraint is still the P&R constraint (not the
   0.25 ns section 2 target clock) and clock uncertainty remains unapplied (klayout-tools#4240), so the rate row stays
   open. Pre-route `slice.sta.r9.report.json` is unchanged (`design/netlist/slice_asap7.v` did not change).
+
+## Issue #20 / decision 0016: pre-route STA r12 and post-route STA r5 on the 38-excluded, feedthrough-inlined slice (2026-12-13)
+
+Extending `design/synth/slice.synth.json` `constraints.dont_use` from 27 to 38 masters (adding klt 0.10.0's 11
+`series-order-port-swap` `KNOWN_UNSUPPORTED_ASAP7_CELLS` masters) regenerated `design/netlist/slice_asap7.v`
+(`7a1f4342...`, 2,507 instances, 0 instances of all 38 excluded masters); expanding `lane_rx_des` in
+`layout/pnr/regen.py`'s scratch staging netlist (with Yosys formal equivalence proven) regenerated the routed
+DEF (`f9e5ad11...`) and post-route SPEF (`97fe8374...`).
+
+- **`slice.sta.r12.report.json`**: pre-route successor to r9 (`sta/regen.py --report slice.sta.r12.report.json`,
+  same `slice.sta.json` request, `netlist_estimate`, 0.25 ns target clock, pinned klt 0.10.0). Setup slack
+  tt +0.04056 / ss −0.07696 / ff +0.09052 ns (0 / 157 / 0 setup violations — **ss still fails**, so the rate row
+  stays open); hold +0.05125 / +0.0742 / +0.03431 ns (0 violations everywhere); Fmax 4774.65 / 3058.47 /
+  6270.45 MHz; power 0.8452 / 0.6681 / 1.082 mW (default-activity netlist estimate). Adopted as `CURRENT_RECORD`
+  in `sta/regen.py` (`--check-input` targets it); r9–r11 stay as history.
+- **`slice.sta.routed.r5.report.json`**: post-route successor to r4 (`klt sta sta/slice.sta.routed.json` at the
+  0.10.0 pin, 0.5 ns P&R constraint, tt/ss/ff). Setup slack +0.23909 / +0.09814 / +0.30241 ns and hold slack
+  +0.05195 / +0.07528 / +0.03478 ns — **0 setup / 0 hold violations at tt / ss / ff**. Fmax 3832.79 / 2488.45 /
+  5061.0 MHz; power 0.6522 / 0.5131 / 0.8403 mW. `spef_annotation.annotation_complete: true` (2,714 of 2,714
+  design nets annotated; **`partially_unannotated_driver_count: 0`**, down from 64 in r4 because the 64 RX port
+  aliases no longer split across `lane_rx_des`; 15 floating clock-load drivers remain). The 0.5 ns constraint is
+  still the P&R constraint (not the 0.25 ns section 2 target clock) and clock uncertainty remains unapplied
+  (klayout-tools#4240), so the rate row stays open.
+

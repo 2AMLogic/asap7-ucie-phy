@@ -12,7 +12,7 @@ FinFET node for research and teaching; no fab manufactures it. This block is
 this repo is a tool result against a predictive model — there is no silicon,
 no shuttle and no measurement at the end of the ladder.
 
-**Status: spec ratified, ASAP7 brought up, lane RTL and its testbench in place, the drawn TX/RX cells and the lane column committed as layout, pad-centre checker in place.** DRC is not done (T1 item 3, `unmet` / `no_evidence` on both partitions); LVS is `met` on the analog partition only (item 4 — the digital partition is `unmet` / `check_failed`); post-route STA is not done (item 7, `unmet` / `no_evidence` on both partitions). The committed T1 verdict reports each item as `met` or `unmet` (see "T1 evidence"); this is not a claim of any tier.
+**Status: spec ratified, ASAP7 brought up, lane RTL and its testbench in place, the drawn TX/RX cells and the lane column committed as layout, pad-centre checker in place, and LVS clean on both partitions.** DRC is not done (T1 item 3, `unmet` / `no_evidence` on both partitions); LVS is `met` on both the analog and digital partitions (item 4, `power_connectivity.status: match`); post-route STA is not done (item 7, `unmet` / `no_evidence` on both partitions). The committed T1 verdict reports each item as `met` or `unmet` (see "T1 evidence"); this is not a claim of any tier.
 
 **Built agent-native.** Every specification, decision record, testbench, and
 line of documentation here is produced by AI agents working from a ratified
@@ -98,11 +98,9 @@ verified → lane cell DRC/LVS-clean → lane column placed against the bump map
 ASAP7 brought up, spec ratified, and the drawn cells and the lane column
 committed as layout (item 2 "Layout", `met` on both partitions).** No rung
 beyond that is claimed: "lane RTL verified" rests on item 5, `unmet` on both
-partitions (`no_evidence` analog, `check_failed` digital); the two
-DRC/LVS-clean rungs rest on item 3, `unmet` / `no_evidence` on both
-partitions, and item 4, `met` on the analog partition only with the digital
-partition `unmet` / `check_failed`; and post-route STA closure is item 7,
-`unmet` / `no_evidence` on both. There is no silicon rung.
+partitions (`no_evidence` analog, `check_failed` digital); the two DRC/LVS-clean rungs rest on item 3, `unmet` / `no_evidence` on both
+partitions, and item 4, `met` on both the analog and digital partitions;
+and post-route STA closure is item 7, `unmet` / `no_evidence` on both. There is no silicon rung.
 
 ## On UCIe, and what may be said
 
@@ -118,8 +116,8 @@ The block's T1 evidence state is machine-readable. The block manifest
 ([`manifests/asap7-ucie-phy.json`](manifests/asap7-ucie-phy.json)) cites the
 evidence; the verdict of record
 ([`manifests/asap7-ucie-phy.signoff.json`](manifests/asap7-ucie-phy.signoff.json))
-is the committed output of `klt signoff` against it. It grades 11 of the 22 T1 rows `met`
-(`t1_met_count: 11`) and the tier is `null`. The per-item table comes from the tool:
+is the committed output of `klt signoff` against it. It grades 12 of the 22 T1 rows `met`
+(`t1_met_count: 12`) and the tier is `null`. The per-item table comes from the tool:
 `klt signoff --manifest manifests/asap7-ucie-phy.json --format text` prints one
 graded line per row with its reason and citation (exit 3 is the grading status, not an error). CI
 re-checks the verdict against the manifest
