@@ -1,0 +1,97 @@
+{
+ "schema_version": 1,
+ "kind": "layout-stream-inventory",
+ "description": "Layout-stream inventory for issue #394. Combines the four drawn TX/RX cells with 2 nm M1 end-cap extensions past every V1 cut (V1.M1.EN.1 cleared to 0 across all four cells on the klt 0.10.0 packaged deck) and the slice re-routed at the klt 0.10.0 pin (merge-time power_stack_repair and via_pad_trim applied; DEF and post-route netlist byte-identical to r13; post-route SDF exported in 1ns). The stream hashes cover the assembled column and each input GDS.",
+ "assembled": {
+  "path": "layout/lane_column.gds",
+  "generator": "python3 layout/assemble_column.py",
+  "check": [
+   "python3",
+   "layout/assemble_column.py",
+   "--check"
+  ],
+  "top": "lane_column",
+  "lane_cells": 17,
+  "data_lanes": 16,
+  "clock_lane_index": 8,
+  "bump_pitch_um": 45,
+  "pads": 34,
+  "note": "The assembler embeds the four updated drawn cells and the klt 0.10.0 re-routed slice. Its --check reproduces the column byte for byte."
+ },
+ "pad_check": {
+  "record": "layout/pad_check_record.json",
+  "argv": [
+   "python3",
+   "layout/check_pads.py",
+   "--gds",
+   "layout/lane_column.gds",
+   "--top",
+   "lane_column",
+   "--map",
+   "layout/bump_map_target.csv",
+   "--out",
+   "layout/pad_check_record.json"
+  ],
+  "status": "pass",
+  "note": "The pad check on the assembled column matched all 34 pads and reproduced the committed record byte for byte."
+ },
+ "streams": [
+  {
+   "path": "layout/lane_column.gds",
+   "sha256": "sha256:adc1eb860adcaf5f813ae0f6519bec20741cab7cee606a45c31917b7b5199650"
+  },
+  {
+   "path": "layout/slice_routed.gds",
+   "sha256": "sha256:e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46"
+  },
+  {
+   "path": "layout/cells/tx_cell.gds",
+   "sha256": "sha256:ea89fcebd77d79ff7f61f61d1dcc01994c2ee510225edd8bc886cb4cf2002c71"
+  },
+  {
+   "path": "layout/cells/rx_cell.gds",
+   "sha256": "sha256:81c2721e04fa5464e36c6d8340f1c94bb2eea5df6b5ea722f91c1f2194cd0161"
+  },
+  {
+   "path": "layout/cells/tx_clk_cell.gds",
+   "sha256": "sha256:73ee863a0f9c30dd6bc4ef7f530dfacb427acd1f3d628c12f564d6d821233f0a"
+  },
+  {
+   "path": "layout/cells/rx_clk_cell.gds",
+   "sha256": "sha256:23d8954f5997111120ff0ae1bf4d68c3d36f1f13b2eca2d8251f57980316f5fb"
+  }
+ ],
+ "generator": {
+  "path": "layout/pnr/regen.py",
+  "check_input": [
+   "python3",
+   "-I",
+   "layout/pnr/regen.py",
+   "--check-input"
+  ],
+  "check": [
+   "python3",
+   "-I",
+   "layout/pnr/regen.py",
+   "--check"
+  ],
+  "report": "layout/pnr/slice.pnr.report.json",
+  "note": "Re-routed at the klt 0.10.0 pin with post_route_sdf_time_unit: 1ns; regen.py --check reproduces GDS, DEF, SPEF, netlist, and DATE-normalized SDF byte for byte."
+ },
+ "envelope": {
+  "file": "evidence/item2.r14.json",
+  "command": [
+   "klt",
+   "signoff",
+   "--attest",
+   "2",
+   "--input",
+   "layout/lane_column.gds",
+   "--generator",
+   "python3 layout/assemble_column.py",
+   "--regenerated-hash",
+   "sha256:adc1eb860adcaf5f813ae0f6519bec20741cab7cee606a45c31917b7b5199650"
+  ],
+  "note": "The klt-produced envelope the block manifest cites for item 2; this file is the companion stream inventory."
+ }
+}

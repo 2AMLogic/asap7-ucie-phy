@@ -49,6 +49,7 @@ LIG_X = (43, 73)  # nm: gate contact; 1 nm past the gate on the left, V0 lands o
 LIG_GAP = 16  # nm: gate contact to the active edge (>= 15 nm to the S/D contacts)
 SLOT = 36  # nm, M1 vertical pitch and M2 track pitch
 WIRE = 18  # nm, M1/M2/V0/V1 drawn width
+V1_M1_ENDCAP = 2  # nm, M1 extension past V1 at the track end (V1.M1.EN.1: 5 nm / 2 nm opposite sides)
 COL_PITCH = 6 * SLOT  # device pitch within a row; adjacent islands never abut
 PMOS_SHIFT = 3 * SLOT  # PMOS row offset, so no M1 vertical of either row shares an x
 RAIL_H, MARGIN, GATE_EXT, PAD_SZ, WELL_EN = 60, 54, 44, 24, 54  # nm
@@ -143,6 +144,10 @@ def draw(name):
                     box(sh[M1], x0, min(yv, ry) - WIRE // 2, x1, max(yv, ry) + WIRE // 2)
                 elif net in ty:
                     ya, yb = sorted((yv, ty[net]))
+                    if up:
+                        yb += V1_M1_ENDCAP
+                    else:
+                        ya -= V1_M1_ENDCAP
                     box(sh[M1], x0, ya - WIRE // 2, x1, yb + WIRE // 2)
                     box(sh[V1], x0, ty[net] - WIRE // 2, x1, ty[net] + WIRE // 2)
                     stubs.setdefault(net, []).append(xc)

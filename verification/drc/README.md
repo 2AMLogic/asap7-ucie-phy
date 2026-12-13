@@ -972,3 +972,63 @@ Layout results against a predictive PDK, not measurements.
 the committed request on klt >= 0.10.0 through the r8 chain), which should take the column to about 6,752 violations across 5 rules; and
 the 422-per-slice remainder upstream (documented by klt PR #9126 for `2AMLogic/klayout-tools#9122`; no fix in train). Only after all three
 does #19's clean-run evidence follow.
+
+## r14: drawn-cell V1 enclosure fix and klt 0.10.0 slice re-route (2026-12-13, issue #394)
+
+Record: `lane_column.r14.drc.run-record.json`, with `tx_cell.r14.envelope.json`, `rx_cell.r14.envelope.json`,
+`tx_clk_cell.r14.envelope.json`, `rx_clk_cell.r14.envelope.json`, `slice_routed.r14.envelope.json` (every marker serialized), and
+`lane_column.r14.envelope.json` (summary-only, `--max-violations 0`). Taken on the repo pin klt **0.10.0** (`.github/klt-version` = 0.10.0
+since PR #412), `--engine klayout`, packaged `asap7.drc` (`82a03bff...`), standalone KLayout 0.30.12 (`.github/klayout-version`), full
+**272**-id expectation set (satisfied on all six runs, `missing_names` and `unexpected_names` empty), no `--rules`, no `--waivers`, nothing
+filtered or relaxed. All six envelopes re-verify `klt drc --check`: `match`, exit 0. Earlier records r1–r13 are unedited. Still **not
+clean**; layout results against a predictive PDK, not measurements.
+
+**What changed.**
+
+1. **Part A — drawn TX/RX cells (`layout/gen_cells_gds.py`).** Each M1 vertical meeting a channel V1 cut now extends `V1_M1_ENDCAP = 2` nm
+   past the V1 cut at its track end (the wire already provides >= 64 nm >= 5 nm on the opposite side), satisfying `V1.M1.EN.1` without
+   introducing any `M1.S.*`, `M1.W.1`, or `M1.A.1` marker. All four cells regenerate deterministically (`gen_cells_gds.py --check` exit 0),
+   pass `layout/selftest_cells.py` (which now asserts the 5 nm / 2 nm opposite-side M1 enclosure on every V1 cut), grade **0 violations
+   (`status: clean`)** on the full 272-category 0.10.0 deck, and grade `status: match` (0 errors) in `klt lvs` (`tx_cell.r4`, `rx_cell.r3`,
+   `tx_clk_cell.r3`, `rx_clk_cell.r3`).
+2. **Part B — routed slice and re-assembled column (`layout/pnr/regen.py`, `layout/assemble_column.py`).** `layout/pnr/slice.pnr.json` adds
+   `"post_route_sdf_time_unit": "1ns"` (for #274) and was re-routed at the klt 0.10.0 pin. The routed DEF (`86e61cc4...`) and post-route
+   netlist (`cd4fe2e6...`) are byte-identical to pre-#394; `layout/slice_routed.gds` hashes `e1735f76...` (matching r13's scratch run byte
+   for byte); `layout/slice_routed.sdf` carries `(TIMESCALE 1ns)`; power delivery stays `complete`; `regen.py --check`, `regen.py
+   --check-input`, and `assemble_column.py --check` all exit 0; post-route STA (`sta/slice.sta.routed.r4.report.json`) closes 0 setup / 0
+   hold violations at tt/ss/ff with `annotation_complete: true` (2,711/2,711 nets); routed-slice LVS was re-taken as
+   `evidence/item4-lvs/slice_routed.r21.report.json` (28,784 == 28,784 devices, 6,020 errors — same well-tap residue).
+
+### Per-rule totals (r12 -> r13 -> r14)
+
+| Rule | Slice r12 (0.9.2) | Slice r13 (0.10.0) | Slice r14 (0.10.0) | Column r12 (0.9.2) | Column r13 (0.10.0) | Column r14 (0.10.0) | Disposition |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `V4.M4.EN.1` | 636 | 636 | **0** | 10,176 | 10,176 | **0** | Cleared by 0.10.0 `power_stack_repair` (636/636) |
+| `V4.M5.EN.2` | 12 | 12 | **0** | 192 | 192 | **0** | Cleared by 0.10.0 `power_stack_repair` (12/12) |
+| `M3.S.2` | 14 | 14 | **0** | 224 | 224 | **0** | Cleared by 0.10.0 `power_stack_repair` (80/80) |
+| `M5.W.3` | 17 | 0 | **0** | 272 | 0 | **0** | Cleared by 0.10.0 deck per-polygon `W.3` |
+| `V1.M1.EN.1` | unmodeled | 7,096 | **269** | unmodeled | 116,389 | **4,304** | Drawn cells 2,853 -> **0**; router remainder upstream (`2AMLogic/klayout-tools#9122`, closed as docs) |
+| `M1.S.2` | 16 | 16 | **1** | 256 | 256 | **16** | Router remainder upstream (`#9122`, closed as docs) |
+| `M1.S.3` | 47 | 47 | **47** | 752 | 752 | **752** | Tie-cell remainder upstream (`#9122`, closed as docs) |
+| `M1.S.4` | 109 | 109 | **104** | 1,744 | 1,744 | **1,664** | Router landing-pad remainder upstream (`#9122`, closed as docs) |
+| `M1.S.5` | 42 | 42 | **1** | 672 | 672 | **16** | Router remainder upstream (`#9122`, closed as docs) |
+| **Total** | **893 / 8** | **7,972 / 8** | **422 / 5** | **14,288 / 8** | **130,405 / 8** | **6,752 / 5** | **Not clean** |
+
+### Drawn cells (r13 -> r14, 0.10.0 deck, 272 categories)
+
+| Cell | r13 (`V1.M1.EN.1`) | r14 (total / rules) | Status | Envelope |
+|---|---:|---:|---|---|
+| `tx_cell` | 56 | **0 / 0** | `clean` | `tx_cell.r14.envelope.json` |
+| `rx_cell` | 120 | **0 / 0** | `clean` | `rx_cell.r14.envelope.json` |
+| `tx_clk_cell` | 21 | **0 / 0** | `clean` | `tx_clk_cell.r14.envelope.json` |
+| `rx_clk_cell` | 16 | **0 / 0** | `clean` | `rx_clk_cell.r14.envelope.json` |
+
+Every rule count on `layout/lane_column.gds` (`adc1eb86...`) is exactly **16 x** `layout/slice_routed.gds` (`e1735f76...`): 0 violations
+from the four drawn cells and 0 from column assembly. `coverage.unmodeled_rules` lists 62 rules and `PAD.*` (96/0) stays unchecked on the
+column.
+
+**Signoff consequence.** Items 2 (`evidence/item2.r14.json`), 4 (drawn cell LVS `tx_cell.r4` / `rx_cell.r3` / `tx_clk_cell.r3` /
+`rx_clk_cell.r3` and routed-slice LVS `slice_routed.r21`), and 8 (`manifests/evidence/item8.json`) are re-attested, the block manifest is
+re-pinned, and the verdict is regenerated (`t1_met_count: 11` unchanged). `klt signoff` item 3 stays **unmet** and no record in this
+directory is cited by the manifest: only the upstream 422-per-slice remainder separates this column from a clean run. Layout results against
+a predictive PDK, not measurements.

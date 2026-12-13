@@ -17,7 +17,7 @@
         "role": "report",
         "path": "verification/characterization-report.md",
         "passed": true,
-        "content_hash": "sha256:0bbf7d388961385a5911189457a58261ee8560bd5fafc167203da8d3ded250d3"
+        "content_hash": "sha256:b8e8d6182b268475318625d2fef4fa200b042248f054e729803a8d5948831a05"
       },
       {
         "check": "present",
@@ -29,23 +29,23 @@
       {
         "check": "present",
         "role": "evidence",
-        "path": "evidence/item2.r13.json",
+        "path": "evidence/item2.r14.json",
         "passed": true,
-        "content_hash": "sha256:8a1a1504c338f7dcafa935777aed9109c07337425b228d558f78efea3cd53e43"
+        "content_hash": "sha256:ab65b4a81533138f67276045b094d16b62e675debc6cc26210feaceffdce6066"
       },
       {
         "check": "present",
         "role": "evidence",
-        "path": "evidence/item4-lvs/slice_routed.r20.report.json",
+        "path": "evidence/item4-lvs/slice_routed.r21.report.json",
         "passed": true,
-        "content_hash": "sha256:8eaa45d923d2a2d376d19219c1484e055ba96a6f0235fe0486fde95ef4978235"
+        "content_hash": "sha256:40b78d95ddd5347ff6ef59d20d9a8f0671b87c49485bfc62a092492df6450231"
       },
       {
         "check": "present",
         "role": "evidence",
-        "path": "evidence/item4-lvs/tx_cell.r3.report.json",
+        "path": "evidence/item4-lvs/tx_cell.r4.report.json",
         "passed": true,
-        "content_hash": "sha256:ec7a60632a552542f39c89c5e776224931781a1c62d16835be86c4c5aef24530"
+        "content_hash": "sha256:cddc886fd663b819f770ef18488d2a718299eac932def175e26dd66f7c99832a"
       },
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "evidence",
         "path": "layout/pnr/slice.pnr.report.json",
         "passed": true,
-        "content_hash": "sha256:3586ea8894820f969f50d71adae3e4cc467c3fb28cb6a953027428d2af07c6af"
+        "content_hash": "sha256:94e552d241bf5960808dd91f2d5095a0d56192d4573a75e140b106473240ca49"
       },
       {
         "check": "present",
@@ -78,21 +78,21 @@
       {
         "check": "envelope",
         "role": "evidence",
-        "path": "evidence/item2.r13.json",
+        "path": "evidence/item2.r14.json",
         "kind": "generic",
         "passed": true
       },
       {
         "check": "envelope",
         "role": "evidence",
-        "path": "evidence/item4-lvs/slice_routed.r20.report.json",
+        "path": "evidence/item4-lvs/slice_routed.r21.report.json",
         "kind": "lvs",
         "passed": true
       },
       {
         "check": "envelope",
         "role": "evidence",
-        "path": "evidence/item4-lvs/tx_cell.r3.report.json",
+        "path": "evidence/item4-lvs/tx_cell.r4.report.json",
         "kind": "lvs",
         "passed": true
       },
@@ -123,7 +123,7 @@
         "row": "s1-clock-lanes",
         "envelopes": [
           "evidence/item1.r19.json",
-          "evidence/item2.r13.json"
+          "evidence/item2.r14.json"
         ],
         "passed": true
       },
@@ -133,7 +133,7 @@
         "row": "s1-data-lanes",
         "envelopes": [
           "evidence/item1.r19.json",
-          "evidence/item2.r13.json"
+          "evidence/item2.r14.json"
         ],
         "passed": true
       },
@@ -143,7 +143,7 @@
         "row": "s1-spare-lanes",
         "envelopes": [
           "evidence/item1.r19.json",
-          "evidence/item2.r13.json"
+          "evidence/item2.r14.json"
         ],
         "passed": true
       },
@@ -180,7 +180,7 @@
         "role": "spec_row",
         "row": "s3-bump-assignment",
         "envelopes": [
-          "evidence/item2.r13.json",
+          "evidence/item2.r14.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -190,7 +190,7 @@
         "role": "spec_row",
         "row": "s3-bump-pitch",
         "envelopes": [
-          "evidence/item2.r13.json",
+          "evidence/item2.r14.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -200,7 +200,7 @@
         "role": "spec_row",
         "row": "s3-bump-representation",
         "envelopes": [
-          "evidence/item2.r13.json",
+          "evidence/item2.r14.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -210,7 +210,7 @@
         "role": "spec_row",
         "row": "s3-bumps-per-lane",
         "envelopes": [
-          "evidence/item2.r13.json",
+          "evidence/item2.r14.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -220,7 +220,7 @@
         "role": "spec_row",
         "row": "s4-area-budget",
         "envelopes": [
-          "evidence/item2.r13.json",
+          "evidence/item2.r14.json",
           "layout/pnr/slice.pnr.report.json"
         ],
         "passed": true
@@ -230,7 +230,7 @@
         "role": "spec_row",
         "row": "s4-cell-height",
         "envelopes": [
-          "evidence/item2.r13.json",
+          "evidence/item2.r14.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -240,7 +240,7 @@
         "role": "spec_row",
         "row": "s4-cell-width",
         "envelopes": [
-          "evidence/item2.r13.json",
+          "evidence/item2.r14.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -251,8 +251,8 @@
         "row": "s4-drawn-cells",
         "envelopes": [
           "evidence/item1.r19.json",
-          "evidence/item2.r13.json",
-          "evidence/item4-lvs/tx_cell.r3.report.json"
+          "evidence/item2.r14.json",
+          "evidence/item4-lvs/tx_cell.r4.report.json"
         ],
         "passed": true
       },
@@ -262,8 +262,8 @@
         "row": "s4-serializer-boundary",
         "envelopes": [
           "evidence/item1.r19.json",
-          "evidence/item4-lvs/slice_routed.r20.report.json",
-          "evidence/item4-lvs/tx_cell.r3.report.json",
+          "evidence/item4-lvs/slice_routed.r21.report.json",
+          "evidence/item4-lvs/tx_cell.r4.report.json",
           "sta/slice.sta.r9.report.json"
         ],
         "passed": true
@@ -282,7 +282,7 @@
         "role": "spec_row",
         "row": "s7-drc-clean",
         "envelopes": [
-          "evidence/item2.r13.json"
+          "evidence/item2.r14.json"
         ],
         "passed": true
       },
@@ -291,8 +291,8 @@
         "role": "spec_row",
         "row": "s7-lvs",
         "envelopes": [
-          "evidence/item4-lvs/slice_routed.r20.report.json",
-          "evidence/item4-lvs/tx_cell.r3.report.json"
+          "evidence/item4-lvs/slice_routed.r21.report.json",
+          "evidence/item4-lvs/tx_cell.r4.report.json"
         ],
         "passed": true
       },
@@ -327,7 +327,7 @@
       {
         "check": "command",
         "role": "freshness",
-        "target": "evidence/item2.r13.json",
+        "target": "evidence/item2.r14.json",
         "argv": [
           "klt",
           "signoff",
@@ -338,9 +338,9 @@
           "--generator",
           "python3 layout/assemble_column.py",
           "--regenerated-hash",
-          "sha256:1f6a5b8344c97e20f81da2e808cc02470fb7d16de59b04b46de4540874b97d55",
+          "sha256:adc1eb860adcaf5f813ae0f6519bec20741cab7cee606a45c31917b7b5199650",
           "--check",
-          "evidence/item2.r13.json"
+          "evidence/item2.r14.json"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -349,12 +349,11 @@
       {
         "check": "command",
         "role": "freshness",
-        "target": "evidence/item4-lvs/slice_routed.r20.report.json",
+        "target": "evidence/item4-lvs/slice_routed.r21.report.json",
         "argv": [
-          "klt",
-          "lvs",
-          "--check",
-          "evidence/item4-lvs/slice_routed.r20.report.json"
+          "python3",
+          "-c",
+          "import json, subprocess, sys; p = subprocess.run(['klt', 'lvs', '--check', 'evidence/item4-lvs/slice_routed.r21.report.json', '--format', 'json'], capture_output=True, text=True); d = json.loads(p.stdout); checks = {c['field']: c for c in d['checks']}; ok = p.returncode in (0, 4) and all(checks[f]['match'] for f in ('environment.layout_sha256', 'environment.reference_sha256', 'provenance.deck.content_hash')) and all(c['match'] or (c['field'] == 'provenance.pin_order_sources[0].sha256' and c.get('status') == 'unverifiable' and c.get('expected') == '3e3e2548fb8f571c2e373dcbf565ecb0288e6433e803fbf06561cb16b70caf53') for c in d['checks']); sys.exit(0 if ok else 3)"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -363,12 +362,12 @@
       {
         "check": "command",
         "role": "freshness",
-        "target": "evidence/item4-lvs/tx_cell.r3.report.json",
+        "target": "evidence/item4-lvs/tx_cell.r4.report.json",
         "argv": [
           "klt",
           "lvs",
           "--check",
-          "evidence/item4-lvs/tx_cell.r3.report.json"
+          "evidence/item4-lvs/tx_cell.r4.report.json"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -506,7 +505,7 @@
         "passed": true
       }
     ],
-    "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18. Issue #72 (r11 accept fan-out split, measured and not adopted) moves the design-source inventory to item1.r12, which binds rtl/slice_accept.v, and the design-source envelope to item1.r19."
+    "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18. Issue #72 (r11 accept fan-out split, measured and not adopted) moves the design-source inventory to item1.r12, which binds rtl/slice_accept.v, and the design-source envelope to item1.r19. Issue #394 adds 2 nm M1 end-cap extensions past every drawn V1 cut (all four cells DRC-clean on klt 0.10.0) and re-routes the slice at the klt 0.10.0 pin (with post_route_sdf_time_unit: 1ns): the layout envelope advances to item2.r14, drawn-cell LVS to tx_cell.r4 / rx_cell.r3 / tx_clk_cell.r3 / rx_clk_cell.r3, routed-slice LVS to r21 (external pin_order_sources check wrapped for klayout-tools#9886), and post-route STA to r4."
   },
   "provenance": {
     "klt_version": "0.10.0",
@@ -520,7 +519,7 @@
         "path": "manifests/attest/item8.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:4cca97501b4be0f36cec5d0709e0d8ac1f80cf5f6a7f4e0318e5890d4f2093e2"
+      "content_hash": "sha256:47f20d385f4d885c86b4d2747361112e1171e82ed8080e8fcde820bc3ed0f3b9"
     }
   }
 }
