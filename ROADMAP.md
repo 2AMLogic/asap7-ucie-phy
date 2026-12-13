@@ -21,7 +21,7 @@ digital = `slice` and its submodules). Tracker: #3.
 | 4 LVS clean | met | unmet (`check_failed`) | `evidence/item4-lvs/*.r2.report.json`; #20 |
 | 5 Corner verification | unmet | unmet (`check_failed`) | `sta/slice.sta.r5.report.json`; #72 |
 | 6 Monte Carlo | unmet (declared gap) | not applicable | decisions 0006, 0008 |
-| 7 Post-layout verification | unmet | unmet | #23 |
+| 7 Post-layout verification | unmet | unmet | #274 (digital re-run) |
 | 8 Characterization report | unmet | unmet | #24 |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.r2.json` |
 | 10 Repo hygiene | met | met | `manifests/t1-item10.envelope.json` |
@@ -43,12 +43,10 @@ What the unmet rows rest on today:
   left ss negative.
 - **Circuit simulation.** `tx_cell` has one logic-level BSIM-CMG run, passing at TT/SS/FF on ngspice 47
   (decision 0010, PR #129). `rx_cell` and the two clock cells have none.
-- **Post-layout (item 7).** `layout/slice_routed.v` and `layout/slice_routed.sdf` are committed with a
-  harness (PR #123); the SDF-annotated run refuses under klt 0.10.0 before build: the SDF is in
-  1ps, the ASAP7 cell models in 1ns, and Icarus would apply every delay 1000x too large
-  (`verification/functional-verification-sdf.report.json` records it; taken 2026-12-08 on the
-  committed netlist and SDF). The 0.9.2 `intermodpath` diagnostics are gone (klayout-tools#6075 is
-  in 0.10.0); what remains is the time unit and the `COND` drops (`verification/README.md`).
+- **Post-layout (item 7).** On 2026-12-13 the 16-lane loopback reached Icarus with the 1 ns SDF
+  from #415. Four zero-delay interconnects on one internal bus bit failed to bind. klt 0.10.0
+  recorded the refusal in `verification/functional-verification-sdf.report.json`. The safe SDF
+  also omits 8,045 non-zero conditional cell delays. Digital item 7 remains unmet.
 - **Power (item 11).** The M5/M6 straps were dropped to clear DRC families, so the slice's rows are tied
   only by M1/M2 followpin rails (`verification/drc/README.md`, issue #66); LVS `power_connectivity` is
   `unchecked`.
@@ -85,15 +83,11 @@ Unblocked by a named item above or by a tool release.
 - **Re-run routed-datapath LVS (#20)** once Now 2 identifies the pin cause. Done when a `klt lvs` report
   with `status: match` and `power_connectivity.status` not `mismatch` is cited by the manifest, or the
   failing report and its blocker are recorded.
-- **SDF-annotated functional re-run (#274).** The pin is at klt 0.10.0, which carries
-  klayout-tools#6075, and the four `intermodpath` diagnostics are gone; the run now refuses on the
-  SDF time unit (klayout-tools#7983: a 1ps SDF over 1ns models). The producer-side fix is in the
-  same release (`post_route_sdf_time_unit: "1ns"`, klayout-tools#8332), so the next step is the
-  re-route on 0.10.0 (#394's chain) with that request field, then a re-run of
-  `verification/functional_verification_sdf.sh`. A pass is citable under `7.digital` only if it
-  rests on zero-delay drop classes alone: on the committed SDF the `COND` drop class
-  (klayout-tools#5296) would omit 8045 non-zero-delay entries, so a nominal pass is not evidence
-  (`verification/README.md`).
+- **SDF-annotated functional evidence.** A citable 16-lane run needs the escaped instance names
+  to resolve and every non-zero cell delay to reach the simulator. Re-run the harness and repeat
+  the [per-class accounting](verification/README.md) when the pinned tools support both.
+  [Interconnect lookup](https://github.com/2AMLogic/klayout-tools/issues/9888) ·
+  [Conditional cell delays](https://github.com/2AMLogic/klayout-tools/issues/9513).
 - **Deck-clean power grid on the slice (#66).** Its recorded blocker (#64's baseline) now exists on
   `main`; re-scope it against the Now 1 record. Done when `layout/pnr/slice.pnr.report.json` reports
   power delivery other than `partial` and the column DRC shows no new strap-related families.

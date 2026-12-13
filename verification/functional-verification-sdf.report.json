@@ -2,6 +2,228 @@
   "schema_version": 1,
   "error": {
     "command": "functional-verification",
-    "message": "options.sdf: the SDF file is in 1ps but Icarus Verilog ignores an SDF's TIMESCALE. Delays applied in another HDL time unit: the retained INTERCONNECT entries (annotation module 'klt_sdf_annotate', `timescale 1ns): 1000x too large; '_04_' (CELLTYPE \"INVxp67_ASAP7_75t_R\", `timescale 1ns): 1000x too large; '_05_' (CELLTYPE \"INVx1_ASAP7_75t_R\", `timescale 1ns): 1000x too large; ... and 42 more. Use the same time unit for the SDF and the HDL modules that supply these delays' units"
+    "message": "SDF back-annotation of 'layout/slice_routed.sdf' did not fully apply: 4 diagnostic(s) in the icarus transcript -- SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1679: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1680: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1681: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1682: Could not find intermodpath!. The simulator exits 0 after skipping an annotation it cannot apply, so this run's verdict would have been a zero-delay one reported as if it were annotated.",
+    "sdf": {
+      "dropped": {
+        "iopath_cond_expression": {
+          "count": 10193,
+          "reason": "Icarus Verilog's SDF parser accepts only a bare signal or a simple equality as a conditional-path condition; an operator expression (e.g. '(COND ~CLK&~D&SETN (IOPATH ...))', OpenSTA's write_sdf shape for state-dependent arcs) is 'Invalid/malformed COND' and aborts the whole annotation. Those COND-wrapped IOPATH entries were removed before annotation and counted here, and 'arcs' names every affected cell arc. The cell's unconditional arcs are kept, but the state-dependent delay detail of the dropped arcs is NOT represented in this run. Simple 'COND D' / 'COND D==1'b1' entries are left in place",
+          "arcs": [
+            {
+              "celltype": "AO21x1_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI21xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI21xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI311xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI311xp33_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI31xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "DFFASRHQNx1_ASAP7_75t_R",
+              "from": "RESETN",
+              "to": "QN"
+            },
+            {
+              "celltype": "DFFASRHQNx1_ASAP7_75t_R",
+              "from": "SETN",
+              "to": "QN"
+            },
+            {
+              "celltype": "O2A1O1Ixp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "O2A1O1Ixp33_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA211x2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA211x2_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA21x2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "C1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "C2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI211xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI211xp5_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI21xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI21xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "C1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "C2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp5_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp5_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp5_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp5_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI311xp33_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI311xp33_ASAP7_75t_R",
+              "from": "C1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI31xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "XNOR2xp5_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "XNOR2xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "XOR2xp5_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "XOR2xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            }
+          ]
+        },
+        "timingcheck": {
+          "count": 690,
+          "reason": "Icarus Verilog implements SDF delay annotation (IOPATH/INTERCONNECT) but not SDF TIMINGCHECK -- every TIMINGCHECK section in the SDF is dropped, so $setup/$hold/$width checks run against the cell library's own placeholder timing, not the characterised limits in the SDF"
+        },
+        "zero_delay_bus_port_source_interconnect": {
+          "count": 576,
+          "reason": "Icarus Verilog can fail to insert an intermodpath for an INTERCONNECT entry whose source is a bit-selected top-level input port -- such an entry fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same source is left in place and still fails loudly"
+        },
+        "zero_delay_internal_bus_net_interconnect": {
+          "count": 64,
+          "reason": "Icarus Verilog fails to insert an intermodpath for EVERY INTERCONNECT entry that runs across a bit-select of an internal wire -- both endpoints are ordinary instance pins, and the entry's text is byte-identical to an entry on a scalar net that annotates cleanly, so the decision is made from the netlist the run already compiles (measured live on Icarus 13.0, issue #6075: 0-of-N entries applied at any fanout, unlike a top-level port bit's last-declared-survivor rule). Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same net is left in place and still fails loudly"
+        }
+      }
+    }
   }
 }

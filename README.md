@@ -224,13 +224,11 @@ verification/functional_verification.sh --negative-control   # exit 0 iff the br
 # Pre-route STA report (T1 item 5; needs openroad on PATH)
 KLT="uvx --from klayout-tools==$(cat .github/klt-version) klt" python3 -I sta/regen.py
 
-# Post-route SDF-annotated cocotb loopback (T1 item 7, digital). Today this is a
-# recorded refusal, not a pass: at klt 0.10.0 the run stops before build because the
-# committed SDF is in 1ps while the ASAP7 cell models are in 1ns, and Icarus would apply
-# every delay 1000x too large ("Use the same time unit for the SDF and the HDL modules
-# that supply these delays' units")
-# (verification/functional-verification-sdf.report.json carries that error and no verdict).
-# Item 7 stays `unmet` / `no_evidence` on both partitions.
+# Post-route 16-lane SDF loopback (T1 item 7, digital). With the 1 ns routed SDF,
+# klt 0.10.0 exits 1 after Icarus rejects four zero-delay interconnects.
+# The run also omits 8,045 non-zero conditional cell delays. Item 7 digital
+# stays unmet (no_evidence). See verification/functional-verification-sdf.report.json
+# for the refusal and verification/README.md for the per-class counts.
 verification/functional_verification_sdf.sh
 
 # Circuit sim of all four drawn cells against the ASAP7 BSIM-CMG cards at TT/SS/FF

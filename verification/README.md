@@ -28,72 +28,54 @@ Lint and synthesis checks from the issue:
     verilator --lint-only -Wall rtl/*.v
     yosys -p 'read_verilog rtl/*.v; chparam -set N 8 slice; synth -top slice'
 
-`functional_verification_sdf.sh` runs the same bench against the routed gate netlist
-(`layout/slice_routed.v`) with `layout/slice_routed.sdf` applied (T1 item 7, digital).
-It needs the pinned lambdapdk archive for the ASAP7 cell models. At the pinned klt 0.10.0
-(`.github/klt-version`; measured 2026-12-08 on the committed netlist and SDF of `9db8282`,
-2026-11-23) the run refuses **before build**, on klt's SDF time-unit check
-(klayout-tools#7983): the SDF is `(TIMESCALE 1ps)` (the Liberty unit OpenSTA exports), the
-lambdapdk cell models declare `` `timescale 1ns/10ps ``, and Icarus ignores an SDF's
-TIMESCALE, so every retained delay would land 1000x too large. klt names the remedy itself:
-re-export the SDF in the models' unit (`post_route_sdf_time_unit: "1ns"`,
-klayout-tools#8332), which is a re-route on klt >= 0.10.0 (#394's chain), not a change to
-this harness: the request has no time-unit field and the models come from the archive.
-The refusal is recorded in `functional-verification-sdf.report.json`; it is not a pass or a
-test failure, and no manifest entry cites it: item 7 stays `unmet` / `no_evidence`.
+### Post-route 16-lane loopback (T1 item 7, digital)
 
-What 0.10.0 changed in the normalization chain, and what an annotated run would still omit.
-The intermediates are discarded on a refusal, so measure by keeping the run:
+On 2026-12-13, klt 0.10.0 and Icarus 13.0 ran the loopback on the routed netlist and
+1 ns SDF at `13cd4af` with the pinned lambdapdk v0.2.17 cell models. The SDF and model
+time units now agree. Icarus reported `Could not find intermodpath!` four times, and
+klt exited 1 with an annotation refusal. The simulator log also records failures in
+all three loopback scenarios. Digital item 7 remains `unmet` / `no_evidence`.
+[Harness output](functional-verification-sdf.report.json)
 
-    KEEP_RUN=/tmp/sdf-run ./verification/functional_verification_sdf.sh   # klt exit=1 expected
-    grep -c "(IOPATH" layout/slice_routed.sdf /tmp/sdf-run/klt_sdf_cond_expression_dropped.sdf \
-      /tmp/sdf-run/klt_sdf_safe.sdf                  # 16361 / 6168 / 6168
-    grep -c "(INTERCONNECT" layout/slice_routed.sdf /tmp/sdf-run/klt_sdf_bus_port_source_dropped.sdf \
-      /tmp/sdf-run/klt_sdf_internal_bus_net_dropped.sdf /tmp/sdf-run/klt_sdf_safe.sdf \
-      /tmp/sdf-run/klt_sdf_deferred_bus_ports.sdf   # 6812 / 6236 / 6172 / 6044 / 128
+Lines 1679–1682 of `klt_sdf_safe.sdf` are zero-delay connections from
+`u_cdc\/_2366_.Y` to four loads on bit 3 of the internal `u_cdc/rbin` bus.
+With `(DIVIDER .)`, the SDF escapes the slash in each flat instance name. The
+internal-bus filter looks up that spelling in a pin map whose keys contain literal
+slashes. It drops 64 other entries and misses these four. [Upstream report](https://github.com/2AMLogic/klayout-tools/issues/9888)
 
-Each file is the SDF as it stands after one pass, so consecutive counts give that pass's
-drops. The 0.9.2 refusal's four `Could not find intermodpath!` diagnostics are gone:
-zero-delay `INTERCONNECT` entries on bit-selected internal nets are now dropped and
-counted (the new `klt_sdf_internal_bus_net_dropped.sdf` pass, klayout-tools#6075), 64
-entries on this SDF. `COND`-wrapped `IOPATH` entries with an operator condition are still
-removed before annotation (`iopath_cond_expression`, klayout-tools#5296). The counts this
-README carried before (16362 / 6169; 6813 / 6237 / 6109) were taken on 2026-11-20 against
-the SDF as it stood before the 2026-11-23 re-route, on a chain with no internal-bus-net
-pass.
+| Propagation delay entries | Count | With any non-zero delay |
+|---|---:|---:|
+| Dropped bus-port source interconnects (`zero_delay_bus_port_source_interconnect`) | 576 | 0 |
+| Dropped internal bus interconnects (`zero_delay_internal_bus_net_interconnect`) | 64 | 0 |
+| Bus-port interconnects deferred to the second annotation file | 128 | 0 |
+| Interconnects retained in the safe SDF (includes the four diagnostics) | 6,044 | 0 |
+| Conditional cell paths dropped by `iopath_cond_expression` | 10,193 | **8,045** |
+| Cell paths retained in the safe SDF | 6,168 | 5,631 |
 
-Whether a drop can change a delay, per class, with every non-zero-delay entry accounted
-for. The parser matches entries across the chain by cell, arc and condition (never by
-delay text, so a rewritten delay is a mismatch, not a drop) and exits non-zero unless the
-chain reconciles:
+The stages reconcile all 6,812 `INTERCONNECT` and 16,361 `IOPATH` entries with zero
+delay mismatches or unclassified entries. Of 13,676 non-zero cell delays, 8,045
+(58.83%) disappear before annotation. For example, lines 12343–12344 of the routed
+SDF give a conditional `A1 → Y` path a typical rise of 0.014731 ns and fall of
+0.013333 ns. Its unconditional path survives with different delays. Twenty of the
+omitted non-zero entries have no unconditional fallback. They are the inverted
+conditions on the `A → Y` and `B → Y` arcs of the XOR2xp5 and XNOR2xp5 cells.
+Clearing the four interconnect diagnostics would still leave these state-dependent
+delays unrepresented. [Conditional delay handling](https://github.com/2AMLogic/klayout-tools/issues/9513) · [Signoff grading](https://github.com/2AMLogic/klayout-tools/issues/9512)
 
-    python3 -I verification/sdf_account.py layout/slice_routed.sdf /tmp/sdf-run/klt_sdf_renamed.sdf \
-      /tmp/sdf-run/klt_sdf_cond_expression_dropped.sdf /tmp/sdf-run/klt_sdf_bus_port_source_dropped.sdf \
-      /tmp/sdf-run/klt_sdf_internal_bus_net_dropped.sdf /tmp/sdf-run/klt_sdf_safe.sdf \
-      --deferred /tmp/sdf-run/klt_sdf_deferred_bus_ports.sdf
+The report also counts 690 unsupported `timingcheck` diagnostics. The routed SDF has
+691 `TIMINGCHECK` sections. The retained log contains 691 warning messages, one split
+by cocotb output. These sections describe timing constraints and are counted separately
+from propagation delays.
 
-| class | entries | of which non-zero delay |
-|---|---|---|
-| `zero_delay_bus_port_source_interconnect` (dropped) | 576 | 0 |
-| `zero_delay_internal_bus_net_interconnect` (dropped) | 64 | 0 |
-| bus-port `INTERCONNECT`, deferred to a second `$sdf_annotate` file | 128 | 0 |
-| `INTERCONNECT` retained in `klt_sdf_safe.sdf` | 6044 | 0 |
-| `iopath_cond_expression` (dropped) | 10193 | **8045** |
-| `IOPATH` retained in `klt_sdf_safe.sdf` | 6168 | 5631 |
+To reproduce from the repository root, use a fresh destination for the intermediates.
+The harness fetches and checks the pinned archive or accepts it via `--pdk-archive`.
 
-Every one of the 6812 `INTERCONNECT` entries in this SDF is `0.000:0.000:0.000`, so no
-interconnect class can change a simulated delay. The `IOPATH` population cannot say the
-same: of the 13676 entries carrying a non-zero delay, 8045 (58.8%) sit in the
-`iopath_cond_expression` class and would be omitted from an annotated run. klt's own
-documentation says of that class that "the run omits the state-dependent SDF delays from
-the removed entries". 8025 of those entries share their arc with an unconditional
-`IOPATH` that survives, so the arc runs at its unconditional delay instead of the
-state-dependent one; the other 20 do not: the `A -> Y` and `B -> Y` arcs of
-`XOR2xp5_ASAP7_75t_R` and `XNOR2xp5_ASAP7_75t_R` have no unconditional `IOPATH`
-fallback, so the state selected by the dropped `COND ~A` / `COND ~B` entries is left
-unannotated, while the complementary state keeps its state-dependent delay from the
-five retained non-zero `COND A` / `COND B` entries per arc. Clearing the
-time-unit refusal therefore cannot by itself make this run citable for item 7: a nominal
-pass would still omit non-zero timing. `klt signoff` grades item 7 on
-`environment.sdf.annotated: true` alone and does not read `dropped`, so that judgement is
-made here, not by the grader (filed as klayout-tools#9512).
+```sh
+run="$(mktemp -d)/run"
+KEEP_RUN="$run" ./verification/functional_verification_sdf.sh  # expected exit 1
+sed -n '1679,1682p' "$run/klt_sdf_safe.sdf"
+python3 -I verification/sdf_account.py layout/slice_routed.sdf \
+  "$run/klt_sdf_renamed.sdf" "$run/klt_sdf_cond_expression_dropped.sdf" \
+  "$run/klt_sdf_bus_port_source_dropped.sdf" "$run/klt_sdf_internal_bus_net_dropped.sdf" \
+  "$run/klt_sdf_safe.sdf" --deferred "$run/klt_sdf_deferred_bus_ports.sdf"
+```
