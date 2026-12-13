@@ -4,7 +4,7 @@ The Guide generates this backlog snapshot from GitHub labels. See the [roadmap](
 Edit only outside the markers.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-08T11:26:32Z (snapshot; compare against live labels)_
+_Generated: 2026-12-13T09:18:08Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -15,17 +15,15 @@ _None._
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#274**: T1 item 7 (digital): re-take the SDF-annotated run on the current routed slice, then bump the klt pin to the first release carrying klayout-tools#6075
+_None._
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
 - **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(held)*
-- **#20**: T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists *(held)*
-- **#72**: T1 item 5 (corner verification, digital): close CDC FIFO setup timing per the decision 0007 ruling and re-run klt sta at tt/ss/ff *(held)*
+- **#20**: T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7
-- **#394**: layout: on klt >= 0.10.0, enclose every drawn V1 in M1 (gen_cells_gds.py) and re-route the slice through the r8 chain - the two in-repo halves left before the item-3 clean run (#19) *(held)*
 
 ## Ready
 
@@ -43,33 +41,31 @@ _None._
 
 Issues currently being built (`loom:building`).
 
+- **#20**: T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7
-- **#401**: Retire the WORK_PLAN _Generated: stamp guard (3 files, 565 lines): the installed Guide writes and strips the stamp itself
+- **#417**: Own the remaining T1 item 7 digital work and correct its upstream status
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#418**: docs: track item 7 digital work and update upstream SDF status
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#414**: chore(loom): resync installed Loom to v0.20.125
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
 - **#3**: Track the gap to T1 (klayout-tools design-evidence-tiers.md) *(curated)*
-- **#20**: T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists *(curated)* *(held)*
-- **#72**: T1 item 5 (corner verification, digital): close CDC FIFO setup timing per the decision 0007 ruling and re-run klt sta at tt/ss/ff *(curated)* *(held)*
-- **#274**: T1 item 7 (digital): re-take the SDF-annotated run on the current routed slice, then bump the klt pin to the first release carrying klayout-tools#6075 *(curated)*
+- **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(curated)* *(held)*
+- **#20**: T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists *(curated)*
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7 *(curated)*
-- **#394**: layout: on klt >= 0.10.0, enclose every drawn V1 in M1 (gen_cells_gds.py) and re-route the slice through the r8 chain - the two in-repo halves left before the item-3 clean run (#19) *(curated)* *(held)*
-- **#401**: Retire the WORK_PLAN _Generated: stamp guard (3 files, 565 lines): the installed Guide writes and strips the stamp itself *(curated)*
-- **#403**: Record gate fails on any deletion-only commit range: --diff-filter=ACMR excludes D, so the empty-range guard fires *(curated)* *(held)*
+- **#417**: Own the remaining T1 item 7 digital work and correct its upstream status *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -84,14 +80,14 @@ _None._
 | Bucket | Count |
 |------|-------|
 | Operator merge-risk holds | 0 |
-| Very important | 1 |
-| Important | 5 |
+| Very important | 0 |
+| Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
+| In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 2 |
-| PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 8 |
+| PRs awaiting review | 1 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 5 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
