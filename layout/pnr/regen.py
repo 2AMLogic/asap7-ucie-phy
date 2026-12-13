@@ -375,10 +375,11 @@ def check_input(request=None, report=None, out=sys.stderr):
         req = json.loads(request.read_text())
         text = (request.parent / req["netlist"]).read_text()
         recorded = json.loads(report.read_text())["provenance"]["input"]["content_hash"]
+        prepared = prepare_netlist(text)
     except (OSError, ValueError, KeyError, TypeError) as e:
-        print(f"check-input: cannot read inputs: {e!r}", file=out)
+        print(f"check-input: cannot read or prepare inputs: {e}", file=out)
         return 2
-    current = "sha256:" + hashlib.sha256(prepare_netlist(text).encode("utf-8")).hexdigest()
+    current = "sha256:" + hashlib.sha256(prepared.encode("utf-8")).hexdigest()
     if current == recorded:
         return 0
     print(f"drifted: netlist hashes to {current}\n"

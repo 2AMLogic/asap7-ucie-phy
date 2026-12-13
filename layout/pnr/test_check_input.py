@@ -175,6 +175,14 @@ try:
 except ValueError as e:
     expect("feedthrough out-of-range bit-select fails closed", "out of range" in str(e), True)
 
+for netlist, diagnostic in (
+    (BAD_PORT_FT, "port mismatch instantiating pass_mod"),
+    (BAD_SLICE_FT, "pass_mod: bit-select a[1] out of range for actual in_a[0:0]"),
+):
+    rc, msg = run(netlist, FT_HASH)
+    expect(f"check_input rejects {diagnostic}", rc, 2)
+    expect(f"check_input reports {diagnostic}", diagnostic in msg, True)
+
 # Real committed synthesized netlist: lane_rx_des fully inlined into 16 assigns.
 real_netlist = (HERE.parent.parent / "design" / "netlist" / "slice_asap7.v").read_text()
 real_prepared = regen.prepare_netlist(real_netlist)
