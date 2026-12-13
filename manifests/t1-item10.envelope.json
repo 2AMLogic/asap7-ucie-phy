@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 36/36 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item10-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 35,
-    "passed_count": 35,
+    "check_count": 36,
+    "passed_count": 36,
     "checks": [
       {
         "check": "present",
@@ -45,7 +45,7 @@
         "role": "hygiene",
         "path": "spec/asap7-bringup.md",
         "passed": true,
-        "content_hash": "sha256:662c4b55c66a0979763edebe9da8544b51e3608770b1cd8c0769f24185b6a50d"
+        "content_hash": "sha256:213c8560019dd1aad5ebbc76fe6a341cf22f281453675b40e0340d4efb567785"
       },
       {
         "check": "present",
@@ -319,6 +319,19 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "portalias-r22-census-self-test",
+        "argv": [
+          "python3",
+          "-I",
+          "evidence/item4-lvs/slice_routed.r22.portalias.selftest.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ],
     "description": "Repo hygiene: README, license, the ratified spec and decision records, and the signoff workflow, audited by the commands declared in the checks array below."
@@ -335,7 +348,7 @@
         "path": "manifests/t1-item10-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8"
+      "content_hash": "sha256:4e563df370730990e8794feed3de5113686beb50f1688cad313e3d15fac39ce8"
     }
   }
 }
