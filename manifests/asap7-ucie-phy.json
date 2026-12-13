@@ -28,7 +28,7 @@
     },
     "10": {
       "file": "manifests/t1-item10.envelope.json",
-      "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8"
+      "content_hash": "sha256:4e563df370730990e8794feed3de5113686beb50f1688cad313e3d15fac39ce8"
     },
     "9": {
       "file": "manifests/evidence/item9.r2.json",

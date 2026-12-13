@@ -73,6 +73,10 @@
     {
       "name": "netdiff-r18-census-self-test",
       "argv": ["python3", "-I", "evidence/item4-lvs/slice_routed.r18.netdiff.selftest.py"]
+    },
+    {
+      "name": "portalias-r22-census-self-test",
+      "argv": ["python3", "-I", "evidence/item4-lvs/slice_routed.r22.portalias.selftest.py"]
     }
   ]
 }

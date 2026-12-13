@@ -1,0 +1,386 @@
+{
+ "consumes": [
+  "layout/slice_routed.gds",
+  "layout/slice_routed.def",
+  "layout/slice_routed.v",
+  "evidence/item4-lvs/slice_routed.r17.report.json",
+  "evidence/item4-lvs/slice_routed.r18.report.json",
+  "evidence/item4-lvs/slice_routed.r19.report.json",
+  "evidence/item4-lvs/slice_routed.r20.report.json",
+  "evidence/item4-lvs/slice_routed.r21.report.json"
+ ],
+ "def_pins": {
+  "aliased_pin_ne_net": 64,
+  "pin_eq_net": 204,
+  "power_ground": 2,
+  "sample_aliases": [
+   {
+    "direction": "INPUT",
+    "net": "des_word[0]",
+    "pin": "rx_a[0]",
+    "use": "SIGNAL"
+   },
+   {
+    "direction": "INPUT",
+    "net": "des_word[2]",
+    "pin": "rx_a[1]",
+    "use": "SIGNAL"
+   },
+   {
+    "direction": "INPUT",
+    "net": "des_word[4]",
+    "pin": "rx_a[2]",
+    "use": "SIGNAL"
+   },
+   {
+    "direction": "INPUT",
+    "net": "des_word[6]",
+    "pin": "rx_a[3]",
+    "use": "SIGNAL"
+   },
+   {
+    "direction": "INPUT",
+    "net": "des_word[61]",
+    "pin": "rx_b[30]",
+    "use": "SIGNAL"
+   },
+   {
+    "direction": "INPUT",
+    "net": "des_word[63]",
+    "pin": "rx_b[31]",
+    "use": "SIGNAL"
+   }
+  ],
+  "signal": 266,
+  "total": 268
+ },
+ "historical_signature": [
+  {
+   "devices": {
+    "layout": 29196,
+    "matched": 26466,
+    "reference": 28824
+   },
+   "error_count": 7312,
+   "hints_rejected_all_rx_a_or_rx_b": true,
+   "hints_rejected_count": 64,
+   "klt_version": "0.9.2",
+   "net_merged_des_word_count": 64,
+   "net_split_count": 1328,
+   "net_split_unique_layout_ids": [],
+   "net_split_unique_layout_names": [
+    "\\$0"
+   ],
+   "nets": {
+    "layout": 15604,
+    "matched": 13826,
+    "reference": 15482
+   },
+   "report": "evidence/item4-lvs/slice_routed.r17.report.json"
+  },
+  {
+   "devices": {
+    "layout": 29196,
+    "matched": 26466,
+    "reference": 28824
+   },
+   "error_count": 7312,
+   "hints_rejected_all_rx_a_or_rx_b": true,
+   "hints_rejected_count": 64,
+   "klt_version": "0.9.2",
+   "net_merged_des_word_count": 64,
+   "net_split_count": 1328,
+   "net_split_unique_layout_ids": [],
+   "net_split_unique_layout_names": [
+    "\\$0"
+   ],
+   "nets": {
+    "layout": 15604,
+    "matched": 13826,
+    "reference": 15482
+   },
+   "report": "evidence/item4-lvs/slice_routed.r18.report.json"
+  },
+  {
+   "devices": {
+    "layout": 29196,
+    "matched": 26466,
+    "reference": 28824
+   },
+   "error_count": 7312,
+   "hints_rejected_all_rx_a_or_rx_b": true,
+   "hints_rejected_count": 64,
+   "klt_version": "0.9.2",
+   "net_merged_des_word_count": 64,
+   "net_split_count": 1328,
+   "net_split_unique_layout_ids": [],
+   "net_split_unique_layout_names": [
+    "\\$0"
+   ],
+   "nets": {
+    "layout": 15604,
+    "matched": 13826,
+    "reference": 15482
+   },
+   "report": "evidence/item4-lvs/slice_routed.r19.report.json"
+  },
+  {
+   "devices": {
+    "layout": 28784,
+    "matched": 26796,
+    "reference": 28784
+   },
+   "error_count": 6020,
+   "hints_rejected_all_rx_a_or_rx_b": true,
+   "hints_rejected_count": 64,
+   "klt_version": "0.9.2",
+   "net_merged_des_word_count": 64,
+   "net_split_count": 958,
+   "net_split_unique_layout_ids": [],
+   "net_split_unique_layout_names": [
+    "\\$0"
+   ],
+   "nets": {
+    "layout": 15398,
+    "matched": 14368,
+    "reference": 15462
+   },
+   "report": "evidence/item4-lvs/slice_routed.r20.report.json"
+  },
+  {
+   "devices": {
+    "layout": 28784,
+    "matched": 26796,
+    "reference": 28784
+   },
+   "error_count": 6020,
+   "hints_rejected_all_rx_a_or_rx_b": true,
+   "hints_rejected_count": 64,
+   "klt_version": "0.10.0",
+   "net_merged_des_word_count": 64,
+   "net_split_count": 958,
+   "net_split_unique_layout_ids": [
+    2711
+   ],
+   "net_split_unique_layout_names": [
+    "\\$0"
+   ],
+   "nets": {
+    "layout": 15398,
+    "matched": 14368,
+    "reference": 15462
+   },
+   "report": "evidence/item4-lvs/slice_routed.r21.report.json"
+  }
+ ],
+ "input_sha256": {
+  "evidence/item4-lvs/slice_routed.r21.report.json": "40b78d95ddd5347ff6ef59d20d9a8f0671b87c49485bfc62a092492df6450231",
+  "layout/slice_routed.def": "86e61cc4d67d8ab225458625d3c678dfbe8196892873e8c2e47d859527a21b64",
+  "layout/slice_routed.gds": "e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46",
+  "layout/slice_routed.v": "cd4fe2e6e22aa562545a85d0bf6155f7cc1cbfda36a75e3cd3b18905b2552c06"
+ },
+ "item4_digital_status": "unmet (check_failed); diagnostic census only, not signoff evidence",
+ "kind": "diagnostic-census",
+ "klt_0100_extract_well_check": {
+  "anonymous_well_island_nets_klt0100": 0,
+  "anonymous_well_island_nets_r18_klt092": 80,
+  "extracted_netlist_sha256": "79d9aec9702476cd40a4963f2a598b8460d65cf0154edd3130a89ba6617d6441",
+  "klayout_version": "0.30.12",
+  "klt_version": "0.10.0",
+  "statement": "klayout-tools#7182 (PR #7213, shipped in klt 0.10.0) resolved the 80 anonymous well islands in physical extraction; r20 and r21 had identical 6,020-error counts because options.finfet_bulk already joined leaf wells pre-flatten.",
+  "top_level_nets": 2712,
+  "top_level_pins": 269
+ },
+ "openroad_version_reproduced": "26Q3-1510-g6cb3f2b704",
+ "r21_crosscheck": {
+  "all_aliased_nets_in_net_merged": true,
+  "hints_rejected_count": 64,
+  "hints_rejected_exact_match": true,
+  "net_merged_count": 1022,
+  "net_split_count": 958,
+  "net_split_unique_layout_ids": [
+   2711
+  ],
+  "net_split_unique_layout_names": [
+   "\\$0"
+  ],
+  "reference_net_surplus": 64,
+  "topology_known_limitations": [
+   {
+    "cell": "AO21x1_ASAP7_75t_R",
+    "layout_count": 1,
+    "reference_count": 1
+   },
+   {
+    "cell": "OAI31xp33_ASAP7_75t_R",
+    "layout_count": 2,
+    "reference_count": 2
+   }
+  ]
+ },
+ "report_of_record": "evidence/item4-lvs/slice_routed.r21.report.json",
+ "schema_version": 1,
+ "scratch_diagnostic_probes": [
+  {
+   "devices_matched": 26796,
+   "devices_total": 28784,
+   "error_count": 6020,
+   "finfet_bulk": {
+    "nmos": "VSS",
+    "pmos": "VDD"
+   },
+   "klayout_version": "0.30.12",
+   "klt_version": "0.10.0",
+   "layout_sha256": "e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46",
+   "nets_layout": 15398,
+   "nets_matched": 14368,
+   "nets_reference": 15462,
+   "normalize_stacks": false,
+   "power_connectivity": "unchecked",
+   "probe": "r21_committed_baseline",
+   "reference": "layout/slice_routed.v (committed, unpatched)",
+   "reference_sha256": "cd4fe2e6e22aa562545a85d0bf6155f7cc1cbfda36a75e3cd3b18905b2552c06",
+   "status": "mismatch"
+  },
+  {
+   "devices_matched": 26802,
+   "devices_total": 28784,
+   "error_count": 6008,
+   "finfet_bulk": {
+    "nmos": "VSS"
+   },
+   "klayout_version": "0.30.12",
+   "klt_version": "0.10.0",
+   "layout_sha256": "e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46",
+   "nets_layout": 15398,
+   "nets_matched": 14376,
+   "nets_reference": 15462,
+   "normalize_stacks": true,
+   "power_connectivity": "unchecked",
+   "probe": "unpatched_nmos_only_normalize_stacks",
+   "reference": "layout/slice_routed.v (committed, unpatched)",
+   "reference_sha256": "cd4fe2e6e22aa562545a85d0bf6155f7cc1cbfda36a75e3cd3b18905b2552c06",
+   "status": "mismatch"
+  },
+  {
+   "devices_matched": 28778,
+   "devices_total": 28784,
+   "error_count": 13,
+   "finfet_bulk": {
+    "nmos": "VSS",
+    "pmos": "VDD"
+   },
+   "klayout_version": "0.30.12",
+   "klt_version": "0.9.2",
+   "layout_sha256": "e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46",
+   "nets_layout": 15398,
+   "nets_matched": 15390,
+   "nets_reference": 15398,
+   "normalize_stacks": null,
+   "power_connectivity": "unchecked",
+   "probe": "scratch_ref_klt092_nmos_pmos_nonorm",
+   "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
+   "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+   "status": "mismatch"
+  },
+  {
+   "devices_matched": 28778,
+   "devices_total": 28784,
+   "error_count": 13,
+   "finfet_bulk": {
+    "nmos": "VSS",
+    "pmos": "VDD"
+   },
+   "klayout_version": "0.30.12",
+   "klt_version": "0.10.0",
+   "layout_sha256": "e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46",
+   "nets_layout": 15398,
+   "nets_matched": 15390,
+   "nets_reference": 15398,
+   "normalize_stacks": false,
+   "power_connectivity": "unchecked",
+   "probe": "scratch_ref_klt0100_nmos_pmos_nonorm",
+   "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
+   "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+   "status": "mismatch"
+  },
+  {
+   "devices_matched": 28778,
+   "devices_total": 28784,
+   "error_count": 13,
+   "finfet_bulk": {
+    "nmos": "VSS"
+   },
+   "klayout_version": "0.30.12",
+   "klt_version": "0.10.0",
+   "layout_sha256": "e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46",
+   "nets_layout": 15398,
+   "nets_matched": 15390,
+   "nets_reference": 15398,
+   "normalize_stacks": false,
+   "power_connectivity": "unchecked",
+   "probe": "scratch_ref_klt0100_nmos_only_nonorm",
+   "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
+   "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+   "status": "mismatch"
+  },
+  {
+   "devices_matched": 28784,
+   "devices_total": 28784,
+   "error_count": 0,
+   "finfet_bulk": {
+    "nmos": "VSS",
+    "pmos": "VDD"
+   },
+   "klayout_version": "0.30.12",
+   "klt_version": "0.10.0",
+   "layout_sha256": "e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46",
+   "nets_layout": 15398,
+   "nets_matched": 15398,
+   "nets_reference": 15398,
+   "normalize_stacks": true,
+   "power_connectivity": "match",
+   "probe": "scratch_ref_klt0100_nmos_pmos_norm",
+   "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
+   "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+   "status": "match"
+  },
+  {
+   "devices_matched": 28784,
+   "devices_total": 28784,
+   "error_count": 0,
+   "finfet_bulk": {
+    "nmos": "VSS"
+   },
+   "klayout_version": "0.30.12",
+   "klt_version": "0.10.0",
+   "layout_sha256": "e1735f767c6484484e302a5969e714674e3a760bc246e8eeb7973d6b2a379f46",
+   "nets_layout": 15398,
+   "nets_matched": 15398,
+   "nets_reference": 15398,
+   "normalize_stacks": true,
+   "power_connectivity": "match",
+   "probe": "scratch_ref_klt0100_nmos_only_norm",
+   "reference": "scratch copy of layout/slice_routed.v + 64 DEF PINS assigns (not report of record)",
+   "reference_sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49",
+   "status": "match"
+  }
+ ],
+ "scratch_reference": {
+  "assigns_added": 64,
+  "generator": "python3 -I evidence/item4-lvs/slice_routed.r22.portalias.py --emit-scratch-reference <out.v>",
+  "note": "Diagnostic scratch reference only; not committed and not a signoff reference of record. Reproducing the probes below requires a scratch copy and PDK_ROOT.",
+  "sha256": "509c1a966696c49e6107fdc371806de93b543b074a51b761c99c7cfc720d4a49"
+ },
+ "script": "evidence/item4-lvs/slice_routed.r22.portalias.py",
+ "upstream_issue": "2AMLogic/klayout-tools#9892",
+ "verilog_audit": {
+  "assign_count": 0,
+  "bound_by_assign_count": 0,
+  "bound_directly_count": 0,
+  "dropped_count": 64,
+  "other_count": 0,
+  "statement": "OpenROAD write_verilog omitted all 64 port-to-net bindings recorded in layout/slice_routed.def (rx_a[0..31] -> des_word[0,2,..,62] and rx_b[0..31] -> des_word[1,3,..,63]), leaving rx_a/rx_b with 0 connections and des_word[63:0] undriven across 512 instance pins.",
+  "total_aliased_net_loads": 512
+ }
+}
