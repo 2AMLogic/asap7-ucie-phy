@@ -21,7 +21,7 @@ digital = `slice` and its submodules). Tracker: #3.
 | 4 LVS clean | met | unmet (`check_failed`) | `evidence/item4-lvs/*.r2.report.json`; #20 |
 | 5 Corner verification | unmet | unmet (`check_failed`) | `sta/slice.sta.r5.report.json`; #72 |
 | 6 Monte Carlo | unmet (declared gap) | not applicable | decisions 0006, 0008 |
-| 7 Post-layout verification | unmet | unmet | #274 (digital re-run) |
+| 7 Post-layout verification | unmet | unmet | #417 (digital) |
 | 8 Characterization report | unmet | unmet | #24 |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.r2.json` |
 | 10 Repo hygiene | met | met | `manifests/t1-item10.envelope.json` |
@@ -83,11 +83,19 @@ Unblocked by a named item above or by a tool release.
 - **Re-run routed-datapath LVS (#20)** once Now 2 identifies the pin cause. Done when a `klt lvs` report
   with `status: match` and `power_connectivity.status` not `mismatch` is cited by the manifest, or the
   failing report and its blocker are recorded.
-- **SDF-annotated functional evidence.** A citable 16-lane run needs the escaped instance names
-  to resolve and every non-zero cell delay to reach the simulator. Re-run the harness and repeat
-  the [per-class accounting](verification/README.md) when the pinned tools support both.
-  [Interconnect lookup](https://github.com/2AMLogic/klayout-tools/issues/9888) ·
-  [Conditional cell delays](https://github.com/2AMLogic/klayout-tools/issues/9513).
+- **SDF-annotated functional evidence (#417).** A citable 16-lane run has two separate gaps.
+  Only the interconnect lookup for escaped slashes in flat instance names is an open upstream tool
+  gap ([`klayout-tools#9888`](https://github.com/2AMLogic/klayout-tools/issues/9888), waiting on a
+  fix and a klt release past `v0.10.0`). Conditional cell delays are not waiting on a tool release:
+  [`klayout-tools#9513`](https://github.com/2AMLogic/klayout-tools/issues/9513) closed completed on
+  2026-12-10 with decision `r33-q15`, under which `klt` refuses a run before build when a dropped
+  `COND`-expression arc has no unconditional twin (the fold-into-worst-case alternative was
+  rejected). A future klt release will therefore refuse this SDF earlier rather than delivering the
+  8,045 dropped non-zero cell delays to the simulator; the 20 twinless `COND ~A` / `COND ~B` arcs
+  on `XOR2xp5` / `XNOR2xp5` cells are a design-side or flow-side problem. Once `#9888` ships in a
+  pinned klt release and those twinless arcs are addressed, re-run the harness and repeat the
+  [per-class accounting](verification/README.md) before citing `7.digital` (a nominal pass that
+  still omits non-zero delays is not citable evidence).
 - **Deck-clean power grid on the slice (#66).** Its recorded blocker (#64's baseline) now exists on
   `main`; re-scope it against the Now 1 record. Done when `layout/pnr/slice.pnr.report.json` reports
   power delivery other than `partial` and the column DRC shows no new strap-related families.
