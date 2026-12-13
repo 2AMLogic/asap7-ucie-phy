@@ -136,7 +136,12 @@ jobs:
             exit 1
           fi
 
+      - name: Fetch the pinned lambdapdk archive for item 8 LVS and STA checks
+        run: python3 -I verification/check_item8_evidence.py fetch-pdk "$RUNNER_TEMP"
+
       - name: Check all inventory-based T1 attestations cited by the block manifest
+        env:
+          LAMBDAPDK_ARCHIVE: ${{ runner.temp }}/lambdapdk.tar.gz
         shell: python
         run: |
           import json

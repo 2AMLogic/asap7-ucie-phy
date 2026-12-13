@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 8,
-  "summary": "T1 item 8 (Characterization report): 50/50 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 8 (Characterization report): 74/74 attestation checks passed (klt signoff --attest)",
   "source": "manifests/attest/item8.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 50,
-    "passed_count": 50,
+    "check_count": 74,
+    "passed_count": 74,
     "checks": [
       {
         "check": "present",
         "role": "report",
         "path": "verification/characterization-report.md",
         "passed": true,
-        "content_hash": "sha256:b8e8d6182b268475318625d2fef4fa200b042248f054e729803a8d5948831a05"
+        "content_hash": "sha256:16293cfc0a8a6125326a4713157dbc55c3ed3d6550ad7798469230c7b09736ff"
       },
       {
         "check": "present",
@@ -69,6 +69,62 @@
         "content_hash": "sha256:0dde7b3eb25a1456dd637126d9812c5fa70b94fe20979bbf7f4045d21a9f2f77"
       },
       {
+        "check": "present",
+        "role": "evidence",
+        "path": "sta/slice.sta.routed.r4.report.json",
+        "passed": true,
+        "content_hash": "sha256:e6056e186738766d44b7b21b2a6ac5413c8cfbca79df207d332cafb86ee4b260"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "verification/drc/lane_column.r14.drc.run-record.json",
+        "passed": true,
+        "content_hash": "sha256:5ea0881037761bb86847fef06053c4652df16698dc25b163c510b82704b244bd"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "verification/drc/lane_column.r14.envelope.json",
+        "passed": true,
+        "content_hash": "sha256:cff8c12477bd2366890a51022f0298bee4284d7d9c94b33ccc7c30f9d50a1cac"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "verification/drc/rx_cell.r14.envelope.json",
+        "passed": true,
+        "content_hash": "sha256:173130a171994c42265a610bcf5b7e1a24db62c353e19537adb09619c0a56ea8"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "verification/drc/rx_clk_cell.r14.envelope.json",
+        "passed": true,
+        "content_hash": "sha256:3bc682b704d38df17fef28db75ab6537b41a01a41c6a43c51d0ced60e38b15fd"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "verification/drc/slice_routed.r14.envelope.json",
+        "passed": true,
+        "content_hash": "sha256:b67ccd693c84b491d9a184bee08b2897e35b6f1de84089456cad5da0e2f0c34a"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "verification/drc/tx_cell.r14.envelope.json",
+        "passed": true,
+        "content_hash": "sha256:d227782fd2f879d697bebe0587cb4e627248d7e50f8e0d2e65d0ec288bfd4ea9"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "verification/drc/tx_clk_cell.r14.envelope.json",
+        "passed": true,
+        "content_hash": "sha256:6427efea92dfe71d3693c29d68dd4ca8d9d30103435a139edabfddb62e5d059d"
+      },
+      {
         "check": "envelope",
         "role": "evidence",
         "path": "evidence/item1.r19.json",
@@ -118,6 +174,62 @@
         "passed": true
       },
       {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sta/slice.sta.routed.r4.report.json",
+        "kind": "sta",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "verification/drc/lane_column.r14.drc.run-record.json",
+        "kind": "external",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "verification/drc/lane_column.r14.envelope.json",
+        "kind": "drc",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "verification/drc/rx_cell.r14.envelope.json",
+        "kind": "drc",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "verification/drc/rx_clk_cell.r14.envelope.json",
+        "kind": "drc",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "verification/drc/slice_routed.r14.envelope.json",
+        "kind": "drc",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "verification/drc/tx_cell.r14.envelope.json",
+        "kind": "drc",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "verification/drc/tx_clk_cell.r14.envelope.json",
+        "kind": "drc",
+        "passed": true
+      },
+      {
         "check": "citation",
         "role": "spec_row",
         "row": "s1-clock-lanes",
@@ -152,7 +264,8 @@
         "role": "spec_row",
         "row": "s2-parallel-clock",
         "envelopes": [
-          "sta/slice.sta.r9.report.json"
+          "sta/slice.sta.r9.report.json",
+          "sta/slice.sta.routed.r4.report.json"
         ],
         "passed": true
       },
@@ -161,7 +274,8 @@
         "role": "spec_row",
         "row": "s2-rate-per-lane",
         "envelopes": [
-          "sta/slice.sta.r9.report.json"
+          "sta/slice.sta.r9.report.json",
+          "sta/slice.sta.routed.r4.report.json"
         ],
         "passed": true
       },
@@ -252,7 +366,11 @@
         "envelopes": [
           "evidence/item1.r19.json",
           "evidence/item2.r14.json",
-          "evidence/item4-lvs/tx_cell.r4.report.json"
+          "evidence/item4-lvs/tx_cell.r4.report.json",
+          "verification/drc/rx_cell.r14.envelope.json",
+          "verification/drc/rx_clk_cell.r14.envelope.json",
+          "verification/drc/tx_cell.r14.envelope.json",
+          "verification/drc/tx_clk_cell.r14.envelope.json"
         ],
         "passed": true
       },
@@ -282,7 +400,14 @@
         "role": "spec_row",
         "row": "s7-drc-clean",
         "envelopes": [
-          "evidence/item2.r14.json"
+          "evidence/item2.r14.json",
+          "verification/drc/lane_column.r14.drc.run-record.json",
+          "verification/drc/lane_column.r14.envelope.json",
+          "verification/drc/rx_cell.r14.envelope.json",
+          "verification/drc/rx_clk_cell.r14.envelope.json",
+          "verification/drc/slice_routed.r14.envelope.json",
+          "verification/drc/tx_cell.r14.envelope.json",
+          "verification/drc/tx_clk_cell.r14.envelope.json"
         ],
         "passed": true
       },
@@ -302,7 +427,8 @@
         "row": "s7-sta",
         "envelopes": [
           "layout/pnr/slice.pnr.report.json",
-          "sta/slice.sta.r9.report.json"
+          "sta/slice.sta.r9.report.json",
+          "sta/slice.sta.routed.r4.report.json"
         ],
         "passed": true
       },
@@ -352,8 +478,10 @@
         "target": "evidence/item4-lvs/slice_routed.r21.report.json",
         "argv": [
           "python3",
-          "-c",
-          "import json, subprocess, sys; p = subprocess.run(['klt', 'lvs', '--check', 'evidence/item4-lvs/slice_routed.r21.report.json', '--format', 'json'], capture_output=True, text=True); d = json.loads(p.stdout); checks = {c['field']: c for c in d['checks']}; ok = p.returncode in (0, 4) and all(checks[f]['match'] for f in ('environment.layout_sha256', 'environment.reference_sha256', 'provenance.deck.content_hash')) and all(c['match'] or (c['field'] == 'provenance.pin_order_sources[0].sha256' and c.get('status') == 'unverifiable' and c.get('expected') == '3e3e2548fb8f571c2e373dcbf565ecb0288e6433e803fbf06561cb16b70caf53') for c in d['checks']); sys.exit(0 if ok else 3)"
+          "-I",
+          "verification/check_item8_evidence.py",
+          "lvs",
+          "evidence/item4-lvs/slice_routed.r21.report.json"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -409,6 +537,120 @@
           "-I",
           "sta/regen.py",
           "--check-input"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sta/slice.sta.routed.r4.report.json",
+        "argv": [
+          "python3",
+          "-I",
+          "verification/check_item8_evidence.py",
+          "sta",
+          "sta/slice.sta.routed.r4.report.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "verification/drc/lane_column.r14.drc.run-record.json",
+        "argv": [
+          "python3",
+          "-I",
+          "verification/check_item8_evidence.py",
+          "drc-run",
+          "verification/drc/lane_column.r14.drc.run-record.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "verification/drc/lane_column.r14.envelope.json",
+        "argv": [
+          "klt",
+          "drc",
+          "--check",
+          "verification/drc/lane_column.r14.envelope.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "verification/drc/rx_cell.r14.envelope.json",
+        "argv": [
+          "klt",
+          "drc",
+          "--check",
+          "verification/drc/rx_cell.r14.envelope.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "verification/drc/rx_clk_cell.r14.envelope.json",
+        "argv": [
+          "klt",
+          "drc",
+          "--check",
+          "verification/drc/rx_clk_cell.r14.envelope.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "verification/drc/slice_routed.r14.envelope.json",
+        "argv": [
+          "klt",
+          "drc",
+          "--check",
+          "verification/drc/slice_routed.r14.envelope.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "verification/drc/tx_cell.r14.envelope.json",
+        "argv": [
+          "klt",
+          "drc",
+          "--check",
+          "verification/drc/tx_cell.r14.envelope.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "verification/drc/tx_clk_cell.r14.envelope.json",
+        "argv": [
+          "klt",
+          "drc",
+          "--check",
+          "verification/drc/tx_clk_cell.r14.envelope.json"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -519,7 +761,7 @@
         "path": "manifests/attest/item8.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:47f20d385f4d885c86b4d2747361112e1171e82ed8080e8fcde820bc3ed0f3b9"
+      "content_hash": "sha256:f948db82b5a2b413a88838975e644a7eaeeccd026f8313fcadbf48c7170a3d6e"
     }
   }
 }

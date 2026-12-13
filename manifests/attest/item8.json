@@ -39,9 +39,11 @@
       "evidence/item2.r14.json"
     ],
     "s2-rate-per-lane": [
+      "sta/slice.sta.routed.r4.report.json",
       "sta/slice.sta.r9.report.json"
     ],
     "s2-parallel-clock": [
+      "sta/slice.sta.routed.r4.report.json",
       "sta/slice.sta.r9.report.json"
     ],
     "s2-serialization-ratio": [
@@ -77,6 +79,10 @@
       "layout/pnr/slice.pnr.report.json"
     ],
     "s4-drawn-cells": [
+      "verification/drc/tx_cell.r14.envelope.json",
+      "verification/drc/rx_cell.r14.envelope.json",
+      "verification/drc/tx_clk_cell.r14.envelope.json",
+      "verification/drc/rx_clk_cell.r14.envelope.json",
       "evidence/item1.r19.json",
       "evidence/item2.r14.json",
       "evidence/item4-lvs/tx_cell.r4.report.json"
@@ -88,6 +94,13 @@
       "sta/slice.sta.r9.report.json"
     ],
     "s7-drc-clean": [
+      "verification/drc/tx_cell.r14.envelope.json",
+      "verification/drc/rx_cell.r14.envelope.json",
+      "verification/drc/tx_clk_cell.r14.envelope.json",
+      "verification/drc/rx_clk_cell.r14.envelope.json",
+      "verification/drc/slice_routed.r14.envelope.json",
+      "verification/drc/lane_column.r14.envelope.json",
+      "verification/drc/lane_column.r14.drc.run-record.json",
       "evidence/item2.r14.json"
     ],
     "s7-lvs": [
@@ -95,6 +108,7 @@
       "evidence/item4-lvs/slice_routed.r21.report.json"
     ],
     "s7-sta": [
+      "sta/slice.sta.routed.r4.report.json",
       "sta/slice.sta.r9.report.json",
       "layout/pnr/slice.pnr.report.json"
     ],
@@ -103,9 +117,85 @@
     ]
   },
   "external_records": [
+    "verification/drc/lane_column.r14.drc.run-record.json",
     "layout/pad_check_record.json"
   ],
   "envelope_checks": {
+    "verification/drc/tx_cell.r14.envelope.json": {
+      "argv": [
+        "klt",
+        "drc",
+        "--check",
+        "verification/drc/tx_cell.r14.envelope.json"
+      ],
+      "cwd": "."
+    },
+    "verification/drc/rx_cell.r14.envelope.json": {
+      "argv": [
+        "klt",
+        "drc",
+        "--check",
+        "verification/drc/rx_cell.r14.envelope.json"
+      ],
+      "cwd": "."
+    },
+    "verification/drc/tx_clk_cell.r14.envelope.json": {
+      "argv": [
+        "klt",
+        "drc",
+        "--check",
+        "verification/drc/tx_clk_cell.r14.envelope.json"
+      ],
+      "cwd": "."
+    },
+    "verification/drc/rx_clk_cell.r14.envelope.json": {
+      "argv": [
+        "klt",
+        "drc",
+        "--check",
+        "verification/drc/rx_clk_cell.r14.envelope.json"
+      ],
+      "cwd": "."
+    },
+    "verification/drc/slice_routed.r14.envelope.json": {
+      "argv": [
+        "klt",
+        "drc",
+        "--check",
+        "verification/drc/slice_routed.r14.envelope.json"
+      ],
+      "cwd": "."
+    },
+    "verification/drc/lane_column.r14.envelope.json": {
+      "argv": [
+        "klt",
+        "drc",
+        "--check",
+        "verification/drc/lane_column.r14.envelope.json"
+      ],
+      "cwd": "."
+    },
+    "verification/drc/lane_column.r14.drc.run-record.json": {
+      "argv": [
+        "python3",
+        "-I",
+        "verification/check_item8_evidence.py",
+        "drc-run",
+        "verification/drc/lane_column.r14.drc.run-record.json"
+      ],
+      "cwd": "."
+    },
+    "sta/slice.sta.routed.r4.report.json": {
+      "argv": [
+        "python3",
+        "-I",
+        "verification/check_item8_evidence.py",
+        "sta",
+        "sta/slice.sta.routed.r4.report.json"
+      ],
+      "cwd": ".",
+      "timeout_s": 180
+    },
     "layout/pnr/slice.pnr.report.json": {
       "argv": [
         "python3",
@@ -174,10 +264,13 @@
     "evidence/item4-lvs/slice_routed.r21.report.json": {
       "argv": [
         "python3",
-        "-c",
-        "import json, subprocess, sys; p = subprocess.run(['klt', 'lvs', '--check', 'evidence/item4-lvs/slice_routed.r21.report.json', '--format', 'json'], capture_output=True, text=True); d = json.loads(p.stdout); checks = {c['field']: c for c in d['checks']}; ok = p.returncode in (0, 4) and all(checks[f]['match'] for f in ('environment.layout_sha256', 'environment.reference_sha256', 'provenance.deck.content_hash')) and all(c['match'] or (c['field'] == 'provenance.pin_order_sources[0].sha256' and c.get('status') == 'unverifiable' and c.get('expected') == '3e3e2548fb8f571c2e373dcbf565ecb0288e6433e803fbf06561cb16b70caf53') for c in d['checks']); sys.exit(0 if ok else 3)"
+        "-I",
+        "verification/check_item8_evidence.py",
+        "lvs",
+        "evidence/item4-lvs/slice_routed.r21.report.json"
       ],
-      "cwd": "."
+      "cwd": ".",
+      "timeout_s": 180
     }
   },
   "corners": [
