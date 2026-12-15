@@ -41,8 +41,11 @@ Lines 1679–1682 of `klt_sdf_safe.sdf` are zero-delay connections from
 `u_cdc\/_2366_.Y` to four loads on bit 3 of the internal `u_cdc/rbin` bus.
 With `(DIVIDER .)`, the SDF escapes the slash in each flat instance name. The
 internal-bus filter looks up that spelling in a pin map whose keys contain literal
-slashes. It drops 64 other entries and misses these four; this is the only open
-upstream tool gap for this run ([`klayout-tools#9888`](https://github.com/2AMLogic/klayout-tools/issues/9888)).
+slashes. It drops 64 other entries and misses these four. The interconnect lookup
+fix merged upstream on 2026-12-13. This repository is waiting for a klt release
+containing the fix before updating its `0.10.0` pin.
+[Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/9888) ·
+[Merged fix](https://github.com/2AMLogic/klayout-tools/pull/9890).
 
 | Propagation delay entries | Count | With any non-zero delay |
 |---|---:|---:|

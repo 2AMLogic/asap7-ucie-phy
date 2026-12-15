@@ -83,19 +83,21 @@ Unblocked by a named item above or by a tool release.
 - **Re-run routed-datapath LVS (#20)** once Now 2 identifies the pin cause. Done when a `klt lvs` report
   with `status: match` and `power_connectivity.status` not `mismatch` is cited by the manifest, or the
   failing report and its blocker are recorded.
-- **SDF-annotated functional evidence (#417).** A citable 16-lane run has two separate gaps.
-  Only the interconnect lookup for escaped slashes in flat instance names is an open upstream tool
-  gap ([`klayout-tools#9888`](https://github.com/2AMLogic/klayout-tools/issues/9888), waiting on a
-  fix and a klt release past `v0.10.0`). Conditional cell delays are not waiting on a tool release:
+- **SDF-annotated functional evidence (#417).** The interconnect lookup fix for escaped slashes in
+  flat instance names merged upstream on 2026-12-13. This repository is waiting for a klt release
+  containing the fix before updating its `0.10.0` pin.
+  [Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/9888) ·
+  [Merged fix](https://github.com/2AMLogic/klayout-tools/pull/9890).
+  For conditional cell delays,
   [`klayout-tools#9513`](https://github.com/2AMLogic/klayout-tools/issues/9513) closed completed on
   2026-12-10 with decision `r33-q15`, under which `klt` refuses a run before build when a dropped
   `COND`-expression arc has no unconditional twin (the fold-into-worst-case alternative was
   rejected). A future klt release will therefore refuse this SDF earlier rather than delivering the
   8,045 dropped non-zero cell delays to the simulator; the 20 twinless `COND ~A` / `COND ~B` arcs
-  on `XOR2xp5` / `XNOR2xp5` cells are a design-side or flow-side problem. Once `#9888` ships in a
-  pinned klt release and those twinless arcs are addressed, re-run the harness and repeat the
-  [per-class accounting](verification/README.md) before citing `7.digital` (a nominal pass that
-  still omits non-zero delays is not citable evidence).
+  on `XOR2xp5` / `XNOR2xp5` cells are a design-side or flow-side problem. Once this repository pins a
+  klt release containing the interconnect fix and those twinless arcs are addressed, re-run the
+  harness and repeat the [per-class accounting](verification/README.md) before citing `7.digital`
+  (a nominal pass that still omits non-zero delays is not citable evidence).
 - **Deck-clean power grid on the slice (#66).** Its recorded blocker (#64's baseline) now exists on
   `main`; re-scope it against the Now 1 record. Done when `layout/pnr/slice.pnr.report.json` reports
   power delivery other than `partial` and the column DRC shows no new strap-related families.
