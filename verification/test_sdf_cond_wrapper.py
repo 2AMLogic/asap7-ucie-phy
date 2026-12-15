@@ -3,7 +3,7 @@
 
 A small SDF and netlist stand in for the routed ones: two XOR instances (one under an escaped
 hierarchical name) whose every arc is COND-wrapped, a three-input cell with a twinless COND arc
-beside bare arcs and a TIMINGCHECK, and an OAI whose dropped COND arc has a bare twin. Checks which
+beside bare arcs (a TIMINGCHECK on an unwrapped cell survives), and an OAI whose dropped COND arc has a bare twin. Checks which
 instances are wrapped, the wrapper text against the SDF's own typ values, the derived netlist and
 SDF (what moves, what stays, byte for byte outside the moves), the side file's reconciliation
 through sdf_account.py, the record and its --check contract, the condition evaluator, and a
@@ -109,8 +109,8 @@ OAI_ENTRIES = "\n".join([
     cond("(~A1 & A2)", "B", "Y", "0.012235:0.013824:0.015414", "0.014856:0.016461:0.018067")])
 TCHK = "\n  (TIMINGCHECK\n    (SETUP A C (0.001:0.002:0.003))\n  )"
 
-SDF = sdf(cell("OAI21xp33_ASAP7_75t_R", "u1", OAI_ENTRIES), cell("XOR2xp5_ASAP7_75t_R", "u2", XOR_ENTRIES),
-          cell("XOR2xp5_ASAP7_75t_R", "u_cdc\\/_2711_", XOR_ENTRIES), cell("X3", "u5", X3_ENTRIES, TCHK))
+SDF = sdf(cell("OAI21xp33_ASAP7_75t_R", "u1", OAI_ENTRIES, TCHK), cell("XOR2xp5_ASAP7_75t_R", "u2", XOR_ENTRIES),
+          cell("XOR2xp5_ASAP7_75t_R", "u_cdc\\/_2711_", XOR_ENTRIES), cell("X3", "u5", X3_ENTRIES))
 NETLIST = """module slice (a, b, y);
   input a, b;
   output y;
@@ -167,11 +167,10 @@ expect("outside the moves the netlist is byte-identical", restored.rstrip(), net
 derived_sdf, baked = w.derive_sdf(text, wrapped)
 for needle, want in (("(INSTANCE u2)", False), ("(INSTANCE u_cdc\\/_2711_)", False), ("(CELLTYPE \"XOR2xp5_ASAP7_75t_R\")", False),
                      ("(INTERCONNECT u2/Y u1/B", True), ("(INTERCONNECT u_cdc\\/_2711_.Y u1/A1", True),
-                     ("(INSTANCE u5)", True), ("(SETUP A C (0.001:0.002:0.003))", True), ("(IOPATH C Y", False), ("if (", False),
+                     ("(INSTANCE u5)", False), ("(SETUP A C (0.001:0.002:0.003))", True), ("(IOPATH C Y", False), ("if (", False),
                      ("(INSTANCE u1)", True), (OAI_ENTRIES, True)):
     expect(f"derived SDF carries {needle!r}: {want}", (needle in derived_sdf), want)
-u5_cell = derived_sdf[derived_sdf.rindex("(CELL", 0, derived_sdf.index("(INSTANCE u5)")):derived_sdf.index('(CELLTYPE "top")')]
-expect("u5's emptied DELAY clause is gone", "(DELAY" in u5_cell, False)
+expect("u5's emptied CELL is gone, no CELL of the wrapped X3 remains", 'CELLTYPE "X3"' in derived_sdf, False)
 expect("derived SDF is balanced", derived_sdf.count("("), derived_sdf.count(")"))
 
 orig, der, bak = acc.load(write(SDF, "o.sdf")), acc.load(write(derived_sdf, "d.sdf")), acc.load(write(baked, "b.sdf"))
@@ -224,6 +223,7 @@ expect("~A&B|C binds like ((~A)&B)|C", [v("~A&B|C", {"A": a, "B": b, "C": c}) fo
 expect("~CLK&~D&SETN", [w.verilog_cond(c) for c in ("(~A1 & A2)", "~CLK&~D&SETN", "!(A) && B")], ["(~A1 & A2)", "~CLK & ~D & SETN", "!(A) && B"])
 
 X = "XOR2xp5_ASAP7_75t_R"
+refuses("a TIMINGCHECK in a wrapped cell", sdf(cell(X, "u2", XOR_ENTRIES, TCHK)), NETLIST, "TIMINGCHECK")
 refuses("a bit-select on an arc", sdf(cell(X, "u2", cond("~B", "A[0]", "Y", "1:2:3", "4:5:6") + "\n" + plain("B", "Y", "1:2:3", "4:5:6"))),
         NETLIST, "plain port-to-port arc")
 refuses("an edge-qualified arc", sdf(cell(X, "u2", cond("~B", "(posedge A)", "Y", "1:2:3", "4:5:6"))), NETLIST, "plain port-to-port arc")
@@ -257,7 +257,7 @@ refuses("a wrapper name already in the netlist", sdf(cell(X, "u2", XOR_ENTRIES))
 refuses("a twinless arc on the top-level cell",
         '(DELAYFILE\n (SDFVERSION "3.0")\n (TIMESCALE 1ns)\n (CELL\n  (CELLTYPE "slice")\n  (DELAY\n   (ABSOLUTE\n'
         + cond("~B", "A", "Y", "1:2:3", "4:5:6") + "\n   )\n  )\n )\n)\n", NETLIST, "top-level CELL")
-refuses("nothing to wrap", sdf(cell("OAI21xp33_ASAP7_75t_R", "u1", OAI_ENTRIES)), NETLIST, "nothing to wrap")
+refuses("nothing to wrap", sdf(cell("OAI21xp33_ASAP7_75t_R", "u1", OAI_ENTRIES, TCHK)), NETLIST, "nothing to wrap")
 refuses("an unbalanced SDF", SDF[:-2], NETLIST, "unbalanced")
 
 cli = [sys.executable, "-I", str(HERE / "sdf_cond_wrapper.py")]

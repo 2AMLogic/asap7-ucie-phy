@@ -106,9 +106,11 @@ def walk_entries(tree):
                 if head(ent) == "IOPATH":
                     yield (ctype, inst, "IOPATH", ent[1], ent[2], None), numbers(ent)
                 elif head(ent) == "COND":
-                    for sub in ent[2:]:
+                    # the whole condition, every token before the IOPATH: `B` and `B == 1'b0` differ
+                    cond = " ".join(canon(c) for c in ent[1:] if not (isinstance(c, list) and head(c) == "IOPATH"))
+                    for sub in ent[1:]:
                         if isinstance(sub, list) and head(sub) == "IOPATH":
-                            yield (ctype, inst, "IOPATH", sub[1], sub[2], canon(ent[1])), numbers(sub)
+                            yield (ctype, inst, "IOPATH", sub[1], sub[2], cond), numbers(sub)
                 elif head(ent) == "INTERCONNECT":
                     yield (ctype, inst, "INTERCONNECT", ent[1], ent[2], None), numbers(ent)
 
@@ -151,6 +153,21 @@ def rename_is_pure_rewrite(original, renamed, baked=None):
     With BAKED, the entries moved out of the SDF before the chain count on the chain's side, so
     the rewrite may also be exactly that removal."""
     return _multiset(original) == _multiset(renamed) + _multiset(baked or {})
+
+
+def _original_spelling(orig, base, bake_idx):
+    """Map each chain-baseline key to the original's key at the same position (baked entries left
+    out). Empty when the two do not line up entry for entry, which rename_is_pure_rewrite reports."""
+    rest = [k for k in orig if k not in bake_idx]
+    mine = list(base)
+    if len(rest) != len(mine):
+        return {}
+    out = {}
+    for o, b in zip(rest, mine):
+        if o[0][:1] + o[0][2:] != b[0][:1] + b[0][2:] and o[0][2] == "IOPATH":
+            return {}
+        out[b] = o
+    return out
 
 
 def account(original, renamed, stages, deferred=None, baked=None):
@@ -205,23 +222,28 @@ def account(original, renamed, stages, deferred=None, baked=None):
         if k in orig and nonzero(bake_idx[k]):
             nz_by_class[cls] += 1
 
-    plain_safe = {(k[0][0], k[0][3], k[0][4]) for k in stage_idx[-1] if k[0][2] == "IOPATH" and k[0][5] is None}
+    plain_safe = {(k[0][0], k[0][1], k[0][3], k[0][4]) for k in stage_idx[-1] if k[0][2] == "IOPATH" and k[0][5] is None}
     no_twin = Counter()
     for k, cls in classes.items():
         (ct, _inst, kind, src, dst, cond), _ = k
         if kind == "IOPATH" and cond is not None and cls.startswith("dropped:") and nonzero(base[k]):
-            if (ct, src, dst) not in plain_safe:
+            if (ct, _inst, src, dst) not in plain_safe:
                 no_twin[(ct, src, dst)] += 1
 
     # Icarus 13.0 annotates no COND entry, so a non-zero cell delay reaches the simulator only as a
     # plain IOPATH in the final stage or as a baked entry; every other arc runs at zero delay.
-    applied = {(k[0][0], k[0][3], k[0][4]) for k, cls in classes.items()
+    # Coverage is per instance: another instance of the same cell type with the same port names must
+    # not vouch for this one. The chain renames instances, so its entries are put back into the
+    # original's spelling (by position, the rename being a pure rewrite) before they meet the baked
+    # entries, which carry the original's names.
+    spelling = _original_spelling(orig, base, bake_idx)
+    applied = {(k[0][0], spelling.get(k, k)[0][1], k[0][3], k[0][4]) for k, cls in classes.items()
                if cls.startswith("retained:") and k[0][2] == "IOPATH" and k[0][5] is None and nonzero(base[k])}
-    applied |= {(k[0][0], k[0][3], k[0][4]) for k in bake_idx if k in orig and nonzero(bake_idx[k])}
+    applied |= {(k[0][0], k[0][1], k[0][3], k[0][4]) for k in bake_idx if k in orig and nonzero(bake_idx[k])}
     dead = Counter()
     for k, nums in orig.items():
-        (ct, _inst, kind, src, dst, _cond), _ = k
-        if kind == "IOPATH" and nonzero(nums) and (ct, src, dst) not in applied:
+        (ct, inst, kind, src, dst, _cond), _ = k
+        if kind == "IOPATH" and nonzero(nums) and (ct, inst, src, dst) not in applied:
             dead[(ct, src, dst)] += 1
 
     def applied_row(kind, form, cls, want):

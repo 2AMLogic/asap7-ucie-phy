@@ -207,6 +207,27 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("main() exits 3 on a baked mismatch",
            main_quiet(paths[:5] + ["--deferred", str(t / "q" / "deferred.sdf"), "--baked", str(t / "q" / "baked.sdf")]), 3)
 
+    r, paths = run_case(t, ORIGINAL, BAKED_CHAIN[0], BAKED_CHAIN[1:], DEFERRED, BAKED.replace(XOR_POS.rstrip("\n"), XOR_POS.replace("COND A", "COND A == 1'b0").rstrip("\n")), tag="r")
+    expect("a baked entry whose whole condition differs is not the original's", r["unclassified_entries"], 1)
+    expect("main() exits 3 when a baked condition was edited",
+           main_quiet(paths[:5] + ["--deferred", str(t / "r" / "deferred.sdf"), "--baked", str(t / "r" / "baked.sdf")]), 3)
+
+    # Two instances of one cell type with the same ports: baking u2 must not vouch for u3.
+    def xor_cell(inst):
+        return (f'  (CELL\n   (CELLTYPE "XOR")\n   (INSTANCE {inst})\n   (DELAY\n    (ABSOLUTE\n    {XOR_NEG}'
+                f'    {XOR_POS}    )\n   )\n  )\n')
+    two = lambda renamed: ('(DELAYFILE\n (CELL\n  (CELLTYPE "top")\n  (DELAY\n   (ABSOLUTE\n   )\n  )\n )\n'
+                           + xor_cell("u2") + xor_cell("v3" if renamed else "u3") + ")\n")
+    two_o, two_r = two(False), two(True)
+    one_b = ('(DELAYFILE\n' + xor_cell("u2") + ")\n")
+    chain_in = ('(DELAYFILE\n (CELL\n  (CELLTYPE "top")\n  (DELAY\n   (ABSOLUTE\n   )\n  )\n )\n'
+                + xor_cell("v3") + ")\n")
+    r, _ = run_case(t, two_o, chain_in, [chain_in], None, one_b, tag="s")
+    expect("two-instance fixture reconciles", (r["original_entries"], r["chain_entries"], r["baked_entries"],
+                                               r["delay_mismatches"], r["unclassified_entries"]), (4, 2, 2, 0, 0))
+    expect("an unbaked instance keeps its uncovered arc although a sibling is baked",
+           r["arcs_without_simulator_applied_delay"], {"arcs": 1, "entries": 2, "by_arc": {"XOR B->Y": 2}})
+
     try:
         acc.parse(acc.tokenize(SAFE[: len(SAFE) // 2]))
     except ValueError as e:

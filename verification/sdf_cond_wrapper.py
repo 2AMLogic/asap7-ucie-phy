@@ -336,7 +336,12 @@ def bake(sdf_path, netlist_path):
             raise Refusal("the top-level CELL carries a twinless COND arc; there is no instance to wrap")
         if c.stray:
             raise Refusal(f"{c.label}: its CELL carries a shape this script does not carry; it moves exactly the "
-                          "IOPATH entries of DELAY/ABSOLUTE and keeps only CELLTYPE, INSTANCE and TIMINGCHECK")
+                          "IOPATH entries of DELAY/ABSOLUTE and keeps only CELLTYPE and INSTANCE")
+        if children(c.node, "TIMINGCHECK"):
+            # The instance is retyped to the wrapper, so a check left under the library CELLTYPE/INSTANCE
+            # would not annotate (Icarus: "Module u in tb.dut is not a X2; it is a sdfwrap_u").
+            raise Refusal(f"{c.label}: its CELL carries a TIMINGCHECK, which would be left addressed to an instance "
+                          "the netlist retypes; this script does not carry it")
         c.verilog_name = sdf_verilog_instance(c.instance)
         by_arc = {}
         for e in c.entries:
