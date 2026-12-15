@@ -7,6 +7,7 @@ counts, the non-zero-delay accounting, the no-unconditional-twin report, the sim
 and that a chain which rewrote a delay, invented an entry, mis-handled a baked entry or renamed
 beyond identifiers is reported rather than counted as a clean drop."""
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -30,7 +31,7 @@ def expect(name, got, want):
 def sdf(inst="u1", src="u1/Y", oai_expr="(9:11:13) (8:10:12)"):
     return f"""(DELAYFILE
   (SDFVERSION "3.0")
-  (TIMESCALE 1ps)
+  (TIMESCALE 1ns)
   (CELL
    (CELLTYPE "OAI")
    (INSTANCE {inst})
@@ -88,7 +89,7 @@ INVENTED = ('(DELAYFILE (CELL (CELLTYPE "NEW") (INSTANCE uX) (DELAY (ABSOLUTE '
 # the original's own spelling, in its side file.
 RENAMED_B = RENAMED.replace(XOR_NEG, "").replace(XOR_POS, "")
 BAKED_CHAIN = [RENAMED_B, AFTER_COND.replace(XOR_POS, ""), AFTER_BUS.replace(XOR_POS, ""), SAFE.replace(XOR_POS, "")]
-BAKED = ('(DELAYFILE\n (SDFVERSION "3.0")\n (TIMESCALE 1ps)\n (CELL\n  (CELLTYPE "XOR")\n  (INSTANCE u2)\n'
+BAKED = ('(DELAYFILE\n (SDFVERSION "3.0")\n (TIMESCALE 1ns)\n (CELL\n  (CELLTYPE "XOR")\n  (INSTANCE u2)\n'
          '  (DELAY\n   (ABSOLUTE\n    ' + XOR_NEG.rstrip("\n") + "\n    " + XOR_POS.rstrip("\n") + "\n   )\n  )\n )\n)\n")
 expect("invented fixture is balanced", INVENTED.count("("), INVENTED.count(")"))
 expect("baked fixture is balanced", BAKED.count("("), BAKED.count(")"))
@@ -97,7 +98,7 @@ expect("baked fixture is balanced", BAKED.count("("), BAKED.count(")"))
 def main_quiet(argv):
     """Run main() with its report swallowed; only the exit code is under test."""
     sink = io.StringIO()
-    with contextlib.redirect_stdout(sink):
+    with contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink):
         return acc.main(argv)
 
 
@@ -178,14 +179,19 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # The bake record's simulator_check rows stand in each instance's entry order: here the baked
     # XOR's two COND entries, the first observed on both edges and the second unobservable on both.
-    def bake_record(rows, mismatches=0, instances=('{"wrapper": "sdfwrap_u2", "instance": "u2", "sdf_instance": "u2", "celltype": "XOR"}',)):
+    entries = [{"from": "B", "to": "Y", "cond": cond, "typ_ns": typ} for cond, typ in
+               [("~A", ["6", "5"]), ("A", ["4", "3"])]]
+    instance = {"wrapper": "sdfwrap_u2", "sdf_instance": "u2", "celltype": "XOR", "entries": entries}
+
+    def bake_record(rows, mismatches=0, instances=(instance,)):
         record = t / "k" / "bake.json"
-        record.write_text(json.dumps({"instances": [json.loads(i) for i in instances],
+        record.write_text(json.dumps({"source": {"sdf": {"sha256": "sha256:" + hashlib.sha256(ORIGINAL.encode()).hexdigest()}},
+                                      "instances": instances,
                                       "simulator_check": {"mismatches": mismatches,
                                                           "instances": [{"wrapper": "sdfwrap_u2", "entries": rows}]}}))
         return str(record)
 
-    seen = {"measured_ps": {"rise": [5], "fall": [4]}}
+    seen = {"measured_ps": {"rise": [6000], "fall": [5000]}}
     blind = {"measured_ps": {"rise": [], "fall": []}, "unobservable": ["rise", "fall"]}
     rec = bake_record([seen, blind])
     r = acc.account(paths[0], paths[1], paths[2:5], str(t / "k" / "deferred.sdf"), paths[5], rec)
@@ -194,7 +200,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "unmatched_instances": 0, "mismatches": 0})
     expect("coverage: main() exits 0 with the record",
            main_quiet(paths[:5] + ["--deferred", str(t / "k" / "deferred.sdf"), "--baked", str(t / "k" / "baked.sdf"), "--bake-record", rec]), 0)
-    rec = bake_record([seen, {"measured_ps": {"rise": [3], "fall": []}}])
+    rec = bake_record([seen, {"measured_ps": {"rise": [4000], "fall": []}}])
     r = acc.account(paths[0], paths[1], paths[2:5], str(t / "k" / "deferred.sdf"), paths[5], rec)
     expect("coverage: an edge neither measured nor unobservable is unverified", r["baked_coverage"]["unverified_edges"], 1)
     expect("coverage: and fails the run",
@@ -209,6 +215,32 @@ with tempfile.TemporaryDirectory() as tmp:
     r = acc.account(paths[0], paths[1], paths[2:5], str(t / "k" / "deferred.sdf"), paths[5], rec)
     expect("coverage: a record that neither derives nor measures the baked instance is unmatched on both sides",
            r["baked_coverage"]["unmatched_instances"], 2)
+
+    rec = bake_record([seen, blind])
+    args = paths[:5] + ["--deferred", str(t / "k" / "deferred.sdf")]
+    try:
+        main_quiet(args + ["--bake-record", rec])
+    except SystemExit as e:
+        expect("a bake record requires its baked SDF", e.code, 2)
+    else:
+        fails.append("accepted --bake-record without --baked")
+    args += ["--baked", paths[5], "--bake-record", rec]
+    pathlib.Path(paths[0]).write_text(ORIGINAL + "\n")
+    expect("the record is bound to the exact source bytes", main_quiet(args), 3)
+    pathlib.Path(paths[0]).write_text(ORIGINAL)
+    for change in ({"cond": "A"}, {"from": "C"}, {"typ_ns": ["7", "5"]}):
+        bake_record([seen, blind], instances=[{**instance, "entries": [{**entries[0], **change}, entries[1]]}])
+        expect(f"reject a record definition differing from the baked entry: {change}", main_quiet(args), 3)
+    bake_record([{"measured_ps": {"rise": [7000], "fall": [5000]}}, blind])
+    expect("reject a stale measurement even when the definition matches", main_quiet(args), 3)
+    bake_record([dict(seen, unobservable=["fall"]), blind])
+    expect("reject contradictory coverage", main_quiet(args), 3)
+    bake_record([seen, blind])
+    # Both current SDFs agree on the new typ. Only the previous run's record is stale.
+    pathlib.Path(paths[0]).write_text(ORIGINAL.replace("(5:6:7)", "(5:6.1:7)"))
+    pathlib.Path(paths[5]).write_text(BAKED.replace("(5:6:7)", "(5:6.1:7)"))
+    expect("the new delays reconcile without measurement credit", main_quiet(args[:-2]), 0)
+    expect("reject measurements bound to an earlier source SDF", main_quiet(args), 3)
 
     r, _ = run_case(t, ORIGINAL, BAKED_CHAIN[0], BAKED_CHAIN[1:], DEFERRED, tag="m")
     expect("baked entries missing from both chain and side file are not a pure rewrite", r["rename_is_pure_rewrite"], False)

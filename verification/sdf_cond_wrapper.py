@@ -241,6 +241,17 @@ def selected(arc, values):
     return holding or [e for e in arc if e.cond is None]
 
 
+def selected_entry(arc, values):
+    chosen = selected(arc, values)
+    e = arc[0]
+    context = f"{e.cell.label}: arc {e.src}->{e.dst} in input state {values}"
+    if not chosen:
+        raise Refusal(f"{context} selects no delay entry")
+    if len(chosen) > 1:
+        raise Refusal(f"{context}: conditions {chosen[0].cond!r} and {chosen[1].cond!r} hold together")
+    return chosen[0]
+
+
 class Entry:
     """One IOPATH of a CELL's ABSOLUTE section, with its COND wrapper if any."""
 
@@ -310,7 +321,7 @@ class Cell:
                         self.entries.append(Entry(sub, unquote(text[ent[1].start:sub.start].strip()), self))
         # Anything else in the cell (an INCREMENT section, a stray group) is not carried, so it refuses.
         self.stray |= any(head(n) not in ("CELLTYPE", "INSTANCE", "DELAY", "TIMINGCHECK") for n in node[1:] if isinstance(n, Node))
-        self.bare_arcs = {e.arc for e in self.entries if e.cond is None and e.operands and e.nonzero}
+        self.bare_arcs = {e.arc for e in self.entries if e.cond is None}
         self.twinless = [e for e in self.entries
                          if e.cond is not None and e.oper and e.nonzero and e.arc not in self.bare_arcs]
         self.mixed = [e for e in self.entries if e.cond is not None and e.nonzero and e.arc in self.bare_arcs]
@@ -400,13 +411,8 @@ def bake(sdf_path, netlist_path):
                                   "itself changes, so no single input state selects the delay")
         for state in itertools.product((0, 1), repeat=len(c.ins)):
             values = dict(zip(c.ins, state))
-            for (src, dst), es in by_arc.items():
-                chosen = selected(es, values)
-                if len(chosen) > 1:
-                    raise Refusal(f"{c.label}: conditions {chosen[0].cond!r} and {chosen[1].cond!r} on arc {src}->{dst} "
-                                  "hold together in one input state, which selects no single delay")
-                for e in chosen:
-                    e.states += 1
+            for es in by_arc.values():
+                selected_entry(es, values).states += 1
         for e in c.entries:
             if not e.states:
                 raise Refusal(f"{c.label}: {'COND ' + repr(e.cond) if e.cond is not None else 'the bare IOPATH'} on arc "
@@ -534,15 +540,17 @@ def measure_tb(c):
     flips = []
     lines = []
     step = 0
+    outputs = "{" + ", ".join(bare.values()) + "}"
     for state in itertools.product((0, 1), repeat=len(c.ins)):
         lines.append("\t\tstep = -1; " + "; ".join("%s = 1'b%d" % (regs[p], b) for p, b in zip(c.ins, state)) + f"; #{SETTLE_NS};")
+        lines.append(f'\t\tif ((^{outputs}) === 1\'bx) $fatal(1, "unknown settled reference output");')
         for j, p in enumerate(c.ins):
             for back in (0, 1):
                 before = state[:j] + (1 - state[j],) + state[j + 1:] if back else state
                 lines.append(f'\t\tstep = {step}; $display("FLIP %0d %0.3f", step, $realtime); {regs[p]} = ~{regs[p]}; #{SETTLE_NS};')
                 flips.append({"step": step, "port": p, "state": dict(zip(c.ins, before))})
                 step += 1
-    lines.append("\t\t$finish;")
+    lines.append('\t\t$display("MEASURE_DONE"); $finish;')
     return ("`timescale 1ns/1ps\n"
             f"module top({top_ports});\n  {top_decls}\n  {c.wrapper} u ({inner});\nendmodule\n"
             "`timescale 1ns/1ps\nmodule tb;\n"
@@ -564,13 +572,44 @@ def pinned_iverilog():
     return have
 
 
+def read_trace(c, stdout, flips):
+    """Require all flip windows, in bench order, including the last settling interval."""
+    times = []
+    events = {"REF": {}, "OUT": {}}
+    done = False
+    for line in stdout.splitlines():
+        parts = line.split()
+        if not parts:
+            continue
+        tag = parts[0]
+        if tag == "FLIP":
+            if done or len(parts) != 3 or parts[1] != str(len(times)) or len(times) >= len(flips):
+                raise Refusal(f"{c.label}: unexpected flip in simulator trace: {line}")
+            times.append(float(parts[2]))
+        elif tag in events:
+            if len(parts) != 5 or parts[2] not in c.outs:
+                raise Refusal(f"{c.label}: malformed simulator event: {line}")
+            if parts[1] == "-1":  # settling a new starting state
+                continue
+            if done or not times or parts[1] != str(len(times) - 1) or parts[3] not in ("0", "1"):
+                raise Refusal(f"{c.label}: unexpected simulator event: {line}")
+            events[tag].setdefault((len(times) - 1, parts[2]), []).append((parts[3], float(parts[4])))
+        elif tag == "MEASURE_DONE":
+            if done or len(times) != len(flips):
+                raise Refusal(f"{c.label}: unexpected end of measurement after {len(times)} flips")
+            done = True
+    if not done:
+        raise Refusal(f"{c.label}: incomplete simulation after {len(times)}/{len(flips)} flips")
+    return times, events
+
+
 def measure(wrapped, models_dir, work):
     """Simulate every wrapper beside its bare cell under the pinned model; check every flip against
     the bare cell's function and each output transition's delay against the SDF's selected entry.
     Each instance's rows stand in the order of that instance's entries in the record."""
     version = pinned_iverilog()
     work.mkdir(parents=True, exist_ok=True)
-    texts = {p: p.read_text(encoding="utf-8", errors="replace") for p in sorted(pathlib.Path(models_dir).glob("*.v"))}
+    texts = {p: p.read_text(encoding="utf-8", errors="replace") for p in sorted(pathlib.Path(models_dir).resolve().glob("*.v"))}
     report = {"iverilog": version, "tolerance_ps": TOLERANCE_PS, "models": [], "instances": []}
     bad = 0
     for c in wrapped:
@@ -588,39 +627,42 @@ def measure(wrapped, models_dir, work):
         if cp.returncode:
             raise Refusal(f"{c.label}: iverilog failed to compile its wrapper: {cp.stderr[-800:]}")
         vp = subprocess.run(["vvp", "-n", "sim.vvp"], cwd=work, capture_output=True, text=True)
+        if vp.returncode:
+            raise Refusal(f"{c.label}: vvp exited {vp.returncode}: {(vp.stdout + vp.stderr)[-800:]}")
+        t_flip, events = read_trace(c, vp.stdout, flips)
         rows = {"wrapper": c.wrapper, "model": rel(model), "flips": len(flips), "observed": 0,
                 "lost": 0, "spurious": 0, "mismatches": 0,
                 "entries": [{"measured_ps": {"rise": [], "fall": []}, "propagated": {"rise": 0, "fall": 0}}
                             for e in c.entries]}
-        by_entry = {(e.cond, e.src, e.dst): (e, row) for e, row in zip(c.entries, rows["entries"])}
-        arcs, t_flip, seen = {}, {}, {"OUT": {}, "REF": {}}
-        for line in vp.stdout.splitlines():
-            parts = line.split()
-            if not parts:
-                continue
-            if parts[0] == "FLIP":
-                t_flip[int(parts[1])] = float(parts[2])
-            elif parts[0] in seen and int(parts[1]) >= 0:  # the state resets (step -1) are not flips
-                seen[parts[0]].setdefault(int(parts[1]), {}).setdefault(parts[2], (parts[3], float(parts[4])))
+        by_entry = dict(zip(c.entries, rows["entries"]))
+        arcs = {}
+        for e in c.entries:
+            arcs.setdefault(e.arc, []).append(e)
         for flip in flips:
             k = flip["step"]
             for out in c.outs:
-                arc = arcs.setdefault((flip["port"], out), [e for e in c.entries if e.src == flip["port"] and e.dst == out])
-                applicable = selected(arc, flip["state"])
-                if len(applicable) != 1:
+                arc = arcs.get((flip["port"], out))
+                entry = selected_entry(arc, flip["state"]) if arc else None
+                ref = events["REF"].get((k, out), [])
+                got = events["OUT"].get((k, out), [])
+                if len(ref) > 1:
+                    raise Refusal(f"{c.label}: flip {k} produced {len(ref)} reference transitions on {out}")
+                if not ref:
+                    rows["spurious"] += len(got)
                     continue
-                entry, row = by_entry[(applicable[0].cond, applicable[0].src, applicable[0].dst)]
-                ref, got = seen["REF"].get(k, {}).get(out), seen["OUT"].get(k, {}).get(out)
-                if ref is None:
-                    rows["spurious"] += got is not None
+                edge = "rise" if ref[0][0] == "1" else "fall"
+                if entry:
+                    by_entry[entry]["propagated"][edge] += 1
+                if len(got) > 1:
+                    rows["spurious"] += len(got) - 1
                     continue
-                if got is None or got[0] != ref[0]:
+                if not got or got[0][0] != ref[0][0]:
                     rows["lost"] += 1
                     continue
-                edge = "rise" if got[0] == "1" else "fall"
-                delay = round((got[1] - t_flip[k]) * 1000)
-                row["measured_ps"][edge].append(delay)
-                row["propagated"][edge] += 1
+                if not entry:  # no declared timing path for this input/output pair
+                    continue
+                delay = round((got[0][1] - t_flip[k]) * 1000)
+                by_entry[entry]["measured_ps"][edge].append(delay)
                 rows["observed"] += 1
                 if abs(delay - round(float(entry.typ[edge == "fall"]) * 1000)) > TOLERANCE_PS:
                     rows["mismatches"] += 1
@@ -669,24 +711,25 @@ def main():
         return check(pathlib.Path(a.sdf), pathlib.Path(a.netlist), pathlib.Path(a.record))
     if not a.out:
         ap.error("--out DIR is required (or --check)")
+    if a.measure and not a.models:
+        ap.error("--measure needs --models DIR")
     out = pathlib.Path(a.out)
     text, netlist, wrapped, scale = bake(a.sdf, a.netlist)
     sdf, baked = derive_sdf(text, wrapped)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / pathlib.Path(a.netlist).name).write_text(derive_netlist(netlist, wrapped), encoding="utf-8")
-    (out / pathlib.Path(a.sdf).name).write_text(sdf, encoding="utf-8")
-    (out / "baked.sdf").write_text(baked, encoding="utf-8")
+    derived = derive_netlist(netlist, wrapped)
     record = build_record(a.sdf, a.netlist, (text, netlist, wrapped, scale))
     if a.measure:
-        if not a.models:
-            ap.error("--measure needs --models DIR")
         with tempfile.TemporaryDirectory(prefix="sdf-cond-measure-") as tmp:
             record["simulator_check"], bad = measure(wrapped, a.models, pathlib.Path(tmp))
-        (out / "bake.json").write_text(dump(record), encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / pathlib.Path(a.netlist).name).write_text(derived, encoding="utf-8")
+    (out / pathlib.Path(a.sdf).name).write_text(sdf, encoding="utf-8")
+    (out / "baked.sdf").write_text(baked, encoding="utf-8")
+    (out / "bake.json").write_text(dump(record), encoding="utf-8")
+    if a.measure:
         print(f"simulator check: {record['simulator_check']['observed']} arc delays observed under Icarus "
               f"{record['simulator_check']['iverilog']}, {bad} mismatch(es)")
         return 4 if bad else 0
-    (out / "bake.json").write_text(dump(record), encoding="utf-8")
     s = record["summary"]
     print(f"wrapped {s['instances']} instance(s): {s['entries_moved']} IOPATH entries moved to specify paths "
           f"({s['twinless_entries']} of them on {len(s['twinless_arcs'])} arc type(s) without an unconditional twin, "

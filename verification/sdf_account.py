@@ -27,7 +27,9 @@ in the final stage plus the baked entries, and `arcs_without_simulator_applied_d
 arc, by celltype, with none. Applied coverage is unavailable when the instance rename cannot
 be reconciled."""
 import argparse
+import hashlib
 import json
+import pathlib
 import re
 import sys
 from collections import Counter, OrderedDict, defaultdict
@@ -95,7 +97,7 @@ def numbers(node):
 
 
 def walk_entries(tree):
-    """Yield ((celltype, instance, kind, from, to, cond), numbers) per IOPATH / INTERCONNECT entry."""
+    """Yield the identity and delay operands of each IOPATH / INTERCONNECT entry."""
     for cell in find_all(tree, "CELL"):
         ctype = inst = None
         for child in cell:
@@ -109,31 +111,33 @@ def walk_entries(tree):
                 if not isinstance(ent, list):
                     continue
                 if head(ent) == "IOPATH":
-                    yield (ctype, inst, "IOPATH", ent[1], ent[2], None), numbers(ent)
+                    yield (ctype, inst, "IOPATH", ent[1], ent[2], None), ent[3:]
                 elif head(ent) == "COND":
                     # the whole condition, every token before the IOPATH: `B` and `B == 1'b0` differ
                     cond = " ".join(canon(c) for c in ent[1:] if not (isinstance(c, list) and head(c) == "IOPATH"))
                     for sub in ent[1:]:
                         if isinstance(sub, list) and head(sub) == "IOPATH":
-                            yield (ctype, inst, "IOPATH", sub[1], sub[2], cond), numbers(sub)
+                            yield (ctype, inst, "IOPATH", sub[1], sub[2], cond), sub[3:]
                 elif head(ent) == "INTERCONNECT":
-                    yield (ctype, inst, "INTERCONNECT", ent[1], ent[2], None), numbers(ent)
+                    yield (ctype, inst, "INTERCONNECT", ent[1], ent[2], None), ent[3:]
 
 
-def load(path):
+def load(path, required_scale=None):
     with open(path, encoding="utf-8", errors="replace") as fh:
         tree = parse(tokenize(fh.read()))
+    if required_scale and list(find_all(tree, "TIMESCALE")) != [["TIMESCALE", required_scale]]:
+        raise ValueError(f"{path}: the bake record requires a TIMESCALE of {required_scale}")
     idx = OrderedDict()
     seen = Counter()
-    for key, nums in walk_entries(tree):
+    for key, operands in walk_entries(tree):
         n = seen[key]
         seen[key] += 1
-        idx[(key, n)] = tuple(nums)
+        idx[(key, n)] = tuple(tuple(numbers(op)) for op in operands)
     return idx
 
 
 def nonzero(nums):
-    return any(abs(x) > 0.0 for x in nums)
+    return any(x != 0.0 for operand in nums for x in operand)
 
 
 def form_of(cond):
@@ -224,44 +228,88 @@ def _original_instances(original, renamed, baked):
     return spelling
 
 
-def baked_coverage(bake_idx, record_path):
-    """Simulator coverage per baked entry, read off the bake record's simulator_check, whose rows
-    stand in each instance's entry order."""
+def baked_typ(operands):
+    """Expand the wrapper's one- or two-operand SDF form into rise and fall typ delays."""
+    if len(operands) not in (1, 2) or any(len(op) not in (1, 3) for op in operands):
+        raise ValueError(f"unsupported baked delay operands: {operands}")
+    return (operands[0][len(operands[0]) // 2], operands[-1][len(operands[-1]) // 2])
+
+
+def entry_key(src, dst, cond):
+    return src, dst, tuple(tokenize(unquote(cond))) if cond is not None else None
+
+
+def count_edges(cov, row, typ, label):
+    blind = row.get("unobservable", [])
+    if not isinstance(blind, list) or len(set(blind)) != len(blind) or set(blind) - {"rise", "fall"}:
+        raise ValueError(f"{label}: invalid unobservable edges")
+    seen = []
+    for edge, ns in zip(("rise", "fall"), typ):
+        delays = row["measured_ps"][edge]
+        if not isinstance(delays, list) or any(type(ps) is not int or abs(ps - round(ns * 1000)) > 1 for ps in delays):
+            raise ValueError(f"{label}: {edge} measurement differs from baked typ {ns} ns")
+        if delays:
+            if edge in blind:
+                raise ValueError(f"{label}: {edge} is both observed and unobservable")
+            seen.append(edge)
+    cov["entries"] += 1
+    cov["observed_both_edges"] += len(seen) == 2
+    cov["unobservable_both_edges"] += len(blind) == 2
+    cov["unverified_edges"] += 2 - len(seen) - len(blind)
+
+
+def baked_coverage(original, bake_idx, record_path):
+    """Match both record sections to the baked SDF before crediting their measured edges."""
     with open(record_path, encoding="utf-8") as fh:
         record = json.load(fh)
+    digest = hashlib.sha256(pathlib.Path(original).read_bytes()).hexdigest()
+    if record["source"]["sdf"]["sha256"] != "sha256:" + digest:
+        raise ValueError(f"{record_path}: source SDF hash does not match {original}")
     check = record["simulator_check"]
     derived = {i["wrapper"]: i for i in record["instances"]}
-    per = Counter((ct, inst.strip('"')) for ((ct, inst, _kind, _src, _dst, _cond), _n), _nums in bake_idx.items())
+    if len(derived) != len(record["instances"]):
+        raise ValueError("duplicate wrapper in bake record")
+    per = defaultdict(list)
+    for ((ct, inst, kind, src, dst, cond), n), operands in bake_idx.items():
+        if n or kind != "IOPATH":
+            raise ValueError(f"unexpected baked entry: {ct} {inst} {kind} {src}->{dst} {cond}")
+        per[ct, unquote(inst)].append((entry_key(src, dst, cond), baked_typ(operands)))
     cov = {"entries": 0, "observed_both_edges": 0, "unobservable_both_edges": 0, "unverified_edges": 0,
            "unmatched_instances": 0, "mismatches": check["mismatches"]}
-    measured = {}
+    matched = set()
     for r in check["instances"]:
-        inst = derived.get(r["wrapper"])
-        if inst is None or (inst["celltype"], inst["sdf_instance"]) not in per:
-            cov["unmatched_instances"] += 1
-        else:
-            measured[(inst["celltype"], inst["sdf_instance"])] = r["entries"]
-    for key, count in per.items():
-        rows = measured.get(key)
-        if rows is None or len(rows) != count:
+        inst = derived.pop(r["wrapper"], None)
+        if inst is None:
             cov["unmatched_instances"] += 1
             continue
-        for row in rows:
-            cov["entries"] += 1
-            seen = [edge for edge in ("rise", "fall") if row["measured_ps"][edge]]
-            blind = row.get("unobservable", [])
-            cov["observed_both_edges"] += len(seen) == 2
-            cov["unobservable_both_edges"] += len(blind) == 2
-            cov["unverified_edges"] += sum(edge not in seen and edge not in blind for edge in ("rise", "fall"))
+        key = inst["celltype"], inst["sdf_instance"]
+        if key not in per or key in matched:
+            cov["unmatched_instances"] += 1
+            continue
+        matched.add(key)
+        expected = per[key]
+        rows = r["entries"]
+        if len(rows) != len(expected) or len(rows) != len(inst["entries"]):
+            cov["unmatched_instances"] += 1
+            continue
+        # Measurement rows are positional within their wrapper's definition.
+        for (arc, typ), entry, row in zip(expected, inst["entries"], rows):
+            if entry_key(entry["from"], entry["to"], entry["cond"]) != arc or tuple(map(float, entry["typ_ns"])) != typ:
+                raise ValueError(f"{key}: bake record entry {arc} or its typ delays differ from the baked SDF")
+            count_edges(cov, row, typ, f"{key} {arc}")
+    cov["unmatched_instances"] += len(derived) + len(per.keys() - matched)
     return cov
 
 
 def account(original, renamed, stages, deferred=None, baked=None, bake_record=None):
-    orig = load(original)
+    if bake_record and not baked:
+        raise ValueError("--bake-record requires --baked")
+    record_scale = "1ns" if bake_record else None
+    orig = load(original, record_scale)
     base = load(renamed)
     stage_idx = [load(p) for p in stages]
     def_idx = load(deferred) if deferred else OrderedDict()
-    bake_idx = load(baked) if baked else OrderedDict()
+    bake_idx = load(baked, record_scale) if baked else OrderedDict()
     name = lambda p: p.split("/")[-1]
 
     classes = OrderedDict()
@@ -343,7 +391,7 @@ def account(original, renamed, stages, deferred=None, baked=None, bake_record=No
                      "by_arc": {"%s %s->%s" % a: n for a, n in sorted(dead.items())}}
 
     return {
-        "baked_coverage": baked_coverage(bake_idx, bake_record) if bake_record and baked else None,
+        "baked_coverage": baked_coverage(original, bake_idx, bake_record) if bake_record else None,
         "rename_is_pure_rewrite": spelling is not None,
         "original_entries": len(orig),
         "chain_entries": len(base),
@@ -421,7 +469,13 @@ def main(argv=None):
     ap.add_argument("--bake-record", help="the bake.json sdf_cond_wrapper.py wrote for --baked")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    r = account(a.original, a.renamed, a.stages, a.deferred, a.baked, a.bake_record)
+    if a.bake_record and not a.baked:
+        ap.error("--bake-record requires --baked")
+    try:
+        r = account(a.original, a.renamed, a.stages, a.deferred, a.baked, a.bake_record)
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        print(f"sdf_account: {exc}", file=sys.stderr)
+        return 3
     if a.json:
         print(json.dumps(r, indent=2, sort_keys=True))
     else:

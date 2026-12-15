@@ -99,7 +99,10 @@ derivation with `--measure`, which simulates each of the 783 wrappers under the 
 Icarus beside the bare cell, drives every input state and flips each input: 115,760
 flips, each checked for whether the pinned model's function lets it reach the output,
 and each output transition's delay against the typ value of the entry the SDF selects in
-that state. 37,560 transitions observed, 0 mismatches, 0 lost, 0 spurious. All 8,058
+that state. Measurement requires a successful simulator exit, every scheduled flip in
+order, and the bench's completion marker after the final settling interval. A flip earns
+delay credit only when the wrapper and reference each produce one edge of the same polarity.
+37,560 transitions observed, 0 mismatches, 0 lost, 0 spurious. All 8,058
 conditional entries and the 1,135 bare entries of unconditional arcs are observed on both
 edges. The 1,597 defaults are not observable: their conditions cover exactly the states
 in which the cell's function sensitizes the arc, so in every state that selects the
@@ -162,6 +165,8 @@ python3 -I verification/sdf_account.py layout/slice_routed.sdf \
   --baked "$run/bake/baked.sdf" --bake-record "$run/bake/bake.json"
 ```
 
-The last line of that account is the per-entry coverage of the side file, read off the
-bake record's `simulator_check`: 9,193 entries observed on both edges, 1,597
-unobservable on both, and the run fails on any other edge.
+Before crediting coverage, the account checks the record's source SDF hash and matches
+each wrapper entry to the baked SDF by instance, ports, condition, and rise and fall typ
+values. It checks each measured delay to within 1 ps of the rounded typ value. The last
+line reports 9,193 entries observed on both edges and 1,597 unobservable on both.
+An edge with missing or contradictory coverage fails the run.

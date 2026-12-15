@@ -290,13 +290,16 @@ refuses("a condition naming a port the wrapper would not have", sdf(cell(X, "u2"
 refuses("two conditions that hold together on one arc",
          sdf(cell(X, "u2", cond("~B", "A", "Y", "1:2:3", "4:5:6") + "\n" + cond("B|~B", "A", "Y", "1:2:3", "4:5:6")
                        + "\n" + cond("~A", "B", "Y", "1:2:3", "4:5:6"))), NETLIST, "hold together")
+refuses("an uncovered input state on a declared arc",
+        sdf(cell(X, "u2", XOR_ENTRIES.replace(cond("B", "A", "Y", "0.015514:0.016264:0.017014",
+                                                   "0.011460:0.012147:0.012834"), ""))), NETLIST, "selects no delay entry")
 refuses("a default that no input state selects",
          sdf(cell(X, "u2", plain("A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~B", "A", "Y", "1:2:3", "4:5:6")
-                       + "\n" + cond("B", "A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~A", "B", "Y", "1:2:3", "4:5:6"))),
+                       + "\n" + cond("B", "A", "Y", "1:2:3", "4:5:6") + "\n" + plain("B", "Y", "1:2:3", "4:5:6"))),
          NETLIST, "selected by no input state")
 refuses("a condition that never holds",
-         sdf(cell(X, "u2", cond("~B", "A", "Y", "1:2:3", "4:5:6") + "\n" + cond("B&~B", "A", "Y", "1:2:3", "4:5:6")
-                       + "\n" + cond("~A", "B", "Y", "1:2:3", "4:5:6"))), NETLIST, "selected by no input state")
+         sdf(cell(X, "u2", plain("A", "Y", "1:2:3", "4:5:6") + "\n" + cond("B&~B", "A", "Y", "1:2:3", "4:5:6")
+                       + "\n" + plain("B", "Y", "1:2:3", "4:5:6"))), NETLIST, "selected by no input state")
 refuses("a condition naming the arc's own source",
          sdf(cell(X, "u2", cond("~A", "A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~B", "B", "Y", "1:2:3", "4:5:6"))), NETLIST, "the arc's own port")
 refuses("a repeated condition on one arc", sdf(cell(X, "u2", cond("~B", "A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~B", "A", "Y", "1:2:3", "4:5:6"))),

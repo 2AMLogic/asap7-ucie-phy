@@ -23,6 +23,7 @@ A -> Y delay at B = 0 and at B = 1 off the transcript:
 Exit 0 iff every fact holds; 2 when iverilog is not the pinned tool-versions.txt one, so nothing
 is ever skipped into a pass."""
 import importlib.util
+import json
 import pathlib
 import re
 import subprocess
@@ -69,8 +70,8 @@ module tb;
 %s
 		#1000;
 		B = 1'b0; #1000; n = 100; A = 1'b1; #1000; n = 101; A = 1'b0; #1000;
-		B = 1'b1; #1000; n = 110; A = 1'b1; #1000; n = 111; A = 1'b0; #1000;
-		$finish;
+		n = 0; B = 1'b1; #1000; n = 110; A = 1'b1; #1000; n = 111; A = 1'b0; #1000;
+		$display("BENCH_DONE"); $finish;
 	end
 endmodule
 """
@@ -119,11 +120,17 @@ def run(work, paths, sdf_text, sdf_arg=True, vpp_args=()):
         return None, f"iverilog failed: {cp.stderr[-300:]}"
     vp = subprocess.run(["vvp", "-n", "sim.vvp", *vpp_args], cwd=work, capture_output=True, text=True)
     log = vp.stdout + vp.stderr
+    if vp.returncode or "BENCH_DONE" not in vp.stdout.splitlines():
+        raise RuntimeError(f"vvp exited {vp.returncode} or stopped before bench completion: {log[-300:]}")
     got = {}
+    expected = {"100": ("1", "B0 rise"), "101": ("0", "B0 fall"), "110": ("0", "B1 fall"), "111": ("1", "B1 rise")}
     for line in log.splitlines():
-        m = re.match(r"MEAS (\d+) (\d) ([\d.]+)", line)
-        if m and (m[1], m[2]) in {("100", "1"), ("101", "0"), ("110", "0"), ("111", "1")}:
-            got[{("100", "1"): "B0 rise", ("101", "0"): "B0 fall", ("110", "0"): "B1 fall", ("111", "1"): "B1 rise"}[(m[1], m[2])]] = round(float(m[3]))
+        m = re.fullmatch(r"MEAS (\d+) (\S+) ([\d.]+)", line)
+        if m and m[1] in expected:
+            bit, label = expected[m[1]]
+            if m[2] != bit or label in got:
+                raise ValueError(f"unexpected transition during {label}: {line}")
+            got[label] = round(float(m[3]))
     return got, log
 
 
@@ -174,6 +181,40 @@ with tempfile.TemporaryDirectory(prefix="icarus-cond-") as tmp:
         w.wrapper_module = real
     expect("5  a wrong rise delay in the wrapper text is a mismatch on every flip that selects the entry",
            (bad, report["instances"][0]["mismatches"], report["instances"][0]["entries"][0]["measured_ps"]), (2, 2, {"rise": [30], "fall": [22]}))
+
+    measure_cmd = [sys.executable, "-I", str(HERE / "sdf_cond_wrapper.py"), "slice.sdf", "slice.v",
+                   "--measure", "--models", "models", "--out", "bake"]
+    for statement, diagnostic in [('initial #1 $fatal(1, "aborted");', 'vvp exited 1'),
+                                  ('initial #19500 $finish;', 'incomplete simulation after 16/16 flips')]:
+        (work / "models" / "x2.v").write_text((MODEL % ZERO_PATHS).replace("endmodule", statement + "\nendmodule"))
+        cp = subprocess.run(measure_cmd, cwd=work, capture_output=True, text=True)
+        expect("an interrupted run gives no coverage: " + statement,
+               (cp.returncode, diagnostic in cp.stderr, (work / "bake/bake.json").exists()), (2, True, False))
+
+    # Glitch the measured wire after the first correct transition and release it 10 ps later.
+    pulse = "initial begin #1000.050; force tb.w_Y = 0; #0.010; release tb.w_Y; end"
+    (work / "models" / "x2.v").write_text((MODEL % ZERO_PATHS).replace("endmodule", pulse + "\nendmodule"))
+    cp = subprocess.run(measure_cmd, cwd=work, capture_output=True, text=True)
+    r = json.loads((work / "bake/bake.json").read_text())["simulator_check"]["instances"][0]
+    expect("a flip with two extra transitions receives no delay credit",
+           (cp.returncode, r["flips"], r["spurious"], r["mismatches"], r["observed"]), (4, 16, 2, 2, 15))
+
+    (work / "models" / "x2.v").write_text(MODEL % ZERO_PATHS)
+    (work / "slice.sdf").write_text(SDF % ("(IOPATH A Y (0))\n" + COND_POS + "(IOPATH B Y (0))"))
+    cp = subprocess.run(measure_cmd, cwd=work, capture_output=True, text=True)
+    record = json.loads((work / "bake/bake.json").read_text())
+    r = record["simulator_check"]["instances"][0]
+    expect("a simple COND beside a zero bare twin wraps and measures both selected delays",
+           (cp.returncode, record["summary"]["mixed_entries"], [e["measured_ps"] for e in r["entries"][:2]]),
+           (0, 1, [{"rise": [0], "fall": [0]}, {"rise": [16], "fall": [12]}]))
+
+    for trace in ("FLIP 0 1000\nFLIP 2 3000", "FLIP 0 1000\nFLIP 0 2000", "FLIP 0 1000\nMEASURE_DONE"):
+        try:
+            w.read_trace(wrapped[0], trace, list(range(3)))
+        except w.Refusal:
+            pass
+        else:
+            fails.append(f"accepted missing or duplicate flip: {trace}")
 
     MIXED = "\t\t(A => Y) = (0.020000, 0.020000);\n\t\tif (~B)\n\t\t\t(A => Y) = (0.023841, 0.022389);\n"
     got, _ = run(work, {"m.v": MODEL % MIXED}, "")
