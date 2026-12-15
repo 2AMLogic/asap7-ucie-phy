@@ -31,7 +31,7 @@
         "role": "testbench",
         "path": "verification/functional_verification_sdf.sh",
         "passed": true,
-        "content_hash": "sha256:c01fe5c48dc996ee98007400d8e04e4482cb96e2f5062d3dbd7b043efbc48a3d"
+        "content_hash": "sha256:7b42d7cfac346d28c2e8be7c0761b05d2d2f7def514a4125a8b4d1bbbd90b439"
       },
       {
         "check": "present",
