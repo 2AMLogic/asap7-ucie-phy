@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 37/37 attestation checks passed (klt signoff --attest)",
   "source": "manifests/t1-item10-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 35,
-    "passed_count": 35,
+    "check_count": 37,
+    "passed_count": 37,
     "checks": [
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:bb01c81c7f5e3240d67f445833aa1102f947291719804855640d842ea39bf9d3"
+        "content_hash": "sha256:545d8798da50154122fbe2d0fd586902fc1717dcc7bc4a95139dffef8d6445dc"
       },
       {
         "check": "present",
@@ -45,7 +45,7 @@
         "role": "hygiene",
         "path": "spec/asap7-bringup.md",
         "passed": true,
-        "content_hash": "sha256:662c4b55c66a0979763edebe9da8544b51e3608770b1cd8c0769f24185b6a50d"
+        "content_hash": "sha256:6facb224e5e23cd4e3916230a5cf52ab6405dd7f514e61559c70f1de4aea57cd"
       },
       {
         "check": "present",
@@ -151,6 +151,13 @@
         "path": "spec/decisions/0015-routed-lvs-report-storage.md",
         "passed": true,
         "content_hash": "sha256:a2432b7700b02510e36056312299fd10bf95cdd6ce87b1cfc5f7630b3fc146ba"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "spec/decisions/0016-asap7-lvs-series-order-port-swap-dont-use.md",
+        "passed": true,
+        "content_hash": "sha256:2a32773387afbc12390fac1361b605ae2fe5f08842bac16b1d9ad8d40d8aad43"
       },
       {
         "check": "present",
@@ -319,6 +326,19 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "portalias-r22-census-self-test",
+        "argv": [
+          "python3",
+          "-I",
+          "evidence/item4-lvs/slice_routed.r22.portalias.selftest.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ],
     "description": "Repo hygiene: README, license, the ratified spec and decision records, and the signoff workflow, audited by the commands declared in the checks array below."
@@ -335,7 +355,7 @@
         "path": "manifests/t1-item10-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:2e934fa33f4302af6205975d5d1456fdbd05341a82e08c3450f26fcb23743cf8"
+      "content_hash": "sha256:391848d14004b4fe1a9775217481e96d9173a36e433f5c915df920db928cc283"
     }
   }
 }

@@ -50,7 +50,10 @@ OPCOND = HERE / "operating-conditions.json"
 #: is the issue-#72 record of the FLAGMOD = 1 variant of that netlist (the
 #: `empty` flag in its own module), measured and not adopted, so its netlist is
 #: not the committed one either.
-CURRENT_RECORD = "slice.sta.r9.report.json"
+#: r12 is the issue-#20 / decision 0016 record of the netlist re-synthesized
+#: with the 11 klt 0.10.0 series-order-port-swap KNOWN_UNSUPPORTED_ASAP7_CELLS
+#: masters added to constraints.dont_use (38 excluded in total).
+CURRENT_RECORD = "slice.sta.r12.report.json"
 
 def _load_lambdapdk():
     path = REPO / "design" / "lambdapdk.py"

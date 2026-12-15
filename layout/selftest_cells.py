@@ -34,7 +34,26 @@ def extract(ly, name):
 def expected(name):
     ports, devs = g.read_cell(name)
     nets = {n for d in devs for n in d[3:6]} | set(ports)
-    return len(devs), len(nets) + 2  # plus the synthesized vsubs and the well net
+    return len(devs), len(nets) + 1  # plus the synthesized vsubs; well is tied to VDD by ntap
+
+
+def taps_ok(ly, cell):
+    well = db.Region(cell.begin_shapes_rec(ly.find_layer(*g.WELL)))
+    active = db.Region(cell.begin_shapes_rec(ly.find_layer(*g.ACTIVE)))
+    nsel = db.Region(cell.begin_shapes_rec(ly.find_layer(*g.NSEL)))
+    psel = db.Region(cell.begin_shapes_rec(ly.find_layer(*g.PSEL)))
+    sdt = db.Region(cell.begin_shapes_rec(ly.find_layer(*g.SDT)))
+    gate = db.Region(cell.begin_shapes_rec(ly.find_layer(*g.GATE)))
+    ntap = (active & nsel & sdt & well) - gate
+    ptap = (active & psel & sdt) - well - gate
+    bbox = db.Region(cell.bbox())
+    sub_polys = (bbox - well).merged()
+    return (
+        not ntap.is_empty()
+        and not ptap.is_empty()
+        and sub_polys.count() == 1
+        and not ptap.interacting(sub_polys).is_empty()
+    )
 
 
 def without(path, name, layer):
@@ -95,9 +114,10 @@ def main():
         expect(name + " pin labels = ports + rails", got == sorted(ports + ["VDD", "VSS"]))
         expect(name + " one gate stripe and one dummy per device", cell.shapes(ly.find_layer(*g.GATE)).size() == 2 * len(devs))
         nfin = sum(d[2] for d in devs)
-        expect(name + " one fin line per fin", cell.shapes(ly.find_layer(*g.FIN)).size() == nfin)
+        expect(name + " one fin line per fin (+ tap fins)", cell.shapes(ly.find_layer(*g.FIN)).size() == nfin + 2 * g.TAP_NFIN)
         expect(name + " one top cell", len(ly.top_cells()) == 1)
         expect(name + " well encloses every PMOS channel", well_ok(ly, cell))
+        expect(name + " drawn nwell and substrate taps present", taps_ok(ly, cell))
         expect(name + " every V1 has 5/2 nm opposite-side M1 enclosure", v1_m1_enclosure_ok(ly, cell))
         expect(name + " extracts to the netlist's devices and nets", extract(ly, name) == expected(name))
         expect(name + " no well: extraction refused", extract(without(path, name, g.WELL), name) is None)

@@ -5,8 +5,27 @@ triage role; entries are newest first.
 
 ## Entries
 
+### 2026-12-13
+
+- **PR #416**: test: record the 1 ns routed SDF annotation refusal
+- **PR #415**: fix: enclose drawn V1 cuts in M1 and re-route slice on klt 0.10.0
+- **Issue #274** (closed): T1 item 7 (digital): re-take the SDF-annotated run on the current routed slice, then bump the klt pin to the first release carrying klayout-tools#6075
+- **Issue #394** (closed): layout: on klt >= 0.10.0, enclose every drawn V1 in M1 (gen_cells_gds.py) and re-route the slice through the r8 chain - the two in-repo halves left before the item-3 clean run (#19)
+
+### 2026-12-12
+
+- **PR #402**: ci: retire the WORK_PLAN _Generated: stamp guard
+- **Issue #401** (closed): Retire the WORK_PLAN _Generated: stamp guard (3 files, 565 lines): the installed Guide writes and strips the stamp itself
+
+### 2026-12-10
+
+- **PR #413**: feat(rtl): record r11 accept fan-out split as measured, not adopted
+- **Issue #403** (closed): Record gate fails on any deletion-only commit range: --diff-filter=ACMR excludes D, so the empty-range guard fires
+- **Issue #72** (closed): T1 item 5 (corner verification, digital): close CDC FIFO setup timing per the decision 0007 ruling and re-run klt sta at tt/ss/ff
+
 ### 2026-12-08
 
+- **PR #412**: chore: bump klt pin to 0.10.0, migrate the signoff manifest and record the time-unit SDF refusal
 - **PR #410**: chore(loom): resync installed Loom to v0.20.112
 - **PR #405**: feat(rtl): add rx_cdc_empty_flag behind FLAGMOD, record r10 STA
 

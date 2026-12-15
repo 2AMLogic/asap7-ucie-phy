@@ -17,7 +17,7 @@ import regen as sta_regen
 
 CDL_PATH = "asap7/libs/asap7sc7p5t_rvt/netlist/asap7sc7p5t_28_R.cdl"
 CDL_SHA256 = "3e3e2548fb8f571c2e373dcbf565ecb0288e6433e803fbf06561cb16b70caf53"
-LVS_REQUEST = Path("evidence/item4-lvs/slice_routed.r21.request.json")
+LVS_REQUEST = Path("evidence/item4-lvs/slice_routed.r23.request.json")
 STA_REQUEST = Path("sta/slice.sta.routed.json")
 
 
@@ -114,8 +114,16 @@ def check_drc_run(record_path):
         results[name] = streams["cells"][name]
 
     deck = record["tool"]["deck"]["content_hash"]
+    expected_envelopes = {
+        "slice_routed": "slice_routed.r15.envelope.json",
+        "lane_column": "lane_column.r16.envelope.json",
+        "tx_cell": "tx_cell.r16.envelope.json",
+        "rx_cell": "rx_cell.r16.envelope.json",
+        "tx_clk_cell": "tx_clk_cell.r16.envelope.json",
+        "rx_clk_cell": "rx_clk_cell.r16.envelope.json",
+    }
     for name, result in results.items():
-        envelope_name = f"{name}.r14.envelope.json"
+        envelope_name = expected_envelopes[name]
         if result["envelope"] != envelope_name:
             raise ValueError(f"{record_path}: expected {envelope_name} for {name}")
         envelope = read_json(record_path.with_name(envelope_name))
