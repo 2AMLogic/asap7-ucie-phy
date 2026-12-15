@@ -20,12 +20,13 @@ Completeness is read off the per-class counts, not the exit code. `retained:` me
 the annotated SDF; it does not mean the simulator applied it: Icarus 13.0 annotates no COND entry
 (verification/test_icarus_cond.py), so the non-zero delays the simulator applies are the plain IOPATHs
 in the final stage plus the baked entries, and `arcs_without_simulator_applied_delay` names every
-arc, by celltype, with none."""
+arc, by celltype, with none. Applied coverage is unavailable when the instance rename cannot
+be reconciled."""
 import argparse
 import json
 import re
 import sys
-from collections import Counter, OrderedDict
+from collections import Counter, OrderedDict, defaultdict
 
 TOKEN = re.compile(r'\(|\)|"(?:[^"\\]|\\.)*"|[^\s()"]+')
 
@@ -137,37 +138,86 @@ def form_of(cond):
     return "plain" if cond is None else ("COND-expr" if re.search(r"[~!&|^()]", cond) else "COND-simple")
 
 
-def _multiset(idx):
-    """Entries without their instance spelling, so a rename pass compares equal (INTERCONNECT
-    endpoints name instances too, hence their endpoints are dropped as well)."""
-    ms = Counter()
-    for (key, _), nums in idx.items():
-        ct, _inst, kind, src, dst, cond = key
-        ports = (src, dst) if kind == "IOPATH" else (None, None)
-        ms[(ct, kind, ports[0], ports[1], cond, nums)] += 1
-    return ms
+def _endpoint(path):
+    """Separate an instance path from its final pin, preserving SDF escapes and divider."""
+    parts = re.findall(r"(?:\\.|[^./\\])+", path)
+    if len(parts) < 2:
+        return None, path
+    suffix = len(parts[-1]) + 1
+    return path[:-suffix], path[-suffix:]
 
 
-def rename_is_pure_rewrite(original, renamed, baked=None):
-    """RENAMED may respell instance names, hence also INTERCONNECT endpoints (which name instances).
-    With BAKED, the entries moved out of the SDF before the chain count on the chain's side, so
-    the rewrite may also be exactly that removal."""
-    return _multiset(original) == _multiset(renamed) + _multiset(baked or {})
+def _instance_profiles(idx):
+    """Index delay contents and endpoint uses by instance, independently of CELL order."""
+    entries = defaultdict(Counter)
+    top_uses = defaultdict(list)
+    top_ordinal = 0
+    for ((ct, inst, kind, src, dst, cond), _), nums in idx.items():
+        if kind == "INTERCONNECT":
+            pins = []
+            for side, path in enumerate((src, dst)):
+                owner, pin = _endpoint(path)
+                pins.append(pin)
+                if owner is not None:
+                    entries[owner][(kind, side, pin, nums)] += 1
+                    if not inst:
+                        top_uses[owner].append((top_ordinal, side))
+            if not inst:
+                top_ordinal += 1
+            src, dst = pins
+        entries[inst][(ct, kind, src, dst, cond, nums)] += 1
+    return {inst: frozenset(counts.items()) for inst, counts in entries.items()}, top_uses
 
 
-def _original_spelling(orig, base, bake_idx):
-    """Map each chain-baseline key to the original's key at the same position (baked entries left
-    out). Empty when the two do not line up entry for entry, which rename_is_pure_rewrite reports."""
-    rest = [k for k in orig if k not in bake_idx]
-    mine = list(base)
-    if len(rest) != len(mine):
-        return {}
-    out = {}
-    for o, b in zip(rest, mine):
-        if o[0][:1] + o[0][2:] != b[0][:1] + b[0][2:] and o[0][2] == "IOPATH":
-            return {}
-        out[b] = o
-    return out
+def _identities(profiles, top_uses, unchanged):
+    """Retain shared names. For identical renamed profiles, klt's in-place rewrite
+    of the top CELL's interconnects supplies independent evidence of identity."""
+    multiplicity = Counter(profile for name, profile in profiles.items() if name not in unchanged)
+    identities = {}
+    for name, profile in profiles.items():
+        if name in unchanged:
+            key = ("shared", name, profile)
+        elif multiplicity[profile] == 1:
+            key = ("unique", profile)
+        else:
+            key = ("connected", profile, tuple(top_uses[name]))
+        if key in identities:
+            return None
+        identities[key] = name
+    return identities
+
+
+def _original_instances(original, renamed, baked):
+    """Return a verified target -> source instance map, or None if reconciliation fails."""
+    if any(k not in original or original[k] != nums for k, nums in baked.items()):
+        return None
+    rest = {k: nums for k, nums in original.items() if k not in baked}
+    before, old_uses = _instance_profiles(rest)
+    after, new_uses = _instance_profiles(renamed)
+    shared = before.keys() & after.keys()
+    old_names = _identities(before, old_uses, shared)
+    new_names = _identities(after, new_uses, shared)
+    if old_names is None or new_names is None or old_names.keys() != new_names.keys():
+        return None
+    spelling = {target: old_names[key] for key, target in new_names.items()}
+
+    baked_instances = {key[1] for key, _ in baked}
+    if any(spelling[name] != name for name in baked_instances & spelling.keys()):
+        return None
+
+    def original_endpoint(path):
+        owner, pin = _endpoint(path)
+        return spelling[owner] + pin if owner is not None else pin
+
+    # The inferred bijection must reproduce every original entry, including both ends
+    # of each connection and the occurrence ordinal on repeated paths.
+    for ((ct, inst, kind, src, dst, cond), n), nums in renamed.items():
+        if kind == "INTERCONNECT":
+            src, dst = original_endpoint(src), original_endpoint(dst)
+        key = ((ct, spelling[inst], kind, src, dst, cond), n)
+        if rest.get(key) != nums:
+            return None
+    return spelling
 
 
 def account(original, renamed, stages, deferred=None, baked=None):
@@ -234,24 +284,30 @@ def account(original, renamed, stages, deferred=None, baked=None):
     # plain IOPATH in the final stage or as a baked entry; every other arc runs at zero delay.
     # Coverage is per instance: another instance of the same cell type with the same port names must
     # not vouch for this one. The chain renames instances, so its entries are put back into the
-    # original's spelling (by position, the rename being a pure rewrite) before they meet the baked
-    # entries, which carry the original's names.
-    spelling = _original_spelling(orig, base, bake_idx)
-    applied = {(k[0][0], spelling.get(k, k)[0][1], k[0][3], k[0][4]) for k, cls in classes.items()
-               if cls.startswith("retained:") and k[0][2] == "IOPATH" and k[0][5] is None and nonzero(base[k])}
-    applied |= {(k[0][0], k[0][1], k[0][3], k[0][4]) for k in bake_idx if k in orig and nonzero(bake_idx[k])}
-    dead = Counter()
-    for k, nums in orig.items():
-        (ct, inst, kind, src, dst, _cond), _ = k
-        if kind == "IOPATH" and nonzero(nums) and (ct, inst, src, dst) not in applied:
-            dead[(ct, src, dst)] += 1
-
-    def applied_row(kind, form, cls, want):
-        return want == "baked" if cls.startswith("baked:") else (want == "plain" and cls.startswith("retained:")
-                                                                and kind == "IOPATH" and form == "plain")
+    # original's spelling before they meet the baked entries, which carry the original's names.
+    spelling = _original_instances(orig, base, bake_idx)
+    applied_count = uncovered = None
+    if spelling is not None:
+        applied = set()
+        applied_count = 0
+        for k, cls in classes.items():
+            (ct, inst, kind, src, dst, cond), _ = k
+            if kind == "IOPATH" and cond is None and cls.startswith("retained:") and nonzero(base[k]):
+                applied.add((ct, spelling[inst], src, dst))
+                applied_count += 1
+        for ((ct, inst, kind, src, dst, cond), _), nums in bake_idx.items():
+            if nonzero(nums):
+                applied.add((ct, inst, src, dst))
+                applied_count += 1
+        dead = Counter()
+        for ((ct, inst, kind, src, dst, _cond), _), nums in orig.items():
+            if kind == "IOPATH" and nonzero(nums) and (ct, inst, src, dst) not in applied:
+                dead[(ct, src, dst)] += 1
+        uncovered = {"arcs": len(dead), "entries": sum(dead.values()),
+                     "by_arc": {"%s %s->%s" % a: n for a, n in sorted(dead.items())}}
 
     return {
-        "rename_is_pure_rewrite": rename_is_pure_rewrite(orig, base, bake_idx if baked else None),
+        "rename_is_pure_rewrite": spelling is not None,
         "original_entries": len(orig),
         "chain_entries": len(base),
         "baked_entries": len(bake_idx) if baked else 0,
@@ -270,12 +326,10 @@ def account(original, renamed, stages, deferred=None, baked=None):
         "nonzero_retained_cond_discarded_by_simulator": sum(
             v["nonzero"] for (kind, form, cls), v in per.items()
             if cls.startswith("retained:") and kind == "IOPATH" and form != "plain"),
-        "nonzero_applied": sum(v["nonzero"] for (kind, form, cls), v in per.items()
-                               if applied_row(kind, form, cls, "baked") or applied_row(kind, form, cls, "plain")),
+        "nonzero_applied": applied_count,
         "dropped_cond_nonzero_without_unconditional_twin": {"arcs": len(no_twin), "entries": sum(no_twin.values()),
                                                              "by_arc": {"%s %s->%s" % a: n for a, n in sorted(no_twin.items())}},
-        "arcs_without_simulator_applied_delay": {"arcs": len(dead), "entries": sum(dead.values()),
-                                                 "by_arc": {"%s %s->%s" % a: n for a, n in sorted(dead.items())}},
+        "arcs_without_simulator_applied_delay": uncovered,
         "deferred": {"entries": len(def_idx), "nonzero": sum(1 for v in def_idx.values() if nonzero(v))} if deferred else None,
     }
 
@@ -297,15 +351,19 @@ def render(r):
         print(f"  {cls:<50} {n:>7}  ({100.0 * n / r['nonzero_total']:.2f}%)")
     print(f"  carried by the annotated SDF: {r['nonzero_retained']} of {r['nonzero_total']}")
     print(f"  of those, COND entries Icarus 13.0 applies as zero delay: {r['nonzero_retained_cond_discarded_by_simulator']}")
-    print(f"  non-zero delays the simulator applies (plain IOPATHs + specify blocks): {r['nonzero_applied']} of {r['nonzero_total']}")
+    if r["rename_is_pure_rewrite"]:
+        print(f"  non-zero delays the simulator applies (plain IOPATHs + specify blocks): {r['nonzero_applied']} of {r['nonzero_total']}")
     tw = r["dropped_cond_nonzero_without_unconditional_twin"]
     print(f"dropped non-zero COND entries with no unconditional IOPATH twin: {tw['entries']} on {tw['arcs']} arc(s)")
     for arc, n in tw["by_arc"].items():
         print(f"  {arc}: {n}")
     dead = r["arcs_without_simulator_applied_delay"]
-    print(f"arcs with no simulator-applied non-zero delay: {dead['entries']} non-zero entry(es) on {dead['arcs']} arc(s)")
-    for arc, n in dead["by_arc"].items():
-        print(f"  {arc}: {n}")
+    if dead is None:
+        print("simulator-applied coverage unavailable: the instance rename did not reconcile")
+    else:
+        print(f"arcs with no simulator-applied non-zero delay: {dead['entries']} non-zero entry(es) on {dead['arcs']} arc(s)")
+        for arc, n in dead["by_arc"].items():
+            print(f"  {arc}: {n}")
     if r["deferred"]:
         print(f"deferred file: {r['deferred']['entries']} entries, non-zero-delay {r['deferred']['nonzero']}")
 

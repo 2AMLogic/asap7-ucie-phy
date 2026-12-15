@@ -224,6 +224,10 @@ expect("~CLK&~D&SETN", [w.verilog_cond(c) for c in ("(~A1 & A2)", "~CLK&~D&SETN"
 
 X = "XOR2xp5_ASAP7_75t_R"
 refuses("a TIMINGCHECK in a wrapped cell", sdf(cell(X, "u2", XOR_ENTRIES, TCHK)), NETLIST, "TIMINGCHECK")
+for extra in ("(DELAY (INCREMENT (IOPATH A Y (0.003) (0.004))))", TCHK):
+    other_record = f' (CELL (CELLTYPE "{X}") (INSTANCE u2) {extra})\n'
+    refuses("a second record for a wrapped instance", sdf(other_record, cell(X, "u2", XOR_ENTRIES)),
+            NETLIST, "multiple CELL records")
 refuses("a bit-select on an arc", sdf(cell(X, "u2", cond("~B", "A[0]", "Y", "1:2:3", "4:5:6") + "\n" + plain("B", "Y", "1:2:3", "4:5:6"))),
         NETLIST, "plain port-to-port arc")
 refuses("an edge-qualified arc", sdf(cell(X, "u2", cond("~B", "(posedge A)", "Y", "1:2:3", "4:5:6"))), NETLIST, "plain port-to-port arc")

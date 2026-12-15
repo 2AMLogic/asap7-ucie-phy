@@ -228,6 +228,42 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("an unbaked instance keeps its uncovered arc although a sibling is baked",
            r["arcs_without_simulator_applied_delay"], {"arcs": 1, "entries": 2, "by_arc": {"XOR B->Y": 2}})
 
+    # Two flops can have identical paths and delays. Merging the instance names preserves
+    # the global entry counts but leaves one physical flop without an annotation.
+    def flop(inst, pin="Q"):
+        return f'(CELL (CELLTYPE "FF") (INSTANCE {inst}) (DELAY (ABSOLUTE (IOPATH CLK {pin} (1)))))'
+
+    def cells(*records):
+        return "(DELAYFILE " + " ".join(records) + ")"
+
+    aliased = cells(flop("_07_"), flop("_07_"))
+    r, paths = run_case(t, cells(flop("_07_"), flop("_08_")), aliased, [aliased], tag="alias")
+    expect("a many-to-one rename fails reconciliation", r["rename_is_pure_rewrite"], False)
+    expect("the CLI rejects the aliased flops", main_quiet(paths[:3]), 3)
+    expect("an invalid map cannot report applied coverage",
+           (r["nonzero_applied"], r["arcs_without_simulator_applied_delay"]), (None, None))
+
+    # Both cell order and one spelling change. The retained flop paths cover both originals.
+    reordered = cells(flop("_07_", "QN"), flop("renamed_08"))
+    r, paths = run_case(t, cells(flop("_08_"), flop("_07_", "QN")), reordered, [reordered], tag="reorder")
+    expect("reordered cells still reconcile", main_quiet(paths[:3]), 0)
+    expect("reordering preserves coverage", r["arcs_without_simulator_applied_delay"]["entries"], 0)
+
+    # With no shared names or distinguishing delays, require evidence for each rename.
+    old, new = cells(flop("a"), flop("b")), cells(flop("y"), flop("x"))
+    r, paths = run_case(t, old, new, [new], tag="ambiguous")
+    expect("an ambiguous rename fails reconciliation", main_quiet(paths[:3]), 3)
+
+    def connections(first, second):
+        return (f'(CELL (CELLTYPE "top") (INSTANCE) (DELAY (ABSOLUTE '
+                f'(INTERCONNECT {first}.Q out1 (1)) (INTERCONNECT {second}.Q out2 (1)))))')
+
+    old = cells(connections("a", "b"), flop("a"), flop("b"))
+    new = cells(flop("y"), flop("x"), connections("x", "y"))
+    r, paths = run_case(t, old, new, [new], tag="connected")
+    expect("top-level endpoints identify reordered identical flops", main_quiet(paths[:3]), 0)
+    expect("both mapped flops have coverage", r["arcs_without_simulator_applied_delay"]["entries"], 0)
+
     try:
         acc.parse(acc.tokenize(SAFE[: len(SAFE) // 2]))
     except ValueError as e:

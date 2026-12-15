@@ -21,7 +21,8 @@ state-dependent delays only if they reach the simulator as `if` paths.
         cells' entries verbatim, for `sdf_account.py --baked`) and DIR/bake.json (the record, the
         source hashes bound in). Every IOPATH entry of a wrapped instance is moved, including its
         bare-signal COND siblings, which Icarus discards just the same. Any entry this script
-        cannot carry exactly refuses the whole derivation (exit 2).
+        cannot carry exactly refuses the whole derivation (exit 2), including a second CELL record
+        for an instance to be wrapped.
     sdf_cond_wrapper.py SDF NETLIST --out DIR --measure --models DIR
         Also simulate every wrapper under the pinned Icarus with the pinned cell model found in
         --models, driving every input state and comparing each observed arc delay with the typ
@@ -42,6 +43,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -226,8 +228,8 @@ def verilog_cond(cond):
 class Entry:
     """One IOPATH of a CELL's ABSOLUTE section, with its COND wrapper if any."""
 
-    def __init__(self, node, top, cond, cell):
-        self.node, self.top, self.cond, self.cell = node, top, cond, cell
+    def __init__(self, node, cond, cell):
+        self.cond, self.cell = cond, cell
         self.src, self.dst = atom(node[1]), atom(node[2])
         # klt's twin key (_sdf_iopath_arc): the bit-select is dropped from both ends.
         self.arc = (BIT_SELECT.sub("", self.src) if self.src else None, BIT_SELECT.sub("", self.dst) if self.dst else None)
@@ -282,13 +284,13 @@ class Cell:
                         self.stray = True
                         continue
                     if head(ent) == "IOPATH":
-                        self.entries.append(Entry(ent, ent, None, self))
+                        self.entries.append(Entry(ent, None, self))
                         continue
                     iopaths = [sub for sub in ent[2:] if isinstance(sub, Node) and head(sub) == "IOPATH"]
                     if len(iopaths) != 1 or ent[-1] is not iopaths[0]:
                         self.stray = True
                     for sub in iopaths:
-                        self.entries.append(Entry(sub, ent, unquote(text[ent[1].start:sub.start].strip()), self))
+                        self.entries.append(Entry(sub, unquote(text[ent[1].start:sub.start].strip()), self))
         # Anything else in the cell (an INCREMENT section, a stray group) is not carried, so it refuses.
         self.stray |= any(head(n) not in ("CELLTYPE", "INSTANCE", "DELAY", "TIMINGCHECK") for n in node[1:] if isinstance(n, Node))
         self.bare_arcs = {e.arc for e in self.entries if e.cond is None and e.operands and e.nonzero}
@@ -331,7 +333,11 @@ def bake(sdf_path, netlist_path):
     wrapped = [c for c in cells if c.twinless]
     if not wrapped:
         raise Refusal("no instance carries a non-zero operator-COND arc without a bare IOPATH twin; nothing to wrap")
+    record_counts = Counter(c.instance for c in cells)
     for c in wrapped:
+        if record_counts[c.instance] != 1:
+            raise Refusal(f"{c.label}: multiple CELL records address this instance; retyping it requires "
+                          "carrying every record")
         if not c.instance:
             raise Refusal("the top-level CELL carries a twinless COND arc; there is no instance to wrap")
         if c.stray:
@@ -418,28 +424,9 @@ def derive_netlist(netlist, wrapped):
 
 
 def derive_sdf(text, wrapped):
-    """The SDF without the wrapped cells' IOPATH entries, and those cells' DELAY clauses verbatim.
-
-    Two passes over the structure: the entries go first, then the text is parsed again and every
-    DELAY clause the removal emptied, and every CELL left with nothing but its CELLTYPE and
-    INSTANCE, goes too -- Icarus checks a CELL's CELLTYPE against the retyped module."""
+    """Move the complete, validated CELL records into the side file."""
     out = text
-    for start, end in sorted((line_span(text, e.top.start, e.top.end) for c in wrapped for e in c.entries), reverse=True):
-        out = out[:start] + out[end:]
-    names = {c.sdf_instance for c in wrapped}
-    empties = []
-    files = children(parse(out), "DELAYFILE")
-    for cell in children(files[0], "CELL"):
-        if instance_of(cell) not in names:
-            continue
-        delays = [d for d in children(cell, "DELAY")
-                  if not any(isinstance(x, Node) for a in children(d, "ABSOLUTE") for x in a[1:])]
-        gone = {id(d) for d in delays}
-        if all(head(n) in ("CELLTYPE", "INSTANCE") or id(n) in gone for n in cell[1:] if isinstance(n, Node)):
-            empties.append(line_span(out, cell.start, cell.end))
-        else:
-            empties.extend(line_span(out, d.start, d.end) for d in delays)
-    for start, end in sorted(empties, reverse=True):
+    for start, end in sorted((line_span(text, c.node.start, c.node.end) for c in wrapped), reverse=True):
         out = out[:start] + out[end:]
     baked = '(DELAYFILE\n (SDFVERSION "3.0")\n (TIMESCALE 1ns)\n' + "".join(
         text[c.node.start:c.node.end] + "\n" for c in wrapped) + ")\n"
