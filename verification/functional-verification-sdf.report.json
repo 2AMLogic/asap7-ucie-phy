@@ -2,18 +2,13 @@
   "schema_version": 1,
   "error": {
     "command": "functional-verification",
-    "message": "SDF back-annotation of 'layout/slice_routed.sdf' did not fully apply: 4 diagnostic(s) in the icarus transcript -- SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1679: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1680: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1681: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1682: Could not find intermodpath!. The simulator exits 0 after skipping an annotation it cannot apply, so this run's verdict would have been a zero-delay one reported as if it were annotated.",
+    "message": "SDF back-annotation of '<scratch>/bake/slice_routed.sdf' did not fully apply: 4 diagnostic(s) in the icarus transcript -- SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1678: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1679: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1680: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1681: Could not find intermodpath!. The simulator exits 0 after skipping an annotation it cannot apply, so this run's verdict would have been a zero-delay one reported as if it were annotated.",
     "sdf": {
       "dropped": {
         "iopath_cond_expression": {
-          "count": 10193,
+          "count": 10166,
           "reason": "Icarus Verilog's SDF parser accepts only a bare signal or a simple equality as a conditional-path condition; an operator expression (e.g. '(COND ~CLK&~D&SETN (IOPATH ...))', OpenSTA's write_sdf shape for state-dependent arcs) is 'Invalid/malformed COND' and aborts the whole annotation. Those COND-wrapped IOPATH entries were removed before annotation and counted here, and 'arcs' names every affected cell arc. The cell's unconditional arcs are kept, but the state-dependent delay detail of the dropped arcs is NOT represented in this run. Simple 'COND D' / 'COND D==1'b1' entries are left in place",
           "arcs": [
-            {
-              "celltype": "AO21x1_ASAP7_75t_R",
-              "from": "B",
-              "to": "Y"
-            },
             {
               "celltype": "AOI21xp33_ASAP7_75t_R",
               "from": "B",
@@ -60,6 +55,16 @@
               "to": "Y"
             },
             {
+              "celltype": "O2A1O1Ixp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "O2A1O1Ixp5_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
               "celltype": "OA211x2_ASAP7_75t_R",
               "from": "B",
               "to": "Y"
@@ -102,6 +107,11 @@
             {
               "celltype": "OA222x2_ASAP7_75t_R",
               "from": "C2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA31x2_ASAP7_75t_R",
+              "from": "B1",
               "to": "Y"
             },
             {
@@ -182,31 +192,6 @@
             {
               "celltype": "OAI311xp33_ASAP7_75t_R",
               "from": "C1",
-              "to": "Y"
-            },
-            {
-              "celltype": "OAI31xp33_ASAP7_75t_R",
-              "from": "B",
-              "to": "Y"
-            },
-            {
-              "celltype": "XNOR2xp5_ASAP7_75t_R",
-              "from": "A",
-              "to": "Y"
-            },
-            {
-              "celltype": "XNOR2xp5_ASAP7_75t_R",
-              "from": "B",
-              "to": "Y"
-            },
-            {
-              "celltype": "XOR2xp5_ASAP7_75t_R",
-              "from": "A",
-              "to": "Y"
-            },
-            {
-              "celltype": "XOR2xp5_ASAP7_75t_R",
-              "from": "B",
               "to": "Y"
             }
           ]

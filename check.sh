@@ -90,6 +90,22 @@ run_check "sta/test_check_input.py" \
 run_check "verification/test_sdf_account.py" \
     python3 -I verification/test_sdf_account.py
 
+# The committed bake record still reproduces from the committed routed SDF and
+# netlist: the per-instance timing wrappers that carry the twinless COND arcs'
+# delays for Icarus (issue #417), bound to those inputs by content hash. The
+# harness-written simulator_check half is measured, not derived, and is not
+# compared. stdlib-only.
+run_check "verification/sdf_cond_wrapper.py --check" \
+    python3 -I verification/sdf_cond_wrapper.py --check
+
+# Self-test of that derivation: which instances are wrapped, the wrapper text
+# against the SDF's own typ values, what the derived netlist and SDF keep and
+# drop (byte-identical outside the moves), the side file's reconciliation
+# through sdf_account.py, the --check contract, the condition evaluator, and a
+# refusal for every entry shape it must not carry. stdlib-only.
+run_check "verification/test_sdf_cond_wrapper.py" \
+    python3 -I verification/test_sdf_cond_wrapper.py
+
 # Every committed JSON project record is a valid JSON document stream
 # (spec/decisions/0011-json-document-stream.md): one or more JSON documents
 # separated only by whitespace -- a single-document record is the n == 1

@@ -1,0 +1,1308 @@
+{
+  "corner": "typ",
+  "generator": "verification/sdf_cond_wrapper.py",
+  "instances": [
+    {
+      "celltype": "XNOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.015991",
+            "0.012536"
+          ]
+        },
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.019365",
+            "0.024844"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.016858",
+            "0.013197"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.021629",
+            "0.023829"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_2700_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_2700_",
+      "verilog_instance": "\\u_cdc/_2700_",
+      "wrapper": "sdfwrap_u_cdc__2700_"
+    },
+    {
+      "celltype": "XOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.016264",
+            "0.012147"
+          ]
+        },
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.023841",
+            "0.022389"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.015044",
+            "0.015615"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.025316",
+            "0.022159"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_2704_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_2704_",
+      "verilog_instance": "\\u_cdc/_2704_",
+      "wrapper": "sdfwrap_u_cdc__2704_"
+    },
+    {
+      "celltype": "XOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.016353",
+            "0.012234"
+          ]
+        },
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.023922",
+            "0.022441"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.015830",
+            "0.015179"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.024995",
+            "0.023160"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_2707_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_2707_",
+      "verilog_instance": "\\u_cdc/_2707_",
+      "wrapper": "sdfwrap_u_cdc__2707_"
+    },
+    {
+      "celltype": "XOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.016489",
+            "0.012405"
+          ]
+        },
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.024050",
+            "0.022555"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.015147",
+            "0.015823"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.025475",
+            "0.022145"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_2711_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_2711_",
+      "verilog_instance": "\\u_cdc/_2711_",
+      "wrapper": "sdfwrap_u_cdc__2711_"
+    },
+    {
+      "celltype": "XOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.031162",
+            "0.025664"
+          ]
+        },
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.039827",
+            "0.032679"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.031698",
+            "0.032315"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.039806",
+            "0.035815"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_2720_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_2720_",
+      "verilog_instance": "\\u_cdc/_2720_",
+      "wrapper": "sdfwrap_u_cdc__2720_"
+    },
+    {
+      "celltype": "XOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.029462",
+            "0.024246"
+          ]
+        },
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.039242",
+            "0.032565"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.018908",
+            "0.016204"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.026689",
+            "0.024050"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_2735_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_2735_",
+      "verilog_instance": "\\u_cdc/_2735_",
+      "wrapper": "sdfwrap_u_cdc__2735_"
+    },
+    {
+      "celltype": "XNOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.020582",
+            "0.016645"
+          ]
+        },
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.023240",
+            "0.030553"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.018505",
+            "0.015627"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.024268",
+            "0.025059"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_2757_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_2757_",
+      "verilog_instance": "\\u_cdc/_2757_",
+      "wrapper": "sdfwrap_u_cdc__2757_"
+    },
+    {
+      "celltype": "XNOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.018114",
+            "0.015001"
+          ]
+        },
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.021616",
+            "0.027021"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.023279",
+            "0.016695"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.025653",
+            "0.029800"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_3274_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_3274_",
+      "verilog_instance": "\\u_cdc/_3274_",
+      "wrapper": "sdfwrap_u_cdc__3274_"
+    },
+    {
+      "celltype": "XNOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.020310",
+            "0.016258"
+          ]
+        },
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.022809",
+            "0.030020"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.026926",
+            "0.018896"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.028350",
+            "0.033407"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_3888_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_3888_",
+      "verilog_instance": "\\u_cdc/_3888_",
+      "wrapper": "sdfwrap_u_cdc__3888_"
+    },
+    {
+      "celltype": "XNOR2xp5_ASAP7_75t_R",
+      "entries": [
+        {
+          "cond": "~B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.017843",
+            "0.014511"
+          ]
+        },
+        {
+          "cond": "B",
+          "from": "A",
+          "to": "Y",
+          "typ_ns": [
+            "0.021834",
+            "0.028801"
+          ]
+        },
+        {
+          "cond": "~A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.016741",
+            "0.012065"
+          ]
+        },
+        {
+          "cond": "A",
+          "from": "B",
+          "to": "Y",
+          "typ_ns": [
+            "0.020934",
+            "0.024124"
+          ]
+        }
+      ],
+      "instance": "u_cdc/_4055_",
+      "ports": [
+        "A",
+        "B",
+        "Y"
+      ],
+      "sdf_instance": "u_cdc\\/_4055_",
+      "verilog_instance": "\\u_cdc/_4055_",
+      "wrapper": "sdfwrap_u_cdc__4055_"
+    }
+  ],
+  "kind": "sdf-cond-wrapper-bake",
+  "schema_version": 1,
+  "sdf_timescale": "1ns",
+  "simulator": "Icarus Verilog 13.0 annotates no SDF COND entry: vpi/sdf_parse.y frees every one it parses",
+  "simulator_check": {
+    "instances": [
+      {
+        "entries": [
+          {
+            "cond": "~B",
+            "expected_ps": [
+              16,
+              13
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                13
+              ],
+              "rise": [
+                16
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "B",
+            "expected_ps": [
+              19,
+              25
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                25
+              ],
+              "rise": [
+                19
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              17,
+              13
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                13
+              ],
+              "rise": [
+                17
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              22,
+              24
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                24
+              ],
+              "rise": [
+                22
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__2700_"
+      },
+      {
+        "entries": [
+          {
+            "cond": "B",
+            "expected_ps": [
+              16,
+              12
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                12
+              ],
+              "rise": [
+                16
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~B",
+            "expected_ps": [
+              24,
+              22
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                22
+              ],
+              "rise": [
+                24
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              15,
+              16
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                16
+              ],
+              "rise": [
+                15
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              25,
+              22
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                22
+              ],
+              "rise": [
+                25
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__2704_"
+      },
+      {
+        "entries": [
+          {
+            "cond": "B",
+            "expected_ps": [
+              16,
+              12
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                12
+              ],
+              "rise": [
+                16
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~B",
+            "expected_ps": [
+              24,
+              22
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                22
+              ],
+              "rise": [
+                24
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              16,
+              15
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                15
+              ],
+              "rise": [
+                16
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              25,
+              23
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                23
+              ],
+              "rise": [
+                25
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__2707_"
+      },
+      {
+        "entries": [
+          {
+            "cond": "B",
+            "expected_ps": [
+              16,
+              12
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                12
+              ],
+              "rise": [
+                16
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~B",
+            "expected_ps": [
+              24,
+              23
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                23
+              ],
+              "rise": [
+                24
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              15,
+              16
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                16
+              ],
+              "rise": [
+                15
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              25,
+              22
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                22
+              ],
+              "rise": [
+                25
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__2711_"
+      },
+      {
+        "entries": [
+          {
+            "cond": "B",
+            "expected_ps": [
+              31,
+              26
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                26
+              ],
+              "rise": [
+                31
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~B",
+            "expected_ps": [
+              40,
+              33
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                33
+              ],
+              "rise": [
+                40
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              32,
+              32
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                32
+              ],
+              "rise": [
+                32
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              40,
+              36
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                36
+              ],
+              "rise": [
+                40
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__2720_"
+      },
+      {
+        "entries": [
+          {
+            "cond": "B",
+            "expected_ps": [
+              29,
+              24
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                24
+              ],
+              "rise": [
+                29
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~B",
+            "expected_ps": [
+              39,
+              33
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                33
+              ],
+              "rise": [
+                39
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              19,
+              16
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                16
+              ],
+              "rise": [
+                19
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              27,
+              24
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                24
+              ],
+              "rise": [
+                27
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__2735_"
+      },
+      {
+        "entries": [
+          {
+            "cond": "~B",
+            "expected_ps": [
+              21,
+              17
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                17
+              ],
+              "rise": [
+                21
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "B",
+            "expected_ps": [
+              23,
+              31
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                31
+              ],
+              "rise": [
+                23
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              19,
+              16
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                16
+              ],
+              "rise": [
+                19
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              24,
+              25
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                25
+              ],
+              "rise": [
+                24
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__2757_"
+      },
+      {
+        "entries": [
+          {
+            "cond": "~B",
+            "expected_ps": [
+              18,
+              15
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                15
+              ],
+              "rise": [
+                18
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "B",
+            "expected_ps": [
+              22,
+              27
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                27
+              ],
+              "rise": [
+                22
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              23,
+              17
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                17
+              ],
+              "rise": [
+                23
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              26,
+              30
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                30
+              ],
+              "rise": [
+                26
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__3274_"
+      },
+      {
+        "entries": [
+          {
+            "cond": "~B",
+            "expected_ps": [
+              20,
+              16
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                16
+              ],
+              "rise": [
+                20
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "B",
+            "expected_ps": [
+              23,
+              30
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                30
+              ],
+              "rise": [
+                23
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              27,
+              19
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                19
+              ],
+              "rise": [
+                27
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              28,
+              33
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                33
+              ],
+              "rise": [
+                28
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__3888_"
+      },
+      {
+        "entries": [
+          {
+            "cond": "~B",
+            "expected_ps": [
+              18,
+              15
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                15
+              ],
+              "rise": [
+                18
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "B",
+            "expected_ps": [
+              22,
+              29
+            ],
+            "from": "A",
+            "measured_ps": {
+              "fall": [
+                29
+              ],
+              "rise": [
+                22
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "~A",
+            "expected_ps": [
+              17,
+              12
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                12
+              ],
+              "rise": [
+                17
+              ]
+            },
+            "to": "Y"
+          },
+          {
+            "cond": "A",
+            "expected_ps": [
+              21,
+              24
+            ],
+            "from": "B",
+            "measured_ps": {
+              "fall": [
+                24
+              ],
+              "rise": [
+                21
+              ]
+            },
+            "to": "Y"
+          }
+        ],
+        "mismatches": 0,
+        "model": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "observed": 16,
+        "wrapper": "sdfwrap_u_cdc__4055_"
+      }
+    ],
+    "iverilog": "13.0",
+    "mismatches": 0,
+    "models": [
+      {
+        "path": "verification/.sdf-models/asap7sc7p5t_SIMPLE_RVT_TT.v",
+        "sha256": "sha256:849946d9b648ef58f39a97027de5e7f24051f6ef4fded598dec861e3257ea4b6"
+      }
+    ],
+    "observed": 160,
+    "tolerance_ps": 1
+  },
+  "source": {
+    "netlist": {
+      "path": "layout/slice_routed.v",
+      "sha256": "sha256:b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496"
+    },
+    "sdf": {
+      "path": "layout/slice_routed.sdf",
+      "sha256": "sha256:4d468af8f5ecc16791d5ee27da14e2de10faf407e809e638f4fa043e0f5747f8"
+    }
+  },
+  "summary": {
+    "bare_entries_moved": 0,
+    "cond_entries_moved": 40,
+    "entries_moved": 40,
+    "instances": 10,
+    "twinless_arcs": [
+      "XNOR2xp5_ASAP7_75t_R A->Y",
+      "XNOR2xp5_ASAP7_75t_R B->Y",
+      "XOR2xp5_ASAP7_75t_R A->Y",
+      "XOR2xp5_ASAP7_75t_R B->Y"
+    ],
+    "twinless_entries": 20
+  },
+  "wrapper_timescale": "1ns/1ps"
+}
