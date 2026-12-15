@@ -43,10 +43,13 @@ What the unmet rows rest on today:
   left ss negative.
 - **Circuit simulation.** `tx_cell` has one logic-level BSIM-CMG run, passing at TT/SS/FF on ngspice 47
   (decision 0010, PR #129). `rx_cell` and the two clock cells have none.
-- **Post-layout (item 7).** On 2026-12-13 the 16-lane loopback reached Icarus with the 1 ns SDF
-  from #415. Four zero-delay interconnects on one internal bus bit failed to bind. klt 0.10.0
-  recorded the refusal in `verification/functional-verification-sdf.report.json`. The safe SDF
-  also omits 8,045 non-zero conditional cell delays. Digital item 7 remains unmet.
+- **Post-layout (item 7).** On 2026-12-15 the 16-lane loopback reached Icarus with the 1 ns SDF at
+  klt 0.10.0 through the per-instance timing wrappers of #417: Icarus 13.0 annotates no SDF `COND`
+  entry, so the ten `XOR2xp5` / `XNOR2xp5` instances run as wrappers whose specify blocks carry
+  their own 40 conditional delays, 20 of which had no unconditional twin. Four zero-delay
+  interconnects on one internal bus bit still fail to bind, and the safe SDF omits 8,018 non-zero
+  conditional cell delays on arcs that keep an unconditional twin. klt 0.10.0 recorded the refusal
+  in `verification/functional-verification-sdf.report.json`. Digital item 7 remains unmet.
 - **Power (item 11).** The M5/M6 straps were dropped to clear DRC families, so the slice's rows are tied
   only by M1/M2 followpin rails (`verification/drc/README.md`, issue #66); LVS `power_connectivity` is
   `unchecked`.
@@ -88,16 +91,19 @@ Unblocked by a named item above or by a tool release.
   containing the fix before updating its `0.10.0` pin.
   [Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/9888) ·
   [Merged fix](https://github.com/2AMLogic/klayout-tools/pull/9890).
-  For conditional cell delays,
-  [`klayout-tools#9513`](https://github.com/2AMLogic/klayout-tools/issues/9513) closed completed on
-  2026-12-10 with decision `r33-q15`, under which `klt` refuses a run before build when a dropped
-  `COND`-expression arc has no unconditional twin (the fold-into-worst-case alternative was
-  rejected). A future klt release will therefore refuse this SDF earlier rather than delivering the
-  8,045 dropped non-zero cell delays to the simulator; the 20 twinless `COND ~A` / `COND ~B` arcs
-  on `XOR2xp5` / `XNOR2xp5` cells are a design-side or flow-side problem. Once this repository pins a
-  klt release containing the interconnect fix and those twinless arcs are addressed, re-run the
-  harness and repeat the [per-class accounting](verification/README.md) before citing `7.digital`
-  (a nominal pass that still omits non-zero delays is not citable evidence).
+  The 20 twinless `COND ~A` / `COND ~B` arcs on `XOR2xp5` / `XNOR2xp5` are resolved at the flow
+  level (#417): `verification/sdf_cond_wrapper.py` derives the netlist and SDF that klt annotates,
+  retyping each such instance to a wrapper whose specify block carries its own delays, so no arc
+  is folded (decision `r33-q15`,
+  [`klayout-tools#9513`](https://github.com/2AMLogic/klayout-tools/issues/9513), rejected that)
+  and the refusal a future klt adds under that decision does not fire. Icarus 13.0 discards every
+  `COND` entry it parses ([klayout-tools#9917](https://github.com/2AMLogic/klayout-tools/issues/9917)),
+  so the 8,018 dropped non-zero conditional delays on arcs that keep an
+  unconditional twin are still represented only by that twin; carrying them needs the same step
+  to handle a cell that mixes bare and conditional arcs. Once this repository pins a klt release
+  containing the interconnect fix, re-run the harness and repeat the
+  [per-class accounting](verification/README.md) before citing `7.digital` (a nominal pass that
+  still omits non-zero delays is not citable evidence).
 - **Deck-clean power grid on the slice (#66).** Its recorded blocker (#64's baseline) now exists on
   `main`; re-scope it against the Now 1 record. Done when `layout/pnr/slice.pnr.report.json` reports
   power delivery other than `partial` and the column DRC shows no new strap-related families.
