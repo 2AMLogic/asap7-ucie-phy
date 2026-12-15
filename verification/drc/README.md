@@ -870,8 +870,9 @@ single-threaded on a shared 16-vCPU host at load average 13-18 and are not compa
 
 **Why this run.** Every upstream issue this directory's dispositions named has closed (`2AMLogic/klayout-tools` #6909, #6992 and #7226 on
 2026-11-23; the #7796 parent and its #7798 / #7799 children on 2026-11-24; the release tracker #6930 on 2026-12-06), v0.10.0 is on PyPI, and
-#7796's closing note records that this design had no post-merge measurement on the repaired pin. This is that measurement. The pin itself is
-not moved: #274 owns that and is held on `2AMLogic/klayout-tools#6897`.
+#7796's closing note records that this design had no post-merge measurement on the repaired pin. This is that measurement. The pin itself was
+not moved in this pass: r13 was taken with `.github/klt-version` at 0.9.2, and the bump to 0.10.0 (#274's step 2) landed afterwards in
+PR #412 (merged 2026-12-08).
 
 **The deck moved.** Diffing the two packaged decks (871 -> 913 lines): `W.3` on M4-M7 is now `Region#width` per polygon with `with_angle`
 across the track, so the cross-polygon edge pair of r11 is gone (`2AMLogic/klayout-tools#7226`); five rules moved from `unmodeled_rules` to
@@ -954,24 +955,25 @@ the remainder again has no open upstream tracker.
 | `V1.M1.EN.1`, drawn cells | 2,853 | not on the slice | in-repo: the drawn M1 must enclose the drawn V1 (#394 part A) |
 | `M1.S.2` / `M1.S.3` / `M1.S.4` / `M1.S.5` | 256 / 752 / 1,744 / 672 | 16 / 752 / 1,664 / 16 | partly released; the remainder as above (`2AMLogic/klayout-tools#9122`) |
 
-**The pin is not moved here.** `klt signoff --check` on the committed manifest and verdict exits 0 at 0.9.2 (`match`) and 3 at 0.10.0
+**The pin was not moved in this pass.** `klt signoff --check` on the committed manifest and verdict exits 0 at 0.9.2 (`match`) and 3 at 0.10.0
 (`drifted`): a verdict regenerated at 0.10.0 keeps every item status and `t1_met_count` (11) but adds per-citation `content_hash` /
 `input_verified` fields, reports `content_hash_pin: stale` details on the digital partitions of T1 items 4 and 5 (the drift paths read
 `items.7` and `items.9`, positions in the verdict's item array, because their manifest pins are the evidence file's hash where 0.10.0
-expects the recorded input hash), and `build.grading_ruleset_id` moved. The bump is a signoff-manifest migration with the item 9 and 10
-re-attestations, which is #274's step 2. `spec/ucie-phy.md` section 7 says "67 other rules are unchecked"; the 0.10.0 deck lists 62, so
-that sentence moves with the pin.
+expects the recorded input hash), and `build.grading_ruleset_id` moved. The bump was to be a signoff-manifest migration with the item 9 and
+10 re-attestations, #274's step 2; PR #412 completed it on 2026-12-08, re-attesting items 8, 9 and 10. `spec/ucie-phy.md` section 7 says
+"67 other rules are unchecked"; the 0.10.0 deck lists 62, so that sentence moves with the pin; PR #412 did not edit it.
 
 **Signoff consequence.** No file that an attestation or the manifest binds changed (`layout/`, `manifests/`, `sta/` and the item-10
 inventory members are untouched), so the item 1, 2, 8, 9 and 10 attestations, the manifest pins, the verdict and the item-10 envelope stay
 current. Six envelopes are added under `verification/drc/` and are cited from no manifest entry. `klt signoff` item 3 stays **unmet**.
 Layout results against a predictive PDK, not measurements.
 
-**What stands between this directory and a clean run.** In order: the pin bump with its manifest migration (#274, held on
-`2AMLogic/klayout-tools#6897`); the in-repo layout work filed from the r13 measurement as #394 (enclose every drawn V1 in M1, then re-route
-the committed request on klt >= 0.10.0 through the r8 chain), which should take the column to about 6,752 violations across 5 rules; and
-the 422-per-slice remainder upstream (documented by klt PR #9126 for `2AMLogic/klayout-tools#9122`; no fix in train). Only after all three
-does #19's clean-run evidence follow.
+**What stood between this directory and a clean run at r13.** In order, as filed from this measurement: the pin bump with its manifest
+migration, #274's step 2, completed by PR #412 (merged 2026-12-08); the in-repo layout work filed from the r13 measurement as #394 (enclose
+every drawn V1 in M1, then re-route the committed request on klt >= 0.10.0 through the r8 chain), completed on 2026-12-13 (PR #415), which
+took the column to 6,752 violations across 5 rules (r14, below); and the 422-per-slice remainder upstream (documented by klt PR #9126 for
+`2AMLogic/klayout-tools#9122`; no fix in train at r13). r14-r16 below record the later DRC results on the committed streams, and #19 tracks
+the remaining routing prerequisite and the item 3 clean-run evidence.
 
 ## r14: drawn-cell V1 enclosure fix and klt 0.10.0 slice re-route (2026-12-13, issue #394)
 
