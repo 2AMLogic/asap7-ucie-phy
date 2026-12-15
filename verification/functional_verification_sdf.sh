@@ -12,12 +12,13 @@
 #
 # Icarus 13.0 annotates no SDF COND entry (verification/test_icarus_cond.py), so
 # the committed SDF and netlist are not what klt runs: verification/sdf_cond_wrapper.py
-# first derives, in scratch, a netlist and SDF in which every instance whose dropped
-# COND arc has no unconditional twin (klayout-tools#9513, r33-q15) is a wrapper carrying
-# that instance's own delays as conditional specify paths, and simulates each wrapper
-# against the pinned model (functional-verification-sdf.bake.json records both). The
-# committed inputs stay the LVS reference and OpenSTA's output; only the copy klt
-# annotates is derived.
+# first derives, in scratch, a netlist and SDF in which every instance with a non-zero
+# COND entry -- on an arc without an unconditional twin (klayout-tools#9513, r33-q15) or
+# beside one -- is a wrapper carrying that instance's own delays as conditional specify
+# paths (a bare entry beside COND entries becomes an ifnone path), and simulates each
+# wrapper beside the bare cell against the pinned model (functional-verification-sdf.bake.json
+# records both). The committed inputs stay the LVS reference and OpenSTA's output; only the
+# copy klt annotates is derived.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$HERE/.."

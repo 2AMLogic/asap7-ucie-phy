@@ -14,21 +14,30 @@ state-dependent delays only if they reach the simulator as `if` paths.
 
     sdf_cond_wrapper.py [SDF NETLIST] --out DIR
         For every instance with a non-zero operator-COND entry on an arc that has no bare IOPATH
-        twin (the r33-q15 refusal set), write a wrapper module -- same ports, one inner instance
-        of the cell, a specify block carrying that instance's own typ delays -- and derive
-        DIR/<NETLIST name> (each such instance retyped to its wrapper, the wrappers appended),
-        DIR/<SDF name> (those instances' IOPATH entries removed), DIR/baked.sdf (the removed
-        cells' entries verbatim, for `sdf_account.py --baked`) and DIR/bake.json (the record, the
-        source hashes bound in). Every IOPATH entry of a wrapped instance is moved, including its
-        bare-signal COND siblings, which Icarus discards just the same. Any entry this script
-        cannot carry exactly refuses the whole derivation (exit 2), including a second CELL record
-        for an instance to be wrapped.
+        twin (the r33-q15 refusal set) or a non-zero COND entry beside a bare one, write a wrapper
+        module -- same ports, one inner instance of the cell, a specify block carrying that
+        instance's own typ delays -- and derive DIR/<NETLIST name> (each such instance retyped to
+        its wrapper, the wrappers appended), DIR/<SDF name> (those instances' IOPATH entries
+        removed), DIR/baked.sdf (the removed cells' entries verbatim, for `sdf_account.py
+        --baked`) and DIR/bake.json (the record, the source hashes bound in). Every IOPATH entry
+        of a wrapped instance is moved, including its bare-signal COND siblings, which Icarus
+        discards just the same. A bare entry beside COND entries is the SDF's default for the
+        input states in which no condition holds, so it becomes an `ifnone` path; Icarus applies
+        only the unconditional delay to a path that has both. The instance's whole two-valued
+        input space is enumerated to prove that exactly one entry is selected per arc and state
+        and that every entry is selected somewhere. Any entry this script cannot carry exactly
+        refuses the whole derivation (exit 2), including a second CELL record for an instance to
+        be wrapped.
     sdf_cond_wrapper.py SDF NETLIST --out DIR --measure --models DIR
         Also simulate every wrapper under the pinned Icarus with the pinned cell model found in
-        --models, driving every input state and comparing each observed arc delay with the typ
-        value of the entry whose condition held (Icarus rounds a path delay to the wrapper's
-        1 ps precision, so the tolerance is 1 ps). Every moved entry must be observed. The
-        result is recorded in bake.json under simulator_check; exit 4 on a mismatch.
+        --models, driving every input state and flipping each input, with the bare cell beside
+        the wrapper as the function's own word on whether a flip reaches the output. Each output
+        transition must match the bare cell's, and its delay the typ value of the entry the SDF
+        selects in that state -- the one whose condition holds, or else the bare one (Icarus
+        rounds a path delay to the wrapper's 1 ps precision, so the tolerance is 1 ps). Every
+        moved entry must be observed on every edge some input state propagates; an edge none
+        propagates is recorded as unobservable, never as observed. The result is recorded in
+        bake.json under simulator_check; exit 4 on a mismatch.
     sdf_cond_wrapper.py --check
         exit 0 if the committed verification/functional-verification-sdf.bake.json reproduces
         from the committed SDF and netlist, 3 on drift, 2 on bad input. The record's
@@ -38,6 +47,7 @@ import argparse
 import hashlib
 import itertools
 import json
+import operator
 import pathlib
 import re
 import subprocess
@@ -60,6 +70,19 @@ BIT_SELECT = re.compile(r"\[[^\]]*\]")
 VALUE = re.compile(r"^(-?\d+(?:\.\d+)?)(?::(-?\d+(?:\.\d+)?):(-?\d+(?:\.\d+)?))?$")
 WRAPPER_PREFIX = "sdfwrap_"
 COND_TOKEN = re.compile(r"\s*(1'[bB][01]|[A-Za-z_][A-Za-z0-9_]*|===|!==|==|!=|&&|\|\||[~!&|^()])")
+# Verilog binary precedence, lowest to highest. For one-bit 0/1 operands,
+# logical and bitwise AND/OR have the same truth tables but different precedence.
+COND_BINARY = {
+    "||": (1, operator.or_),
+    "&&": (2, operator.and_),
+    "|": (3, operator.or_),
+    "^": (4, operator.xor),
+    "&": (5, operator.and_),
+    "==": (6, operator.eq),
+    "!=": (6, operator.ne),
+    "===": (6, operator.eq),
+    "!==": (6, operator.ne),
+}
 SETTLE_NS = 1000
 TOLERANCE_PS = 1
 
@@ -158,17 +181,17 @@ def cond_tokens(cond):
 
 
 def eval_cond(cond, values):
-    """Evaluate a condition over {port: 0/1}: `|`/`||` over `&`/`&&` over unary `~`/`!` over
-    atoms, an atom optionally compared with `==`, `!=`, `===` or `!==`."""
+    """Evaluate the emitted Verilog condition over {port: 0/1}."""
     toks = cond_tokens(cond)
-    pos = [0]
+    pos = 0
 
     def peek():
-        return toks[pos[0]] if pos[0] < len(toks) else None
+        return toks[pos] if pos < len(toks) else None
 
     def take():
-        tok = toks[pos[0]]
-        pos[0] += 1
+        nonlocal pos
+        tok = toks[pos]
+        pos += 1
         return tok
 
     def atom_value(tok):
@@ -178,19 +201,17 @@ def eval_cond(cond, values):
             return values[tok]
         raise Refusal(f"condition {cond!r} names {tok!r}, which is not a 1-bit arc port")
 
-    def parse_or():
-        v = parse_and()
-        while peek() in ("|", "||"):
+    def parse_binary(min_precedence=1):
+        left = parse_unary()
+        while (binary := COND_BINARY.get(peek())) is not None:
+            precedence, apply = binary
+            if precedence < min_precedence:
+                break
             take()
-            v = parse_and() | v
-        return v
-
-    def parse_and():
-        v = parse_unary()
-        while peek() in ("&", "&&"):
-            take()
-            v = parse_unary() & v
-        return v
+            # Only tighter operators bind on the right. Equal precedence groups to the left.
+            right = parse_binary(precedence + 1)
+            left = int(apply(left, right))
+        return left
 
     def parse_unary():
         tok = peek()
@@ -199,23 +220,18 @@ def eval_cond(cond, values):
             return 1 - parse_unary()
         if tok == "(":
             take()
-            v = parse_or()
-            if take() != ")":
+            v = parse_binary()
+            if peek() != ")":
                 raise Refusal(f"condition {cond!r} has an unbalanced parenthesis")
+            take()
             return v
         if tok in (None, ")"):
             raise Refusal(f"condition {cond!r} has an unbalanced parenthesis")
-        v = atom_value(take())
-        if peek() in ("==", "!=", "===", "!=="):
-            op = take()
-            r = atom_value(take())
-            same = int(v == r)
-            return same if op in ("==", "===") else 1 - same
-        return v
+        return atom_value(take())
 
-    v = parse_or()
-    if pos[0] != len(toks):
-        raise Refusal(f"condition {cond!r} has trailing tokens {toks[pos[0]:]!r}")
+    v = parse_binary()
+    if pos != len(toks):
+        raise Refusal(f"condition {cond!r} has trailing tokens {toks[pos:]!r}")
     return v
 
 
@@ -223,6 +239,24 @@ def verilog_cond(cond):
     """The condition as a Verilog `if` expression; the token set above is Verilog's own."""
     text = " ".join(cond_tokens(cond))
     return re.sub(r"([~!]) ", r"\1", text).replace("( ", "(").replace(" )", ")")
+
+
+def selected(arc, values):
+    """The entries whose delay the SDF selects for one arc in input state `values`: those whose
+    condition holds or, if none does, the bare entry(s)."""
+    holding = [e for e in arc if e.cond is not None and eval_cond(e.cond, values)]
+    return holding or [e for e in arc if e.cond is None]
+
+
+def selected_entry(arc, values):
+    chosen = selected(arc, values)
+    e = arc[0]
+    context = f"{e.cell.label}: arc {e.src}->{e.dst} in input state {values}"
+    if not chosen:
+        raise Refusal(f"{context} selects no delay entry")
+    if len(chosen) > 1:
+        raise Refusal(f"{context}: conditions {chosen[0].cond!r} and {chosen[1].cond!r} hold together")
+    return chosen[0]
 
 
 class Entry:
@@ -237,6 +271,7 @@ class Entry:
         self.operands = node[3:]
         self.nonzero = any(abs(float(p)) > 0.0 for op in self.operands for p in numbers(op))
         self.typ = None
+        self.states = 0
 
     def carry(self):
         """(rise, fall) typ values as the SDF spells them; refuses any operand shape but a
@@ -293,9 +328,10 @@ class Cell:
                         self.entries.append(Entry(sub, unquote(text[ent[1].start:sub.start].strip()), self))
         # Anything else in the cell (an INCREMENT section, a stray group) is not carried, so it refuses.
         self.stray |= any(head(n) not in ("CELLTYPE", "INSTANCE", "DELAY", "TIMINGCHECK") for n in node[1:] if isinstance(n, Node))
-        self.bare_arcs = {e.arc for e in self.entries if e.cond is None and e.operands and e.nonzero}
+        self.bare_arcs = {e.arc for e in self.entries if e.cond is None}
         self.twinless = [e for e in self.entries
                          if e.cond is not None and e.oper and e.nonzero and e.arc not in self.bare_arcs]
+        self.mixed = [e for e in self.entries if e.cond is not None and e.nonzero and e.arc in self.bare_arcs]
         self.wrapper = WRAPPER_PREFIX + re.sub(r"[^A-Za-z0-9_]", "_", self.instance)
 
 
@@ -330,16 +366,16 @@ def bake(sdf_path, netlist_path):
         raise Refusal(f"{sdf_path}: TIMESCALE {scale_tok!r} is not 1ns; the wrappers' `timescale 1ns/1ps` "
                       "assumes the SDF's delays are nanoseconds")
     cells = [Cell(n, text) for n in children(files[0], "CELL")]
-    wrapped = [c for c in cells if c.twinless]
+    wrapped = [c for c in cells if c.twinless or c.mixed]
     if not wrapped:
-        raise Refusal("no instance carries a non-zero operator-COND arc without a bare IOPATH twin; nothing to wrap")
+        raise Refusal("no instance carries a non-zero COND arc that Icarus cannot apply; nothing to wrap")
     record_counts = Counter(c.instance for c in cells)
     for c in wrapped:
         if record_counts[c.instance] != 1:
             raise Refusal(f"{c.label}: multiple CELL records address this instance; retyping it requires "
                           "carrying every record")
         if not c.instance:
-            raise Refusal("the top-level CELL carries a twinless COND arc; there is no instance to wrap")
+            raise Refusal("the top-level CELL carries a COND arc to move; there is no instance to wrap")
         if c.stray:
             raise Refusal(f"{c.label}: its CELL carries a shape this script does not carry; it moves exactly the "
                           "IOPATH entries of DELAY/ABSOLUTE and keeps only CELLTYPE and INSTANCE")
@@ -360,9 +396,6 @@ def bake(sdf_path, netlist_path):
             by_arc.setdefault(e.arc, []).append(e)
         for (src, dst), es in by_arc.items():
             bare = [e for e in es if e.cond is None]
-            if bare and len(bare) < len(es):
-                raise Refusal(f"{c.label}: arc {src}->{dst} mixes a bare IOPATH with COND entries; Icarus applies "
-                              "only the bare delay to a path that has both, so the conditional ones would not be preserved")
             if len(bare) > 1:
                 raise Refusal(f"{c.label}: arc {src}->{dst} has {len(bare)} bare IOPATH entries")
             conds = [e.cond for e in es if e.cond is not None]
@@ -378,6 +411,19 @@ def bake(sdf_path, netlist_path):
                                   "the wrapper would declare")
         if set(c.ins) & set(c.outs):
             raise Refusal(f"{c.label}: {sorted(set(c.ins) & set(c.outs))} is both an arc source and a destination")
+        for (src, dst), es in by_arc.items():
+            for e in es:
+                if e.cond is not None and {src, dst} & set(cond_tokens(e.cond)):
+                    raise Refusal(f"{c.label}: condition {e.cond!r} names the arc's own port, which the flip "
+                                  "itself changes, so no single input state selects the delay")
+        for state in itertools.product((0, 1), repeat=len(c.ins)):
+            values = dict(zip(c.ins, state))
+            for es in by_arc.values():
+                selected_entry(es, values).states += 1
+        for e in c.entries:
+            if not e.states:
+                raise Refusal(f"{c.label}: {'COND ' + repr(e.cond) if e.cond is not None else 'the bare IOPATH'} on arc "
+                              f"{e.src}->{e.dst} is selected by no input state, so its delay could not be observed")
         if c.wrapper in netlist:
             raise Refusal(f"{c.label}: wrapper module name {c.wrapper} already appears in the netlist")
         pat = re.compile(r"^([ \t]*)%s([ \t]+)%s(?=[ \t]*\()" % (re.escape(c.celltype), re.escape(c.verilog_name)), re.M)
@@ -402,10 +448,12 @@ def wrapper_module(c):
     paths = []
     for e in c.entries:
         rise, fall = e.typ
-        if e.cond is None:
-            paths.append("\t\t(%s => %s) = (%s, %s);" % (e.src, e.dst, rise, fall))
-        else:
+        if e.cond is not None:
             paths.append("\t\tif (%s) (%s => %s) = (%s, %s);" % (verilog_cond(e.cond), e.src, e.dst, rise, fall))
+        elif any(x.cond is not None for x in c.entries if x.arc == e.arc):
+            paths.append("\t\tifnone (%s => %s) = (%s, %s);" % (e.src, e.dst, rise, fall))
+        else:
+            paths.append("\t\t(%s => %s) = (%s, %s);" % (e.src, e.dst, rise, fall))
     return ("`timescale 1ns/1ps\nmodule %s (%s);\n\t%s\n\t%s inner (%s);\n\tspecify\n%s\n\tendspecify\nendmodule\n"
             % (c.wrapper, ", ".join(c.port_order), decls, c.celltype, inner, "\n".join(paths)))
 
@@ -448,7 +496,7 @@ def rel(path):
 def build_record(sdf_path, netlist_path, baked=None):
     text, netlist, wrapped, scale = baked if baked else bake(sdf_path, netlist_path)
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "kind": "sdf-cond-wrapper-bake",
         "generator": "verification/sdf_cond_wrapper.py",
         "simulator": "Icarus Verilog 13.0 annotates no SDF COND entry: vpi/sdf_parse.y frees every one it parses",
@@ -464,43 +512,58 @@ def build_record(sdf_path, netlist_path, baked=None):
             "bare_entries_moved": sum(1 for c in wrapped for e in c.entries if e.cond is None),
             "twinless_entries": sum(len(c.twinless) for c in wrapped),
             "twinless_arcs": sorted({f"{c.celltype} {e.src}->{e.dst}" for c in wrapped for e in c.twinless}),
+            "mixed_entries": sum(len(c.mixed) for c in wrapped),
+            "mixed_arcs": sorted({f"{c.celltype} {e.src}->{e.dst}" for c in wrapped for e in c.mixed}),
+            "defaults_moved": sum(1 for c in wrapped for e in c.entries if e.cond is None and any(
+                x.cond is not None for x in c.entries if x.arc == e.arc)),
         },
         "instances": [
             {"instance": c.instance, "sdf_instance": c.sdf_instance, "verilog_instance": c.verilog_name.strip(),
              "celltype": c.celltype, "wrapper": c.wrapper, "ports": c.port_order,
-             "entries": [{"cond": e.cond, "from": e.src, "to": e.dst, "typ_ns": list(e.typ)} for e in c.entries]}
+             "entries": [{"cond": e.cond, "from": e.src, "to": e.dst, "typ_ns": list(e.typ), "states": e.states}
+                         for e in c.entries]}
             for c in wrapped],
     }
 
 
+def dump(record):
+    """The record as one compact JSON document: with an entry per moved delay it runs to thousands."""
+    return json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n"
+
+
 def measure_tb(c):
-    """A bench that drives every input state and flips each input from it, twice."""
+    """A bench that drives every input state and flips each input from it, twice, on the wrapper
+    and on the bare cell beside it, which says whether the function lets a flip reach the output."""
     regs = {p: f"r_{p}" for p in c.ins}
     wires = {p: f"w_{p}" for p in c.outs}
+    bare = {p: f"y_{p}" for p in c.outs}
     top_ports = ", ".join(c.port_order)
     top_decls = "\n  ".join(("input %s;" if p in c.ins else "output %s;") % p for p in c.port_order)
     conns = ", ".join(".%s(%s)" % (p, (regs | wires)[p]) for p in c.port_order)
     inner = ", ".join(".%s(%s)" % (p, p) for p in c.port_order)
-    watches = "\n\t".join('always @(%s) $display("OUT %%0d %s %%0b %%0.3f", step, %s, $realtime);'
-                          % (wires[p], p, wires[p]) for p in c.outs)
+    ref = ", ".join(".%s(%s)" % (p, (regs | bare)[p]) for p in c.port_order)
+    watches = "\n\t".join('always @(%s) $display("%s %%0d %s %%0b %%0.3f", step, %s, $realtime);'
+                           % (net, tag, p, net) for p in c.outs for tag, net in (("OUT", wires[p]), ("REF", bare[p])))
     flips = []
     lines = []
     step = 0
+    outputs = "{" + ", ".join(bare.values()) + "}"
     for state in itertools.product((0, 1), repeat=len(c.ins)):
-        lines.append("\t\t" + "; ".join("%s = 1'b%d" % (regs[p], b) for p, b in zip(c.ins, state)) + f"; #{SETTLE_NS};")
+        lines.append("\t\tstep = -1; " + "; ".join("%s = 1'b%d" % (regs[p], b) for p, b in zip(c.ins, state)) + f"; #{SETTLE_NS};")
+        lines.append(f'\t\tif ((^{outputs}) === 1\'bx) $fatal(1, "unknown settled reference output");')
         for j, p in enumerate(c.ins):
             for back in (0, 1):
                 before = state[:j] + (1 - state[j],) + state[j + 1:] if back else state
                 lines.append(f'\t\tstep = {step}; $display("FLIP %0d %0.3f", step, $realtime); {regs[p]} = ~{regs[p]}; #{SETTLE_NS};')
                 flips.append({"step": step, "port": p, "state": dict(zip(c.ins, before))})
                 step += 1
-    lines.append("\t\t$finish;")
+    lines.append('\t\t$display("MEASURE_DONE"); $finish;')
     return ("`timescale 1ns/1ps\n"
             f"module top({top_ports});\n  {top_decls}\n  {c.wrapper} u ({inner});\nendmodule\n"
             "`timescale 1ns/1ps\nmodule tb;\n"
             "\tinteger step = -1;\n\t" + "\n\t".join("reg %s;" % regs[p] for p in c.ins) + "\n\t"
-            + "\n\t".join("wire %s;" % wires[p] for p in c.outs) + "\n"
-            f"\ttop dut ({conns});\n\t{watches}\n\tinitial begin\n" + "\n".join(lines) + "\n\tend\nendmodule\n"), flips
+            + "\n\t".join("wire %s;" % net for p in c.outs for net in (wires[p], bare[p])) + "\n"
+            f"\ttop dut ({conns});\n\t{c.celltype} bare_cell ({ref});\n\t{watches}\n\tinitial begin\n" + "\n".join(lines) + "\n\tend\nendmodule\n"), flips
 
 
 def pinned_iverilog():
@@ -516,11 +579,44 @@ def pinned_iverilog():
     return have
 
 
+def read_trace(c, stdout, flips):
+    """Require all flip windows, in bench order, including the last settling interval."""
+    times = []
+    events = {"REF": {}, "OUT": {}}
+    done = False
+    for line in stdout.splitlines():
+        parts = line.split()
+        if not parts:
+            continue
+        tag = parts[0]
+        if tag == "FLIP":
+            if done or len(parts) != 3 or parts[1] != str(len(times)) or len(times) >= len(flips):
+                raise Refusal(f"{c.label}: unexpected flip in simulator trace: {line}")
+            times.append(float(parts[2]))
+        elif tag in events:
+            if len(parts) != 5 or parts[2] not in c.outs:
+                raise Refusal(f"{c.label}: malformed simulator event: {line}")
+            if parts[1] == "-1":  # settling a new starting state
+                continue
+            if done or not times or parts[1] != str(len(times) - 1) or parts[3] not in ("0", "1"):
+                raise Refusal(f"{c.label}: unexpected simulator event: {line}")
+            events[tag].setdefault((len(times) - 1, parts[2]), []).append((parts[3], float(parts[4])))
+        elif tag == "MEASURE_DONE":
+            if done or len(times) != len(flips):
+                raise Refusal(f"{c.label}: unexpected end of measurement after {len(times)} flips")
+            done = True
+    if not done:
+        raise Refusal(f"{c.label}: incomplete simulation after {len(times)}/{len(flips)} flips")
+    return times, events
+
+
 def measure(wrapped, models_dir, work):
-    """Simulate every wrapper with its pinned cell model; record each observed arc delay."""
+    """Simulate every wrapper beside its bare cell under the pinned model; check every flip against
+    the bare cell's function and each output transition's delay against the SDF's selected entry.
+    Each instance's rows stand in the order of that instance's entries in the record."""
     version = pinned_iverilog()
     work.mkdir(parents=True, exist_ok=True)
-    texts = {p: p.read_text(encoding="utf-8", errors="replace") for p in sorted(pathlib.Path(models_dir).glob("*.v"))}
+    texts = {p: p.read_text(encoding="utf-8", errors="replace") for p in sorted(pathlib.Path(models_dir).resolve().glob("*.v"))}
     report = {"iverilog": version, "tolerance_ps": TOLERANCE_PS, "models": [], "instances": []}
     bad = 0
     for c in wrapped:
@@ -538,40 +634,57 @@ def measure(wrapped, models_dir, work):
         if cp.returncode:
             raise Refusal(f"{c.label}: iverilog failed to compile its wrapper: {cp.stderr[-800:]}")
         vp = subprocess.run(["vvp", "-n", "sim.vvp"], cwd=work, capture_output=True, text=True)
-        rows = {"wrapper": c.wrapper, "model": rel(model), "observed": 0, "mismatches": 0,
-                "entries": [{"cond": e.cond, "from": e.src, "to": e.dst,
-                             "expected_ps": [round(float(v) * 1000) for v in e.typ], "measured_ps": {"rise": [], "fall": []}}
+        if vp.returncode:
+            raise Refusal(f"{c.label}: vvp exited {vp.returncode}: {(vp.stdout + vp.stderr)[-800:]}")
+        t_flip, events = read_trace(c, vp.stdout, flips)
+        rows = {"wrapper": c.wrapper, "model": rel(model), "flips": len(flips), "observed": 0,
+                "lost": 0, "spurious": 0, "mismatches": 0,
+                "entries": [{"measured_ps": {"rise": [], "fall": []}, "propagated": {"rise": 0, "fall": 0}}
                             for e in c.entries]}
-        by_key = {(r["cond"], r["from"], r["to"]): r for r in rows["entries"]}
-        t_flip, state, port, pending = None, None, None, False
-        for line in vp.stdout.splitlines():
-            if line.startswith("FLIP "):
-                _, step, t = line.split()
-                flip = flips[int(step)]
-                t_flip, state, port, pending = float(t), flip["state"], flip["port"], True
-            elif line.startswith("OUT ") and pending:
-                _, _, out, value, t = line.split()
-                pending = False
-                applicable = [e for e in c.entries if e.src == port and e.dst == out
-                              and (e.cond is None or eval_cond(e.cond, state))]
-                if len(applicable) != 1:
+        by_entry = dict(zip(c.entries, rows["entries"]))
+        arcs = {}
+        for e in c.entries:
+            arcs.setdefault(e.arc, []).append(e)
+        for flip in flips:
+            k = flip["step"]
+            for out in c.outs:
+                arc = arcs.get((flip["port"], out))
+                entry = selected_entry(arc, flip["state"]) if arc else None
+                ref = events["REF"].get((k, out), [])
+                got = events["OUT"].get((k, out), [])
+                if len(ref) > 1:
+                    raise Refusal(f"{c.label}: flip {k} produced {len(ref)} reference transitions on {out}")
+                if not ref:
+                    rows["spurious"] += len(got)
                     continue
-                got = round((float(t) - t_flip) * 1000)
-                want = round(float(applicable[0].typ[value != "1"]) * 1000)
-                row = by_key[(applicable[0].cond, applicable[0].src, applicable[0].dst)]
-                row["measured_ps"]["rise" if value == "1" else "fall"].append(got)
+                edge = "rise" if ref[0][0] == "1" else "fall"
+                if entry:
+                    by_entry[entry]["propagated"][edge] += 1
+                if len(got) > 1:
+                    rows["spurious"] += len(got) - 1
+                    continue
+                if not got or got[0][0] != ref[0][0]:
+                    rows["lost"] += 1
+                    continue
+                if not entry:  # no declared timing path for this input/output pair
+                    continue
+                delay = round((got[0][1] - t_flip[k]) * 1000)
+                by_entry[entry]["measured_ps"][edge].append(delay)
                 rows["observed"] += 1
-                if abs(got - want) > TOLERANCE_PS:
+                if abs(delay - round(float(entry.typ[edge == "fall"]) * 1000)) > TOLERANCE_PS:
                     rows["mismatches"] += 1
         for row in rows["entries"]:
             for edge in ("rise", "fall"):
                 row["measured_ps"][edge] = sorted(set(row["measured_ps"][edge]))
-                if not row["measured_ps"][edge]:
-                    rows["mismatches"] += 1
-                    row.setdefault("unobserved", []).append(edge)
+                if not row["propagated"][edge]:
+                    row.setdefault("unobservable", []).append(edge)
+            del row["propagated"]
+        rows["mismatches"] += rows["lost"] + rows["spurious"]
         bad += rows["mismatches"]
         report["instances"].append(rows)
+    report["flips"] = sum(r["flips"] for r in report["instances"])
     report["observed"] = sum(r["observed"] for r in report["instances"])
+    report["unobservable_entries"] = sum("unobservable" in row for r in report["instances"] for row in r["entries"])
     report["mismatches"] = bad
     return report, bad
 
@@ -605,27 +718,30 @@ def main():
         return check(pathlib.Path(a.sdf), pathlib.Path(a.netlist), pathlib.Path(a.record))
     if not a.out:
         ap.error("--out DIR is required (or --check)")
+    if a.measure and not a.models:
+        ap.error("--measure needs --models DIR")
     out = pathlib.Path(a.out)
     text, netlist, wrapped, scale = bake(a.sdf, a.netlist)
     sdf, baked = derive_sdf(text, wrapped)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / pathlib.Path(a.netlist).name).write_text(derive_netlist(netlist, wrapped), encoding="utf-8")
-    (out / pathlib.Path(a.sdf).name).write_text(sdf, encoding="utf-8")
-    (out / "baked.sdf").write_text(baked, encoding="utf-8")
+    derived = derive_netlist(netlist, wrapped)
     record = build_record(a.sdf, a.netlist, (text, netlist, wrapped, scale))
     if a.measure:
-        if not a.models:
-            ap.error("--measure needs --models DIR")
         with tempfile.TemporaryDirectory(prefix="sdf-cond-measure-") as tmp:
             record["simulator_check"], bad = measure(wrapped, a.models, pathlib.Path(tmp))
-        (out / "bake.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / pathlib.Path(a.netlist).name).write_text(derived, encoding="utf-8")
+    (out / pathlib.Path(a.sdf).name).write_text(sdf, encoding="utf-8")
+    (out / "baked.sdf").write_text(baked, encoding="utf-8")
+    (out / "bake.json").write_text(dump(record), encoding="utf-8")
+    if a.measure:
         print(f"simulator check: {record['simulator_check']['observed']} arc delays observed under Icarus "
               f"{record['simulator_check']['iverilog']}, {bad} mismatch(es)")
         return 4 if bad else 0
-    (out / "bake.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     s = record["summary"]
     print(f"wrapped {s['instances']} instance(s): {s['entries_moved']} IOPATH entries moved to specify paths "
-          f"({s['twinless_entries']} of them on {len(s['twinless_arcs'])} arc(s) without an unconditional twin)")
+          f"({s['twinless_entries']} of them on {len(s['twinless_arcs'])} arc type(s) without an unconditional twin, "
+          f"{s['mixed_entries']} beside a bare twin on {len(s['mixed_arcs'])} arc type(s), {s['defaults_moved']} of "
+          "those bare defaults kept for the states no condition covers)")
     return 0
 
 

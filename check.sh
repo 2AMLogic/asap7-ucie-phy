@@ -91,10 +91,10 @@ run_check "verification/test_sdf_account.py" \
     python3 -I verification/test_sdf_account.py
 
 # The committed bake record still reproduces from the committed routed SDF and
-# netlist: the per-instance timing wrappers that carry the twinless COND arcs'
-# delays for Icarus (issue #417), bound to those inputs by content hash. The
-# harness-written simulator_check half is measured, not derived, and is not
-# compared. stdlib-only.
+# netlist: the per-instance timing wrappers that carry the COND arcs' delays for
+# Icarus (issue #417) -- twinless ones and ones beside a bare default -- bound to
+# those inputs by content hash. The harness-written simulator_check half is
+# measured, not derived, and is not compared. stdlib-only.
 run_check "verification/sdf_cond_wrapper.py --check" \
     python3 -I verification/sdf_cond_wrapper.py --check
 

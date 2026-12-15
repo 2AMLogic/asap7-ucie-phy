@@ -45,11 +45,14 @@ What the unmet rows rest on today:
   (decision 0010, PR #129). `rx_cell` and the two clock cells have none.
 - **Post-layout (item 7).** On 2026-12-15 the 16-lane loopback reached Icarus with the 1 ns SDF at
   klt 0.10.0 through the per-instance timing wrappers of #417: Icarus 13.0 annotates no SDF `COND`
-  entry, so the ten `XOR2xp5` / `XNOR2xp5` instances run as wrappers whose specify blocks carry
-  their own 40 conditional delays, 20 of which had no unconditional twin. Four zero-delay
-  interconnects on one internal bus bit still fail to bind, and the safe SDF omits 8,018 non-zero
-  conditional cell delays on arcs that keep an unconditional twin. klt 0.10.0 recorded the refusal
-  in `verification/functional-verification-sdf.report.json`. Digital item 7 remains unmet.
+  entry, so the 783 instances whose state-dependent delays it would lose run as wrappers whose
+  specify blocks carry their own 10,790 delays -- the ten `XOR2xp5` / `XNOR2xp5` instances (40
+  conditional delays, 20 with no unconditional twin) and 773 instances that mix bare and
+  conditional arcs (8,018 conditional delays, each bare twin kept as an `ifnone` default). Every
+  one of the 13,675 non-zero cell delays now reaches the simulator. Four zero-delay interconnects
+  on one internal bus bit still fail to bind, and the three loopback scenarios fail as before the
+  wrappers. klt 0.10.0 recorded the refusal in
+  `verification/functional-verification-sdf.report.json`. Digital item 7 remains unmet.
 - **Power (item 11).** The M5/M6 straps were dropped to clear DRC families, so the slice's rows are tied
   only by M1/M2 followpin rails (`verification/drc/README.md`, issue #66); LVS `power_connectivity` is
   `unchecked`.
@@ -91,17 +94,17 @@ Unblocked by a named item above or by a tool release.
   containing the fix before updating its `0.10.0` pin.
   [Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/9888) ·
   [Merged fix](https://github.com/2AMLogic/klayout-tools/pull/9890).
-  The 20 twinless `COND ~A` / `COND ~B` arcs on `XOR2xp5` / `XNOR2xp5` are resolved at the flow
-  level (#417): `verification/sdf_cond_wrapper.py` derives the netlist and SDF that klt annotates,
-  retyping each such instance to a wrapper whose specify block carries its own delays, so no arc
-  is folded (decision `r33-q15`,
+  The 20 twinless `COND ~A` / `COND ~B` arcs on `XOR2xp5` / `XNOR2xp5` and the 8,018 conditional
+  delays beside a bare twin are resolved at the flow level (#417):
+  `verification/sdf_cond_wrapper.py` derives the netlist and SDF that klt annotates, retyping
+  each such instance to a wrapper whose specify block carries its own delays, a bare entry beside
+  `COND` entries as an `ifnone` path, so no arc is folded (decision `r33-q15`,
   [`klayout-tools#9513`](https://github.com/2AMLogic/klayout-tools/issues/9513), rejected that)
   and the refusal a future klt adds under that decision does not fire. Icarus 13.0 discards every
-  `COND` entry it parses ([klayout-tools#9917](https://github.com/2AMLogic/klayout-tools/issues/9917)),
-  so the 8,018 dropped non-zero conditional delays on arcs that keep an
-  unconditional twin are still represented only by that twin; carrying them needs the same step
-  to handle a cell that mixes bare and conditional arcs. Once this repository pins a klt release
-  containing the interconnect fix, re-run the harness and repeat the
+  `COND` entry it parses ([klayout-tools#9917](https://github.com/2AMLogic/klayout-tools/issues/9917));
+  the wrappers carry each state's own delay to it, measured entry by entry beside the bare
+  model ([`verification/README.md`](verification/README.md)). Once this repository pins a klt
+  release containing the interconnect fix, re-run the harness and repeat the
   [per-class accounting](verification/README.md) before citing `7.digital` (a nominal pass that
   still omits non-zero delays is not citable evidence).
 - **Deck-clean power grid on the slice (#66).** Its recorded blocker (#64's baseline) now exists on

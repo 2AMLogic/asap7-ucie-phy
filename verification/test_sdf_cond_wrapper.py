@@ -3,17 +3,21 @@
 
 A small SDF and netlist stand in for the routed ones: two XOR instances (one under an escaped
 hierarchical name) whose every arc is COND-wrapped, a three-input cell with a twinless COND arc
-beside bare arcs (a TIMINGCHECK on an unwrapped cell survives), and an OAI whose dropped COND arc has a bare twin. Checks which
+beside bare arcs, an OAI whose COND arc keeps its bare twin (the bare entry becomes an ifnone
+path), and a bare-only buffer that is left alone (its TIMINGCHECK survives). Checks which
 instances are wrapped, the wrapper text against the SDF's own typ values, the derived netlist and
 SDF (what moves, what stays, byte for byte outside the moves), the side file's reconciliation
-through sdf_account.py, the record and its --check contract, the condition evaluator, and a
-refusal for every entry shape the script must not carry."""
+through sdf_account.py, the record and its --check contract, the condition evaluator and the
+SDF's own entry selection per input state, and a refusal for every entry shape the script must
+not carry."""
 import importlib.util
 import json
 import pathlib
 import subprocess
 import sys
 import tempfile
+import types
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -100,35 +104,47 @@ XOR_ENTRIES = "\n".join([
     cond("A", "B", "Y", "0.012473:0.015044:0.017615", "0.012765:0.015615:0.018465")])
 X3_ENTRIES = "\n".join([
     cond("~B&C", "A", "Y", "0.010000:0.011000:0.012000", "0.013000:0.014000:0.015000"),
-    cond("B|C", "A", "Y", "0.020000:0.021000:0.022000", "0.023000:0.024000:0.025000"),
+        cond("B|~C", "A", "Y", "0.020000:0.021000:0.022000", "0.023000:0.024000:0.025000"),
     plain("B", "Y", "0.001000:0.002000:0.003000", "0.004000:0.005000:0.006000"),
     plain("C", "Y", "0.007000:0.008000:0.009000", "0.010000:0.011000:0.012000")])
 OAI_ENTRIES = "\n".join([
     plain("A1", "Y", "0.019947:0.022062:0.024177", "0.018429:0.019881:0.021334"),
+    plain("A2", "Y", "0.029960:0.033537:0.037115", "0.025869:0.028505:0.031141"),
     plain("B", "Y", "0.012698:0.014294:0.015890", "0.015891:0.017514:0.019136"),
     cond("(~A1 & A2)", "B", "Y", "0.012235:0.013824:0.015414", "0.014856:0.016461:0.018067")])
 TCHK = "\n  (TIMINGCHECK\n    (SETUP A C (0.001:0.002:0.003))\n  )"
+BUF_TCHK = "\n  (TIMINGCHECK\n    (WIDTH Y (0.001:0.002:0.003))\n  )"
+BUF_ENTRIES = plain("A", "Y", "0.003000:0.004000:0.005000", "0.006000:0.007000:0.008000")
 
-SDF = sdf(cell("OAI21xp33_ASAP7_75t_R", "u1", OAI_ENTRIES, TCHK), cell("XOR2xp5_ASAP7_75t_R", "u2", XOR_ENTRIES),
-          cell("XOR2xp5_ASAP7_75t_R", "u_cdc\\/_2711_", XOR_ENTRIES), cell("X3", "u5", X3_ENTRIES))
+SDF = sdf(cell("OAI21xp33_ASAP7_75t_R", "u1", OAI_ENTRIES), cell("XOR2xp5_ASAP7_75t_R", "u2", XOR_ENTRIES),
+          cell("XOR2xp5_ASAP7_75t_R", "u_cdc\\/_2711_", XOR_ENTRIES), cell("X3", "u5", X3_ENTRIES),
+          cell("BUFx3_ASAP7_75t_R", "u3", BUF_ENTRIES, BUF_TCHK))
 NETLIST = """module slice (a, b, y);
   input a, b;
   output y;
-  wire n1, n2, n3;
+  wire n1, n2, n3, n4;
+
   OAI21xp33_ASAP7_75t_R u1 (.A1(n2), .A2(a), .B(n1), .Y(y));
   XOR2xp5_ASAP7_75t_R u2 (.A(a), .B(b), .Y(n1));
   XOR2xp5_ASAP7_75t_R \\u_cdc/_2711_  (.A(a),
     .B(b),
     .Y(n2));
-  X3 u5 (.A(a), .B(b), .C(a), .Y(n3));
+    X3 u5 (.A(a), .B(b), .C(a), .Y(n3));
+  BUFx3_ASAP7_75t_R u3 (.A(n3), .Y(n4));
 endmodule
 """
 
 text, netlist, wrapped, scale = w.bake(write(SDF), write(NETLIST, "slice.v"))
 expect("timescale carried", scale, "1ns")
-expect("the instances wrapped, in netlist order", [c.instance for c in wrapped], ["u2", "u_cdc/_2711_", "u5"])
-expect("the twinned OAI is left alone", any(c.instance == "u1" for c in wrapped), False)
-expect("twinless inventory", [len(c.twinless) for c in wrapped], [2, 2, 2])
+expect("the instances wrapped, in netlist order", [c.instance for c in wrapped], ["u1", "u2", "u_cdc/_2711_", "u5"])
+expect("the bare-only buffer is left alone", any(c.instance == "u3" for c in wrapped), False)
+expect("twinless inventory", [len(c.twinless) for c in wrapped], [0, 2, 2, 2])
+expect("mixed-arc inventory", [len(c.mixed) for c in wrapped], [1, 0, 0, 0])
+for c in wrapped:
+    per_arc = {}
+    for e in c.entries:
+        per_arc[e.arc] = per_arc.get(e.arc, 0) + e.states
+    expect(f"{c.wrapper}: every arc is selected exactly once per input state", set(per_arc.values()), {2 ** len(c.ins)})
 
 wrappers = {c.wrapper: w.wrapper_module(c) for c in wrapped}
 expect("wrapper for u2", wrappers["sdfwrap_u2"], """`timescale 1ns/1ps
@@ -147,17 +163,34 @@ endmodule
 """)
 x3 = wrappers["sdfwrap_u5"]
 expect("wrapper for u5 carries bare and conditional paths", [l.strip() for l in x3.splitlines() if " => " in l], [
-    "if (~B & C) (A => Y) = (0.011000, 0.014000);", "if (B | C) (A => Y) = (0.021000, 0.024000);",
+        "if (~B & C) (A => Y) = (0.011000, 0.014000);", "if (B | ~C) (A => Y) = (0.021000, 0.024000);",
     "(B => Y) = (0.002000, 0.005000);", "(C => Y) = (0.008000, 0.011000);"])
+expect("the OAI's bare twin becomes an ifnone path beside its COND path", wrappers["sdfwrap_u1"], """`timescale 1ns/1ps
+module sdfwrap_u1 (A1, A2, B, Y);
+	input A1;
+	input A2;
+	input B;
+	output Y;
+	OAI21xp33_ASAP7_75t_R inner (.A1(A1), .A2(A2), .B(B), .Y(Y));
+	specify
+		(A1 => Y) = (0.022062, 0.019881);
+		(A2 => Y) = (0.033537, 0.028505);
+		ifnone (B => Y) = (0.014294, 0.017514);
+		if ((~A1 & A2)) (B => Y) = (0.013824, 0.016461);
+	endspecify
+endmodule
+""")
 expect("u5's port order follows the netlist", "module sdfwrap_u5 (A, B, C, Y);" in x3, True)
 expect("escaped name becomes a plain wrapper name", ("sdfwrap_u_cdc__2711_" in wrappers, "module sdfwrap_u_cdc__2711_ (A, B, Y);" in wrappers["sdfwrap_u_cdc__2711_"]), (True, True))
 
 derived_v = w.derive_netlist(netlist, wrapped)
 expect("instances retyped in place", [l in derived_v for l in (
-    "  sdfwrap_u2 u2 (.A(a), .B(b), .Y(n1));", "  sdfwrap_u_cdc__2711_ \\u_cdc/_2711_  (.A(a),", "  sdfwrap_u5 u5 (.A(a), .B(b), .C(a), .Y(n3));")],
-    [True, True, True])
-expect("the untouched instance is byte-identical", "  OAI21xp33_ASAP7_75t_R u1 (.A1(n2), .A2(a), .B(n1), .Y(y));" in derived_v, True)
-expect("wrappers follow the last endmodule", derived_v.endswith("endmodule\n\n" + "\n".join(wrappers[n] for n in ("sdfwrap_u2", "sdfwrap_u_cdc__2711_", "sdfwrap_u5")) + "\n"), True)
+    "  sdfwrap_u1 u1 (.A1(n2), .A2(a), .B(n1), .Y(y));", "  sdfwrap_u2 u2 (.A(a), .B(b), .Y(n1));",
+    "  sdfwrap_u_cdc__2711_ \\u_cdc/_2711_  (.A(a),", "  sdfwrap_u5 u5 (.A(a), .B(b), .C(a), .Y(n3));")],
+    [True, True, True, True])
+expect("the untouched instance is byte-identical", "  BUFx3_ASAP7_75t_R u3 (.A(n3), .Y(n4));" in derived_v, True)
+order = ("sdfwrap_u1", "sdfwrap_u2", "sdfwrap_u_cdc__2711_", "sdfwrap_u5")
+expect("wrappers follow the last endmodule", derived_v.endswith("endmodule\n\n" + "\n".join(wrappers[n] for n in order) + "\n"), True)
 restored = derived_v
 for c in wrapped:
     restored = restored.replace(wrappers[c.wrapper], "")
@@ -167,8 +200,9 @@ expect("outside the moves the netlist is byte-identical", restored.rstrip(), net
 derived_sdf, baked = w.derive_sdf(text, wrapped)
 for needle, want in (("(INSTANCE u2)", False), ("(INSTANCE u_cdc\\/_2711_)", False), ("(CELLTYPE \"XOR2xp5_ASAP7_75t_R\")", False),
                      ("(INTERCONNECT u2/Y u1/B", True), ("(INTERCONNECT u_cdc\\/_2711_.Y u1/A1", True),
-                     ("(INSTANCE u5)", False), ("(SETUP A C (0.001:0.002:0.003))", True), ("(IOPATH C Y", False), ("if (", False),
-                     ("(INSTANCE u1)", True), (OAI_ENTRIES, True)):
+                                          ("(INSTANCE u5)", False), ("(WIDTH Y (0.001:0.002:0.003))", True), ("(IOPATH C Y", False),
+                     ("(INSTANCE u1)", False), ("ifnone", False), (OAI_ENTRIES, False),
+                     ("(INSTANCE u3)", True), (BUF_ENTRIES, True)):
     expect(f"derived SDF carries {needle!r}: {want}", (needle in derived_sdf), want)
 expect("u5's emptied CELL is gone, no CELL of the wrapped X3 remains", 'CELLTYPE "X3"' in derived_sdf, False)
 expect("derived SDF is balanced", derived_sdf.count("("), derived_sdf.count(")"))
@@ -182,7 +216,7 @@ expect("the derived SDF's entries are the original's own", all(k in orig and ori
 r = acc.account(write(SDF, "o.sdf"), write(derived_sdf, "d.sdf"), [write(derived_sdf, "d1.sdf")], None, write(baked, "b.sdf"))
 expect("the account reconciles original = derived + baked", (r["rename_is_pure_rewrite"], r["original_entries"], r["chain_entries"],
                                                             r["baked_entries"], r["delay_mismatches"], r["unclassified_entries"]),
-       (True, 17, 5, 12, 0, 0))
+              (True, 19, 3, 16, 0, 0))
 expect("no arc is left without an applied delay", r["arcs_without_simulator_applied_delay"]["arcs"], 0)
 r = acc.account(write(SDF, "o.sdf"), write(derived_sdf, "d.sdf"), [write(derived_sdf, "d1.sdf")])
 expect("without the side file the account refuses the removal", r["rename_is_pure_rewrite"], False)
@@ -190,14 +224,19 @@ expect("without the side file the account refuses the removal", r["rename_is_pur
 record = w.build_record(write(SDF), write(NETLIST, "slice.v"))
 s = record["summary"]
 expect("record summary", (s["instances"], s["entries_moved"], s["cond_entries_moved"], s["bare_entries_moved"], s["twinless_entries"], s["twinless_arcs"]),
-       (3, 12, 10, 2, 6, ["X3 A->Y", "XOR2xp5_ASAP7_75t_R A->Y", "XOR2xp5_ASAP7_75t_R B->Y"]))
+              (4, 16, 11, 5, 6, ["X3 A->Y", "XOR2xp5_ASAP7_75t_R A->Y", "XOR2xp5_ASAP7_75t_R B->Y"]))
+expect("record summary counts the mixed arcs and their defaults", (s["mixed_entries"], s["mixed_arcs"], s["defaults_moved"]),
+        (1, ["OAI21xp33_ASAP7_75t_R B->Y"], 1))
 expect("record instances", [(i["instance"], i["sdf_instance"], i["verilog_instance"], i["wrapper"], i["ports"]) for i in record["instances"]],
-       [("u2", "u2", "u2", "sdfwrap_u2", ["A", "B", "Y"]),
-        ("u_cdc/_2711_", "u_cdc\\/_2711_", "\\u_cdc/_2711_", "sdfwrap_u_cdc__2711_", ["A", "B", "Y"]),
+              [("u1", "u1", "u1", "sdfwrap_u1", ["A1", "A2", "B", "Y"]),
+        ("u2", "u2", "u2", "sdfwrap_u2", ["A", "B", "Y"]),
+         ("u_cdc/_2711_", "u_cdc\\/_2711_", "\\u_cdc/_2711_", "sdfwrap_u_cdc__2711_", ["A", "B", "Y"]),
         ("u5", "u5", "u5", "sdfwrap_u5", ["A", "B", "C", "Y"])])
-expect("a condition spanning several tokens is read whole", (record["instances"][2]["entries"][0]["cond"], record["instances"][2]["entries"][1]["cond"]), ("~B&C", "B|C"))
-expect("record entries carry the SDF's own spelling of typ", record["instances"][0]["entries"][0],
-       {"cond": "~B", "from": "A", "to": "Y", "typ_ns": ["0.023841", "0.022389"]})
+expect("a condition spanning several tokens is read whole", (record["instances"][3]["entries"][0]["cond"], record["instances"][3]["entries"][1]["cond"]), ("~B&C", "B|~C"))
+expect("record entries carry the SDF's own spelling of typ and their selected states", record["instances"][1]["entries"][0],
+       {"cond": "~B", "from": "A", "to": "Y", "typ_ns": ["0.023841", "0.022389"], "states": 2})
+expect("the default of a mixed arc counts the states no condition selects", [(e["cond"], e["states"]) for e in record["instances"][0]["entries"]],
+       [(None, 8), (None, 8), (None, 6), ("(~A1 & A2)", 2)])
 expect("record binds its sources", sorted(record["source"]), ["netlist", "sdf"])
 rec = TMP / "rec.json"
 rec.write_text(json.dumps(record) + "\n")
@@ -219,7 +258,17 @@ expect("!A", [v("!A", {"A": a}) for a in (0, 1)], [1, 0])
 expect("A==1'b0", [v("A==1'b0", {"A": a}) for a in (0, 1)], [1, 0])
 expect("A&&B || A!=1'b1", [v("A&&B || A!=1'b1", {"A": a, "B": b}) for a in (0, 1) for b in (0, 1)], [1, 1, 0, 1])
 expect("~A&B|C binds like ((~A)&B)|C", [v("~A&B|C", {"A": a, "B": b, "C": c}) for a in (0, 1) for b in (0, 1) for c in (0, 1)],
-       [int(((1 - a) & b) | c) for a in (0, 1) for b in (0, 1) for c in (0, 1)])
+              [int(((1 - a) & b) | c) for a in (0, 1) for b in (0, 1) for c in (0, 1)])
+expect("bitwise OR binds before logical AND", v("A && B | C", {"A": 0, "B": 0, "C": 1}), 0)
+expect("parentheses override bitwise OR precedence", v("(A && B) | C", {"A": 0, "B": 0, "C": 1}), 1)
+expect("bitwise AND binds before XOR", v("A ^ B & C", {"A": 1, "B": 1, "C": 0}), 1)
+expect("bitwise XOR binds before OR", v("A | B ^ C", {"A": 1, "B": 1, "C": 1}), 1)
+expect("equality binds before bitwise AND", v("A & B == C", {"A": 0, "B": 0, "C": 0}), 0)
+E = lambda cond: types.SimpleNamespace(cond=cond)
+arc = [E(None), E("~A1 & A2")]
+expect("the SDF selects the entry whose condition holds, else the bare one",
+       [[e.cond for e in w.selected(arc, st)] for st in ({"A1": 0, "A2": 1}, {"A1": 1, "A2": 1}, {"A1": 1, "A2": 0}, {"A1": 0, "A2": 0})],
+       [["~A1 & A2"], [None], [None], [None]])
 expect("~CLK&~D&SETN", [w.verilog_cond(c) for c in ("(~A1 & A2)", "~CLK&~D&SETN", "!(A) && B")], ["(~A1 & A2)", "~CLK & ~D & SETN", "!(A) && B"])
 
 X = "XOR2xp5_ASAP7_75t_R"
@@ -243,9 +292,21 @@ refuses("an INCREMENT section on a wrapped cell", sdf(cell(X, "u2", XOR_ENTRIES,
 refuses("an unreadable condition", sdf(cell(X, "u2", cond("~(A)>B", "A", "Y", "1:2:3", "4:5:6"))), NETLIST, "unreadable token")
 refuses("an unbalanced condition", sdf(cell(X, "u2", cond("~(B", "A", "Y", "1:2:3", "4:5:6"))), NETLIST, "unbalanced")
 refuses("a condition naming a port the wrapper would not have", sdf(cell(X, "u2", cond("~D", "A", "Y", "1:2:3", "4:5:6"))), NETLIST, "names 'D'")
-refuses("a bare and a COND entry on one arc of a wrapped instance",
-        sdf(cell(X, "u2", plain("A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~B", "A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~B", "B", "Y", "1:2:3", "4:5:6"))),
-        NETLIST, "mixes a bare IOPATH with COND entries")
+refuses("two conditions that hold together on one arc",
+         sdf(cell(X, "u2", cond("~B", "A", "Y", "1:2:3", "4:5:6") + "\n" + cond("B|~B", "A", "Y", "1:2:3", "4:5:6")
+                       + "\n" + cond("~A", "B", "Y", "1:2:3", "4:5:6"))), NETLIST, "hold together")
+refuses("an uncovered input state on a declared arc",
+        sdf(cell(X, "u2", XOR_ENTRIES.replace(cond("B", "A", "Y", "0.015514:0.016264:0.017014",
+                                                   "0.011460:0.012147:0.012834"), ""))), NETLIST, "selects no delay entry")
+refuses("a default that no input state selects",
+         sdf(cell(X, "u2", plain("A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~B", "A", "Y", "1:2:3", "4:5:6")
+                       + "\n" + cond("B", "A", "Y", "1:2:3", "4:5:6") + "\n" + plain("B", "Y", "1:2:3", "4:5:6"))),
+         NETLIST, "selected by no input state")
+refuses("a condition that never holds",
+         sdf(cell(X, "u2", plain("A", "Y", "1:2:3", "4:5:6") + "\n" + cond("B&~B", "A", "Y", "1:2:3", "4:5:6")
+                       + "\n" + plain("B", "Y", "1:2:3", "4:5:6"))), NETLIST, "selected by no input state")
+refuses("a condition naming the arc's own source",
+         sdf(cell(X, "u2", cond("~A", "A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~B", "B", "Y", "1:2:3", "4:5:6"))), NETLIST, "the arc's own port")
 refuses("a repeated condition on one arc", sdf(cell(X, "u2", cond("~B", "A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~B", "A", "Y", "1:2:3", "4:5:6"))),
         NETLIST, "repeats a condition")
 refuses("two bare entries on one arc", sdf(cell(X, "u2", plain("A", "Y", "1:2:3", "4:5:6") + "\n" + plain("A", "Y", "1:2:3", "4:5:6") + "\n" + cond("~B", "B", "Y", "1:2:3", "4:5:6"))),
@@ -256,12 +317,12 @@ refuses("a timescale the wrappers do not assume", sdf(cell(X, "u2", XOR_ENTRIES)
 refuses("an instance the netlist does not have", sdf(cell(X, "u9", XOR_ENTRIES)), NETLIST, "found 0")
 refuses("an instance the netlist has twice", sdf(cell(X, "u2", XOR_ENTRIES)), NETLIST + NETLIST.replace("module slice", "module slice2"), "found 2")
 refuses("a netlist port without an arc", sdf(cell(X, "u2", XOR_ENTRIES)), NETLIST.replace(".Y(n1));", ".Y(n1), .Q(n3));"), "connects")
-refuses("a wrapper name already in the netlist", sdf(cell(X, "u2", XOR_ENTRIES)), NETLIST.replace("wire n1, n2, n3;", "wire n1, n2, n3, sdfwrap_u2;"),
+refuses("a wrapper name already in the netlist", sdf(cell(X, "u2", XOR_ENTRIES)), NETLIST.replace("wire n1, n2, n3, n4;", "wire n1, n2, n3, n4, sdfwrap_u2;"),
         "already appears")
 refuses("a twinless arc on the top-level cell",
         '(DELAYFILE\n (SDFVERSION "3.0")\n (TIMESCALE 1ns)\n (CELL\n  (CELLTYPE "slice")\n  (DELAY\n   (ABSOLUTE\n'
         + cond("~B", "A", "Y", "1:2:3", "4:5:6") + "\n   )\n  )\n )\n)\n", NETLIST, "top-level CELL")
-refuses("nothing to wrap", sdf(cell("OAI21xp33_ASAP7_75t_R", "u1", OAI_ENTRIES, TCHK)), NETLIST, "nothing to wrap")
+refuses("nothing to wrap", sdf(cell("BUFx3_ASAP7_75t_R", "u3", BUF_ENTRIES, TCHK)), NETLIST, "nothing to wrap")
 refuses("an unbalanced SDF", SDF[:-2], NETLIST, "unbalanced")
 
 cli = [sys.executable, "-I", str(HERE / "sdf_cond_wrapper.py")]
