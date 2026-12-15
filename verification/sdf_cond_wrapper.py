@@ -47,6 +47,7 @@ import argparse
 import hashlib
 import itertools
 import json
+import operator
 import pathlib
 import re
 import subprocess
@@ -69,6 +70,19 @@ BIT_SELECT = re.compile(r"\[[^\]]*\]")
 VALUE = re.compile(r"^(-?\d+(?:\.\d+)?)(?::(-?\d+(?:\.\d+)?):(-?\d+(?:\.\d+)?))?$")
 WRAPPER_PREFIX = "sdfwrap_"
 COND_TOKEN = re.compile(r"\s*(1'[bB][01]|[A-Za-z_][A-Za-z0-9_]*|===|!==|==|!=|&&|\|\||[~!&|^()])")
+# Verilog binary precedence, lowest to highest. For one-bit 0/1 operands,
+# logical and bitwise AND/OR have the same truth tables but different precedence.
+COND_BINARY = {
+    "||": (1, operator.or_),
+    "&&": (2, operator.and_),
+    "|": (3, operator.or_),
+    "^": (4, operator.xor),
+    "&": (5, operator.and_),
+    "==": (6, operator.eq),
+    "!=": (6, operator.ne),
+    "===": (6, operator.eq),
+    "!==": (6, operator.ne),
+}
 SETTLE_NS = 1000
 TOLERANCE_PS = 1
 
@@ -167,17 +181,17 @@ def cond_tokens(cond):
 
 
 def eval_cond(cond, values):
-    """Evaluate a condition over {port: 0/1}: `|`/`||` over `&`/`&&` over unary `~`/`!` over
-    atoms, an atom optionally compared with `==`, `!=`, `===` or `!==`."""
+    """Evaluate the emitted Verilog condition over {port: 0/1}."""
     toks = cond_tokens(cond)
-    pos = [0]
+    pos = 0
 
     def peek():
-        return toks[pos[0]] if pos[0] < len(toks) else None
+        return toks[pos] if pos < len(toks) else None
 
     def take():
-        tok = toks[pos[0]]
-        pos[0] += 1
+        nonlocal pos
+        tok = toks[pos]
+        pos += 1
         return tok
 
     def atom_value(tok):
@@ -187,19 +201,17 @@ def eval_cond(cond, values):
             return values[tok]
         raise Refusal(f"condition {cond!r} names {tok!r}, which is not a 1-bit arc port")
 
-    def parse_or():
-        v = parse_and()
-        while peek() in ("|", "||"):
+    def parse_binary(min_precedence=1):
+        left = parse_unary()
+        while (binary := COND_BINARY.get(peek())) is not None:
+            precedence, apply = binary
+            if precedence < min_precedence:
+                break
             take()
-            v = parse_and() | v
-        return v
-
-    def parse_and():
-        v = parse_unary()
-        while peek() in ("&", "&&"):
-            take()
-            v = parse_unary() & v
-        return v
+            # Only tighter operators bind on the right. Equal precedence groups to the left.
+            right = parse_binary(precedence + 1)
+            left = int(apply(left, right))
+        return left
 
     def parse_unary():
         tok = peek()
@@ -208,23 +220,18 @@ def eval_cond(cond, values):
             return 1 - parse_unary()
         if tok == "(":
             take()
-            v = parse_or()
-            if take() != ")":
+            v = parse_binary()
+            if peek() != ")":
                 raise Refusal(f"condition {cond!r} has an unbalanced parenthesis")
+            take()
             return v
         if tok in (None, ")"):
             raise Refusal(f"condition {cond!r} has an unbalanced parenthesis")
-        v = atom_value(take())
-        if peek() in ("==", "!=", "===", "!=="):
-            op = take()
-            r = atom_value(take())
-            same = int(v == r)
-            return same if op in ("==", "===") else 1 - same
-        return v
+        return atom_value(take())
 
-    v = parse_or()
-    if pos[0] != len(toks):
-        raise Refusal(f"condition {cond!r} has trailing tokens {toks[pos[0]:]!r}")
+    v = parse_binary()
+    if pos != len(toks):
+        raise Refusal(f"condition {cond!r} has trailing tokens {toks[pos:]!r}")
     return v
 
 

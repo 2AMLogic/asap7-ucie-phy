@@ -259,6 +259,11 @@ expect("A==1'b0", [v("A==1'b0", {"A": a}) for a in (0, 1)], [1, 0])
 expect("A&&B || A!=1'b1", [v("A&&B || A!=1'b1", {"A": a, "B": b}) for a in (0, 1) for b in (0, 1)], [1, 1, 0, 1])
 expect("~A&B|C binds like ((~A)&B)|C", [v("~A&B|C", {"A": a, "B": b, "C": c}) for a in (0, 1) for b in (0, 1) for c in (0, 1)],
               [int(((1 - a) & b) | c) for a in (0, 1) for b in (0, 1) for c in (0, 1)])
+expect("bitwise OR binds before logical AND", v("A && B | C", {"A": 0, "B": 0, "C": 1}), 0)
+expect("parentheses override bitwise OR precedence", v("(A && B) | C", {"A": 0, "B": 0, "C": 1}), 1)
+expect("bitwise AND binds before XOR", v("A ^ B & C", {"A": 1, "B": 1, "C": 0}), 1)
+expect("bitwise XOR binds before OR", v("A | B ^ C", {"A": 1, "B": 1, "C": 1}), 1)
+expect("equality binds before bitwise AND", v("A & B == C", {"A": 0, "B": 0, "C": 0}), 0)
 E = lambda cond: types.SimpleNamespace(cond=cond)
 arc = [E(None), E("~A1 & A2")]
 expect("the SDF selects the entry whose condition holds, else the bare one",

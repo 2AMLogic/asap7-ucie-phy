@@ -19,6 +19,7 @@ A -> Y delay at B = 0 and at B = 1 off the transcript:
      state of the other input -- which is why a bare IOPATH beside COND entries cannot be written
      as a plain specify path beside `if` paths.
   7. An `ifnone` path applies exactly where no `if` path on its arc does, and nowhere else.
+  8. Mixed logical and bitwise conditions select the same delay in the checker and Icarus.
 
 Exit 0 iff every fact holds; 2 when iverilog is not the pinned tool-versions.txt one, so nothing
 is ever skipped into a pass."""
@@ -224,6 +225,35 @@ with tempfile.TemporaryDirectory(prefix="icarus-cond-") as tmp:
     got, _ = run(work, {"m.v": MODEL % IFNONE}, "")
     expect("7  an ifnone path applies only where no if path does",
            got, {"B0 rise": 24, "B0 fall": 22, "B1 fall": 20, "B1 rise": 20})
+
+    (work / "models" / "x4.v").write_text("""`timescale 1ns/1ps
+module X4(input A, B, C, D, output Y);
+    assign Y = A ^ B ^ C ^ D;
+endmodule
+""")
+    (work / "slice.v").write_text("""module slice(input a, b, c, d, output y);
+  X4 u (.A(a), .B(b), .C(c), .D(d), .Y(y));
+endmodule
+""")
+    x4_paths = "(IOPATH A Y (0.050))\n" + "\n".join(f"(IOPATH {pin} Y (0.020))" for pin in "BCD")
+    x4_sdf = SDF.replace('"X2"', '"X4"')
+    (work / "slice.sdf").write_text(x4_sdf % (x4_paths + """
+(COND !(B && C | D) (IOPATH A Y (0.020)))
+(COND ~B & D (IOPATH A Y (0.010)))
+"""))
+    (work / "bake/bake.json").unlink()
+    cp = subprocess.run(measure_cmd, cwd=work, capture_output=True, text=True)
+    expect("8  overlapping conditions under Verilog precedence are refused",
+           (cp.returncode, "arc A->Y" in cp.stderr, "hold together" in cp.stderr, (work / "bake/bake.json").exists()),
+           (2, True, True, False))
+
+    (work / "slice.sdf").write_text(x4_sdf % (x4_paths + "\n(COND B && C | D (IOPATH A Y (0.010)))"))
+    cp = subprocess.run(measure_cmd, cwd=work, capture_output=True, text=True)
+    report = json.loads((work / "bake/bake.json").read_text())["simulator_check"]
+    rows = report["instances"][0]["entries"]
+    expect("8  each state selects the expected default or conditional delay",
+           (cp.returncode, report["observed"], report["mismatches"], rows[0]["measured_ps"], rows[-1]["measured_ps"]),
+           (0, 128, 0, {"rise": [50], "fall": [50]}, {"rise": [10], "fall": [10]}))
 
 for f in fails:
     print("FAIL", f, file=sys.stderr)
