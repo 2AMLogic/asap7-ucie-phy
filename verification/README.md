@@ -41,7 +41,11 @@ Lines 1679–1682 of `klt_sdf_safe.sdf` are zero-delay connections from
 `u_cdc\/_2366_.Y` to four loads on bit 3 of the internal `u_cdc/rbin` bus.
 With `(DIVIDER .)`, the SDF escapes the slash in each flat instance name. The
 internal-bus filter looks up that spelling in a pin map whose keys contain literal
-slashes. It drops 64 other entries and misses these four. [Upstream report](https://github.com/2AMLogic/klayout-tools/issues/9888)
+slashes. It drops 64 other entries and misses these four. The interconnect lookup
+fix merged upstream on 2026-12-13. This repository is waiting for a klt release
+containing the fix before updating its `0.10.0` pin.
+[Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/9888) ·
+[Merged fix](https://github.com/2AMLogic/klayout-tools/pull/9890).
 
 | Propagation delay entries | Count | With any non-zero delay |
 |---|---:|---:|
@@ -57,10 +61,30 @@ delay mismatches or unclassified entries. Of 13,676 non-zero cell delays, 8,045
 (58.83%) disappear before annotation. For example, lines 12343–12344 of the routed
 SDF give a conditional `A1 → Y` path a typical rise of 0.014731 ns and fall of
 0.013333 ns. Its unconditional path survives with different delays. Twenty of the
-omitted non-zero entries have no unconditional fallback. They are the inverted
-conditions on the `A → Y` and `B → Y` arcs of the XOR2xp5 and XNOR2xp5 cells.
+omitted non-zero entries have no unconditional fallback: the `COND ~A` / `COND ~B`
+entries on the `A → Y` and `B → Y` arcs of `XOR2xp5_ASAP7_75t_R` and
+`XNOR2xp5_ASAP7_75t_R`.
+
 Clearing the four interconnect diagnostics would still leave these state-dependent
-delays unrepresented. [Conditional delay handling](https://github.com/2AMLogic/klayout-tools/issues/9513) · [Signoff grading](https://github.com/2AMLogic/klayout-tools/issues/9512)
+delays unrepresented, and conditional cell delays are not waiting on an upstream
+tool fix. [`klayout-tools#9513`](https://github.com/2AMLogic/klayout-tools/issues/9513)
+closed completed on 2026-12-10 with decision `r33-q15`: `klt` refuses a run before
+build when a dropped `COND`-expression arc has no unconditional twin, and the
+fold-into-worst-case alternative was explicitly rejected. A future klt release will
+therefore refuse this SDF earlier rather than delivering the 8,045 dropped non-zero
+cell delays to the simulator; the 20 twinless `COND ~A` / `COND ~B` arcs are a
+design-side or flow-side problem (tracked in #417).
+
+At the `klt` version pinned in `.github/klt-version` (`0.10.0`, published
+2026-12-05 — the latest PyPI release as of 2026-12-13), `klt signoff` grades
+T1 item 7 on `environment.sdf.annotated: true` alone and does not read
+`environment.sdf.dropped`. A nominal pass that still omits non-zero cell delays
+would therefore grade `met` if cited; the judgement that such a run is not citable
+item 7 evidence is enforced here, not by the grader.
+[`klayout-tools#9512`](https://github.com/2AMLogic/klayout-tools/issues/9512)
+closed completed on 2026-12-08 with an opt-in `require_sdf_delay_complete` check,
+but no klt release past `v0.10.0` exists yet, so the grader limitation remains live
+at this repository's pin.
 
 The report also counts 690 unsupported `timingcheck` diagnostics. The routed SDF has
 691 `TIMINGCHECK` sections. The retained log contains 691 warning messages, one split
