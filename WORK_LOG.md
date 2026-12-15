@@ -7,6 +7,9 @@ triage role; entries are newest first.
 
 ### 2026-12-15
 
+- **PR #427**: docs: restate the r13 DRC pin-bump ownership as completed work
+- **PR #425**: fix(verification): carry twinless SDF COND arcs into timing wrappers for Icarus
+- **Issue #424** (closed): verification/drc/README.md still names closed #274 as the owner of the klt pin bump
 - **PR #418**: docs: track item 7 digital work and update upstream SDF status
 
 ### 2026-12-13
