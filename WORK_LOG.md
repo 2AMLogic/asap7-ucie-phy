@@ -5,8 +5,18 @@ triage role; entries are newest first.
 
 ## Entries
 
+### 2026-12-15
+
+- **PR #418**: docs: track item 7 digital work and update upstream SDF status
+
 ### 2026-12-13
 
+- **PR #422**: feat: route column supply grid, add cell taps, and close T1 item 11
+- **PR #421**: feat: close digital LVS match via 38-cell exclusion and P&R staging
+- **PR #420**: docs: attribute routed-slice LVS r21 residue to dropped port aliases
+- **PR #414**: chore(loom): resync installed Loom to v0.20.125
+- **Issue #27** (closed): T1 item 11 (power delivery): klt erc supply spec for the lane column plus PDN and power-connectivity evidence
+- **Issue #20** (closed): T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists
 - **PR #416**: test: record the 1 ns routed SDF annotation refusal
 - **PR #415**: fix: enclose drawn V1 cuts in M1 and re-route slice on klt 0.10.0
 - **Issue #274** (closed): T1 item 7 (digital): re-take the SDF-annotated run on the current routed slice, then bump the klt pin to the first release carrying klayout-tools#6075
