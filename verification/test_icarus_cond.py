@@ -13,7 +13,12 @@ A -> Y delay at B = 0 and at B = 1 off the transcript:
   3. A bare `(IOPATH A Y ...)` on the same cell applies its one value in both states of B.
   4. The cell's own conditional specify paths simulate state-dependently, with no SDF at all.
   5. A wrapper derived by sdf_cond_wrapper.py from an SDF like 1+2 delivers each state's own typ
-     value under the pinned simulator (its --measure leg, on the same synthetic model).
+     value under the pinned simulator (its --measure leg, on the same synthetic model), and a wrong
+     delay in the wrapper text is a mismatch, never an observation.
+  6. An unconditional path and `if` paths on one arc apply only the unconditional delay, in every
+     state of the other input -- which is why a bare IOPATH beside COND entries cannot be written
+     as a plain specify path beside `if` paths.
+  7. An `ifnone` path applies exactly where no `if` path on its arc does, and nowhere else.
 
 Exit 0 iff every fact holds; 2 when iverilog is not the pinned tool-versions.txt one, so nothing
 is ever skipped into a pass."""
@@ -156,10 +161,28 @@ with tempfile.TemporaryDirectory(prefix="icarus-cond-") as tmp:
     text, netlist, wrapped, _ = w.bake(str(work / "slice.sdf"), str(work / "slice.v"))
     report, bad = w.measure(wrapped, work / "models", work / "measure")
     expect("5  the derived wrapper delivers each state's own typ value",
-           [(e["cond"], e["from"], e["measured_ps"]) for e in report["instances"][0]["entries"]],
+           [(e.cond, e.src, row["measured_ps"]) for e, row in zip(wrapped[0].entries, report["instances"][0]["entries"])],
            [("~B", "A", {"rise": [24], "fall": [22]}), ("B", "A", {"rise": [16], "fall": [12]}),
             ("~A", "B", {"rise": [25], "fall": [22]}), ("A", "B", {"rise": [15], "fall": [16]})])
     expect("5  with every moved entry observed and no mismatch", (report["observed"], bad), (16, 0))
+
+    real = w.wrapper_module
+    w.wrapper_module = lambda c: real(c).replace("(~B) (A => Y) = (0.023841, 0.022389)", "(~B) (A => Y) = (0.030000, 0.022389)")
+    try:
+        report, bad = w.measure(wrapped, work / "models", work / "measure")
+    finally:
+        w.wrapper_module = real
+    expect("5  a wrong rise delay in the wrapper text is a mismatch on every flip that selects the entry",
+           (bad, report["instances"][0]["mismatches"], report["instances"][0]["entries"][0]["measured_ps"]), (2, 2, {"rise": [30], "fall": [22]}))
+
+    MIXED = "\t\t(A => Y) = (0.020000, 0.020000);\n\t\tif (~B)\n\t\t\t(A => Y) = (0.023841, 0.022389);\n"
+    got, _ = run(work, {"m.v": MODEL % MIXED}, "")
+    expect("6  an unconditional path beside an if path applies only its own delay",
+           got, {"B0 rise": 20, "B0 fall": 20, "B1 fall": 20, "B1 rise": 20})
+    IFNONE = "\t\tif (~B)\n\t\t\t(A => Y) = (0.023841, 0.022389);\n\t\tifnone (A => Y) = (0.020000, 0.020000);\n"
+    got, _ = run(work, {"m.v": MODEL % IFNONE}, "")
+    expect("7  an ifnone path applies only where no if path does",
+           got, {"B0 rise": 24, "B0 fall": 22, "B1 fall": 20, "B1 rise": 20})
 
 for f in fails:
     print("FAIL", f, file=sys.stderr)

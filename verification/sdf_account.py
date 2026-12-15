@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Account for every SDF delay entry across klt's normalization chain (issue #274; stdlib only).
 
-    python3 -I verification/sdf_account.py ORIGINAL.sdf RENAMED.sdf STAGE.sdf... [--deferred FILE] [--baked FILE]
+    python3 -I verification/sdf_account.py ORIGINAL.sdf RENAMED.sdf STAGE.sdf... [--deferred FILE] [--baked FILE] \
+                                                                               [--bake-record FILE]
 
 ORIGINAL is the committed SDF, RENAMED the chain's first intermediate (klt_sdf_renamed.sdf) and
 each STAGE a later cumulative intermediate, in chain order. Every stage file is the whole SDF as it
@@ -10,7 +11,10 @@ it; entries moved into the deferred file are reported as their own class, and an
 from the final stage without the deferred file to land in is `absent:` and fails the run. BAKED is
 the side file verification/sdf_cond_wrapper.py writes: the IOPATH entries it moved out of the SDF
 into per-instance specify blocks, verbatim; those are their own class and must be the original's
-own entries, with their numbers, absent from the whole chain. Entries are
+own entries, with their numbers, absent from the whole chain. BAKE_RECORD is that script's
+bake.json: its simulator_check then reads per baked entry -- observed on both edges, or
+unobservable because no input state propagates the arc through the pinned model -- and any
+other edge fails the run. Entries are
 matched on (celltype, instance, kind, from, to, condition) plus an occurrence ordinal, never on delay
 text, so a stage that rewrote a delay is reported as a mismatch rather than silently counted as a drop.
 Exit 0 iff every entry is classified and the chain reconciles (no delay mismatch, no entry a stage
@@ -220,7 +224,39 @@ def _original_instances(original, renamed, baked):
     return spelling
 
 
-def account(original, renamed, stages, deferred=None, baked=None):
+def baked_coverage(bake_idx, record_path):
+    """Simulator coverage per baked entry, read off the bake record's simulator_check, whose rows
+    stand in each instance's entry order."""
+    with open(record_path, encoding="utf-8") as fh:
+        record = json.load(fh)
+    check = record["simulator_check"]
+    derived = {i["wrapper"]: i for i in record["instances"]}
+    per = Counter((ct, inst.strip('"')) for ((ct, inst, _kind, _src, _dst, _cond), _n), _nums in bake_idx.items())
+    cov = {"entries": 0, "observed_both_edges": 0, "unobservable_both_edges": 0, "unverified_edges": 0,
+           "unmatched_instances": 0, "mismatches": check["mismatches"]}
+    measured = {}
+    for r in check["instances"]:
+        inst = derived.get(r["wrapper"])
+        if inst is None or (inst["celltype"], inst["sdf_instance"]) not in per:
+            cov["unmatched_instances"] += 1
+        else:
+            measured[(inst["celltype"], inst["sdf_instance"])] = r["entries"]
+    for key, count in per.items():
+        rows = measured.get(key)
+        if rows is None or len(rows) != count:
+            cov["unmatched_instances"] += 1
+            continue
+        for row in rows:
+            cov["entries"] += 1
+            seen = [edge for edge in ("rise", "fall") if row["measured_ps"][edge]]
+            blind = row.get("unobservable", [])
+            cov["observed_both_edges"] += len(seen) == 2
+            cov["unobservable_both_edges"] += len(blind) == 2
+            cov["unverified_edges"] += sum(edge not in seen and edge not in blind for edge in ("rise", "fall"))
+    return cov
+
+
+def account(original, renamed, stages, deferred=None, baked=None, bake_record=None):
     orig = load(original)
     base = load(renamed)
     stage_idx = [load(p) for p in stages]
@@ -307,6 +343,7 @@ def account(original, renamed, stages, deferred=None, baked=None):
                      "by_arc": {"%s %s->%s" % a: n for a, n in sorted(dead.items())}}
 
     return {
+        "baked_coverage": baked_coverage(bake_idx, bake_record) if bake_record and baked else None,
         "rename_is_pure_rewrite": spelling is not None,
         "original_entries": len(orig),
         "chain_entries": len(base),
@@ -366,6 +403,12 @@ def render(r):
             print(f"  {arc}: {n}")
     if r["deferred"]:
         print(f"deferred file: {r['deferred']['entries']} entries, non-zero-delay {r['deferred']['nonzero']}")
+    cov = r["baked_coverage"]
+    if cov:
+        print(f"baked entries by simulator coverage: {cov['observed_both_edges']} observed on both edges, "
+              f"{cov['unobservable_both_edges']} unobservable on both (no input state propagates the arc), "
+              f"{cov['unverified_edges']} unverified edge(s), {cov['unmatched_instances']} unmatched instance(s), "
+              f"{cov['mismatches']} mismatch(es)")
 
 
 def main(argv=None):
@@ -375,15 +418,18 @@ def main(argv=None):
     ap.add_argument("stages", nargs="+")
     ap.add_argument("--deferred")
     ap.add_argument("--baked")
+    ap.add_argument("--bake-record", help="the bake.json sdf_cond_wrapper.py wrote for --baked")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    r = account(a.original, a.renamed, a.stages, a.deferred, a.baked)
+    r = account(a.original, a.renamed, a.stages, a.deferred, a.baked, a.bake_record)
     if a.json:
         print(json.dumps(r, indent=2, sort_keys=True))
     else:
         render(r)
+    cov = r["baked_coverage"]
     ok = (r["rename_is_pure_rewrite"] and r["original_entries"] == r["chain_entries"] + r["baked_entries"]
-          and r["delay_mismatches"] == 0 and r["invented_entries"] == 0 and r["unclassified_entries"] == 0)
+          and r["delay_mismatches"] == 0 and r["invented_entries"] == 0 and r["unclassified_entries"] == 0
+          and (cov is None or (cov["unverified_edges"] == 0 and cov["unmatched_instances"] == 0 and cov["mismatches"] == 0)))
     return 0 if ok else 3
 
 

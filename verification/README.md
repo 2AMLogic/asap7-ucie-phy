@@ -31,11 +31,12 @@ Lint and synthesis checks from the issue:
 ### Post-route 16-lane loopback (T1 item 7, digital)
 
 On 2026-12-15, klt 0.10.0 and Icarus 13.0 ran the loopback on the routed netlist and
-1 ns SDF at `62047c5` with the pinned lambdapdk v0.2.17 cell models, through the timing
+1 ns SDF at `8c46617` with the pinned lambdapdk v0.2.17 cell models, through the timing
 wrappers described below. The SDF and model time units agree. Icarus reported
 `Could not find intermodpath!` four times, and klt exited 1 with an annotation
-refusal. The simulator log also records failures in all three loopback scenarios.
-Digital item 7 remains `unmet` / `no_evidence`.
+refusal. The simulator log also records the same failures in all three loopback
+scenarios as before the wrappers: `tx_ready is not the registered link_ready`, every
+received word one behind. Digital item 7 remains `unmet` / `no_evidence`.
 [Harness output](functional-verification-sdf.report.json)
 
 Lines 1678–1681 of `klt_sdf_safe.sdf` are zero-delay connections from
@@ -60,7 +61,10 @@ facts on a synthetic cell under the pinned simulator:
     python3 verification/test_icarus_cond.py
 
 The upstream record of this is
-[klayout-tools#9917](https://github.com/2AMLogic/klayout-tools/issues/9917).
+[klayout-tools#9917](https://github.com/2AMLogic/klayout-tools/issues/9917). The same
+bench measures two more facts the mixed-arc wrappers rest on: an unconditional specify
+path and `if` paths on one arc apply only the unconditional delay, and an `ifnone` path
+applies exactly where no `if` path on its arc does.
 
 **Timing wrappers.** klt drops the operator-conditioned `COND` entries before annotation
 (`iopath_cond_expression`, [klayout-tools#5296](https://github.com/2AMLogic/klayout-tools/issues/5296)).
@@ -76,16 +80,37 @@ a netlist and SDF in which that instance is a wrapper module — the same ports,
 inner instance of the library cell, and a `specify` block carrying the instance's own
 typ delays as `if` paths — and moves the instance's IOPATH entries out of the SDF. The
 committed `layout/slice_routed.v` and `slice_routed.sdf` stay the LVS reference and
-OpenSTA's output; only the copies klt annotates are derived. The harness
-([`functional_verification_sdf.sh`](functional_verification_sdf.sh)) runs the derivation
-with `--measure`, which also simulates every wrapper under the pinned Icarus against the
-pinned model, drives every input state, and compares each observed arc delay with the typ
-value of the entry whose condition held: 160 delays observed, 0 mismatches. Verilog rounds
-a path delay to its module's time precision, so the wrapper declares `1ns/1ps`, the
-harness's own precision, and a delay of 23.841 ps is observed as 24 ps (the library models
-declare `1ns/10ps`).
-[Bake record](functional-verification-sdf.bake.json), bound to both inputs by content
-hash; `python3 -I verification/sdf_cond_wrapper.py --check` exits 0 while it reproduces.
+OpenSTA's output; only the copies klt annotates are derived.
+
+**Mixed arcs.** 773 further instances of sixteen `AOI`, `OA`, `OAI` and `O2A1O1I` cell
+types carry an arc with a bare `IOPATH` beside operator-COND entries: 1,597 arcs and
+8,018 non-zero conditional entries. There klt keeps the bare entry and drops the others,
+so each arc ran at one default delay in every state. Icarus applies only the unconditional
+delay to a specify path that has both an unconditional and `if` delays, so the bare entry
+cannot stay a plain path beside the `if` paths. It is the SDF's default for the input
+states in which no condition holds, and the wrapper writes it as an `ifnone` path, which
+Icarus applies exactly there. Each state keeps its own entry's typ value; nothing is
+folded. Before writing anything, the derivation enumerates every wrapped instance's
+two-valued input space and refuses unless exactly one entry is selected per arc and
+state and every entry is selected somewhere.
+
+The harness ([`functional_verification_sdf.sh`](functional_verification_sdf.sh)) runs the
+derivation with `--measure`, which simulates each of the 783 wrappers under the pinned
+Icarus beside the bare cell, drives every input state and flips each input: 115,760
+flips, each checked for whether the pinned model's function lets it reach the output,
+and each output transition's delay against the typ value of the entry the SDF selects in
+that state. 37,560 transitions observed, 0 mismatches, 0 lost, 0 spurious. All 8,058
+conditional entries and the 1,135 bare entries of unconditional arcs are observed on both
+edges. The 1,597 defaults are not observable: their conditions cover exactly the states
+in which the cell's function sensitizes the arc, so in every state that selects the
+default no transition reaches the output, and no simulator could apply it with this
+model. The record marks both edges of each `unobservable`; it never counts them observed.
+Verilog rounds a path delay to its module's time precision, so the wrapper declares
+`1ns/1ps`, the harness's own precision, and a delay of 23.841 ps is observed as 24 ps
+(the library models declare `1ns/10ps`).
+[Bake record](functional-verification-sdf.bake.json), one compact JSON document bound to
+both inputs by content hash; `python3 -I verification/sdf_cond_wrapper.py --check` exits 0
+while it reproduces.
 
 | Propagation delay entries | Count | With any non-zero delay |
 |---|---:|---:|
@@ -93,18 +118,21 @@ hash; `python3 -I verification/sdf_cond_wrapper.py --check` exits 0 while it rep
 | Dropped internal bus interconnects (`zero_delay_internal_bus_net_interconnect`) | 64 | 0 |
 | Bus-port interconnects deferred to the second annotation file | 128 | 0 |
 | Interconnects retained in the safe SDF (includes the four diagnostics) | 6,050 | 0 |
-| Conditional cell paths dropped by `iopath_cond_expression` | 10,166 | **8,018** |
-| Conditional cell paths moved to wrapper specify blocks (`baked.sdf`) | 40 | **40** |
-| Cell paths retained in the safe SDF | 6,154 | 5,617 |
+| Conditional cell paths dropped by `iopath_cond_expression` (every one a `DFFASRHQNx1` reset or set arc) | 2,148 | 0 |
+| Cell paths moved to wrapper specify blocks (`baked.sdf`) | 10,790 | **10,790** |
+| Cell paths retained in the safe SDF | 3,422 | 2,885 |
 
-The stages reconcile all 23,178 entries — 23,138 on the chain and 40 in the side file —
-with zero delay mismatches or unclassified entries. Of 13,675 non-zero cell delays the
-simulator applies 5,657 (5,617 plain `IOPATH` entries and the 40 moved ones); 8,018
-(58.63%) are dropped before annotation on arcs that keep an unconditional twin, whose
-delay stands in for them. No arc is left without an applied non-zero delay. On the
-committed SDF without the wrappers the same account reads 20 entries with no
-unconditional twin on 4 arcs, 20 retained `COND` entries the simulator discards, and
-40 entries on those 4 arcs with no applied delay. At the `klt` version pinned in
+The stages reconcile all 23,178 entries — 12,388 on the chain and 10,790 in the side
+file — with zero delay mismatches, invented or unclassified entries. Of 13,675 non-zero
+cell delays every one now reaches the simulator as a specify path or an annotated
+`IOPATH` (`nonzero_applied` = `nonzero_total`; the `iopath_cond_expression` drop is down
+to 2,148 zero-delay entries, and no retained `COND` delay is left for Icarus to discard).
+12,078 of them are applied in some input state — 2,885 plain `IOPATH` entries and 9,193
+wrapper paths — and 1,597 are the defaults described above. No arc is left without an
+applied non-zero delay. On the committed SDF without the wrappers the same account reads
+20 entries with no unconditional twin on 4 arcs, 8,018 dropped entries beside a bare
+twin, 20 retained `COND` entries the simulator discards, and 40 entries on those 4 arcs
+with no applied delay. At the `klt` version pinned in
 `.github/klt-version` (`0.10.0`, published 2026-12-05 — the latest PyPI release as of
 2026-12-15), `klt signoff` grades T1 item 7 on `environment.sdf.annotated: true` alone
 and does not read `environment.sdf.dropped`. A nominal pass that still omits non-zero
@@ -131,5 +159,9 @@ python3 -I verification/sdf_account.py layout/slice_routed.sdf \
   "$run/klt_sdf_renamed.sdf" "$run/klt_sdf_cond_expression_dropped.sdf" \
   "$run/klt_sdf_bus_port_source_dropped.sdf" "$run/klt_sdf_internal_bus_net_dropped.sdf" \
   "$run/klt_sdf_safe.sdf" --deferred "$run/klt_sdf_deferred_bus_ports.sdf" \
-  --baked "$run/bake/baked.sdf"
+  --baked "$run/bake/baked.sdf" --bake-record "$run/bake/bake.json"
 ```
+
+The last line of that account is the per-entry coverage of the side file, read off the
+bake record's `simulator_check`: 9,193 entries observed on both edges, 1,597
+unobservable on both, and the run fails on any other edge.

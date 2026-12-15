@@ -9,6 +9,7 @@ beyond identifiers is reported rather than counted as a clean drop."""
 import contextlib
 import importlib.util
 import io
+import json
 import pathlib
 import sys
 import tempfile
@@ -173,6 +174,41 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("baked: applied counts the baked entries", (r["nonzero_applied"], r["nonzero_retained_cond_discarded_by_simulator"]), (3, 1))
     expect("baked: main() exits 0",
            main_quiet(paths[:5] + ["--deferred", str(t / "k" / "deferred.sdf"), "--baked", str(t / "k" / "baked.sdf")]), 0)
+    expect("without --bake-record no coverage is claimed", r["baked_coverage"], None)
+
+    # The bake record's simulator_check rows stand in each instance's entry order: here the baked
+    # XOR's two COND entries, the first observed on both edges and the second unobservable on both.
+    def bake_record(rows, mismatches=0, instances=('{"wrapper": "sdfwrap_u2", "instance": "u2", "sdf_instance": "u2", "celltype": "XOR"}',)):
+        record = t / "k" / "bake.json"
+        record.write_text(json.dumps({"instances": [json.loads(i) for i in instances],
+                                      "simulator_check": {"mismatches": mismatches,
+                                                          "instances": [{"wrapper": "sdfwrap_u2", "entries": rows}]}}))
+        return str(record)
+
+    seen = {"measured_ps": {"rise": [5], "fall": [4]}}
+    blind = {"measured_ps": {"rise": [], "fall": []}, "unobservable": ["rise", "fall"]}
+    rec = bake_record([seen, blind])
+    r = acc.account(paths[0], paths[1], paths[2:5], str(t / "k" / "deferred.sdf"), paths[5], rec)
+    expect("coverage: one entry observed, one unobservable, nothing unverified", r["baked_coverage"],
+           {"entries": 2, "observed_both_edges": 1, "unobservable_both_edges": 1, "unverified_edges": 0,
+            "unmatched_instances": 0, "mismatches": 0})
+    expect("coverage: main() exits 0 with the record",
+           main_quiet(paths[:5] + ["--deferred", str(t / "k" / "deferred.sdf"), "--baked", str(t / "k" / "baked.sdf"), "--bake-record", rec]), 0)
+    rec = bake_record([seen, {"measured_ps": {"rise": [3], "fall": []}}])
+    r = acc.account(paths[0], paths[1], paths[2:5], str(t / "k" / "deferred.sdf"), paths[5], rec)
+    expect("coverage: an edge neither measured nor unobservable is unverified", r["baked_coverage"]["unverified_edges"], 1)
+    expect("coverage: and fails the run",
+           main_quiet(paths[:5] + ["--deferred", str(t / "k" / "deferred.sdf"), "--baked", str(t / "k" / "baked.sdf"), "--bake-record", rec]), 3)
+    rec = bake_record([seen, blind], mismatches=2)
+    r = acc.account(paths[0], paths[1], paths[2:5], str(t / "k" / "deferred.sdf"), paths[5], rec)
+    expect("coverage: a recorded mismatch fails the run", r["baked_coverage"]["mismatches"], 2)
+    rec = bake_record([seen])
+    r = acc.account(paths[0], paths[1], paths[2:5], str(t / "k" / "deferred.sdf"), paths[5], rec)
+    expect("coverage: a record with fewer rows than baked entries is an unmatched instance", r["baked_coverage"]["unmatched_instances"], 1)
+    rec = bake_record([seen, blind], instances=())
+    r = acc.account(paths[0], paths[1], paths[2:5], str(t / "k" / "deferred.sdf"), paths[5], rec)
+    expect("coverage: a record that neither derives nor measures the baked instance is unmatched on both sides",
+           r["baked_coverage"]["unmatched_instances"], 2)
 
     r, _ = run_case(t, ORIGINAL, BAKED_CHAIN[0], BAKED_CHAIN[1:], DEFERRED, tag="m")
     expect("baked entries missing from both chain and side file are not a pure rewrite", r["rename_is_pure_rewrite"], False)
