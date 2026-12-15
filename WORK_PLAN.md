@@ -4,12 +4,12 @@ The Guide generates this backlog snapshot from GitHub labels. See the [roadmap](
 Edit only outside the markers.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-13T09:18:08Z (snapshot; compare against live labels)_
+_Generated: 2026-12-15T09:51:57Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#423**: chore(loom): resync installed Loom to v0.20.136 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -22,7 +22,6 @@ _None._
 `loom:important`; taken before unlabelled work.
 
 - **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(held)*
-- **#20**: T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7
 
 ## Ready
@@ -41,21 +40,22 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#20**: T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7
-- **#417**: Own the remaining T1 item 7 digital work and correct its upstream status
+- **#417**: Deliver delay-complete T1 item 7 digital SDF evidence
+- **#424**: verification/drc/README.md still names closed #274 as the owner of the klt pin bump
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#418**: docs: track item 7 digital work and update upstream SDF status
+_None._
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#414**: chore(loom): resync installed Loom to v0.20.125
+- **#423**: chore(loom): resync installed Loom to v0.20.136 *(held: champion merge-risk hold)*
+- **#425**: fix(verification): carry twinless SDF COND arcs into timing wrappers for Icarus
 
 ## Proposed
 
@@ -63,9 +63,9 @@ Issues carrying `loom:curated`.
 
 - **#3**: Track the gap to T1 (klayout-tools design-evidence-tiers.md) *(curated)*
 - **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(curated)* *(held)*
-- **#20**: T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists *(curated)*
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7 *(curated)*
-- **#417**: Own the remaining T1 item 7 digital work and correct its upstream status *(curated)*
+- **#417**: Deliver delay-complete T1 item 7 digital SDF evidence *(curated)*
+- **#424**: verification/drc/README.md still names closed #274 as the owner of the klt pin bump *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -79,14 +79,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 3 |
-| Held, no other bucket | 2 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
+| Held, no other bucket | 1 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 2 |
 | Curated | 5 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
