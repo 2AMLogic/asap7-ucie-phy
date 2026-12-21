@@ -83,6 +83,14 @@ run_check "sta/regen.py --check-input" \
 run_check "sta/test_check_input.py" \
     python3 -I sta/test_check_input.py
 
+# The post-route target-clock STA record (issue #436): it still matches the
+# request it was run from and the committed DEF and SPEF it times, by content
+# hash; its violating-endpoint lists agree with its counts and are untruncated;
+# the register census and the figures sta/README.md quotes from it hold.
+# stdlib-only python3.
+run_check "sta/test_target_record.py" \
+    python3 -I sta/test_target_record.py
+
 # Self-test of the SDF normalization-chain accounting tool behind the
 # drop-class counts quoted in verification/README.md (issue #274): class
 # counts, the non-zero-delay accounting, deferred entries, and fail-closed on

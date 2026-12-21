@@ -1,0 +1,15 @@
+{
+  "schema": "klt.sta.request/1",
+  "def": "../layout/slice_routed.def",
+  "hdl_toplevel": "slice",
+  "pdk": {"cell_library": "asap7sc7p5t_rvt", "corners": ["tt", "ss", "ff"]},
+  "spef": "../layout/slice_routed.spef",
+  "constraints": {
+    "clocks": [{"port": "clk", "period_ns": 0.25}, {"port": "rx_clk", "period_ns": 0.25}],
+    "clock_groups": [["clk"], ["rx_clk"]],
+    "clock_uncertainty_ns": {"setup_ns": 0.0125, "hold_ns": 0.005},
+    "clock_transition_ns": 0.02,
+    "report_path_stages": true,
+    "max_violating_endpoints": 2000
+  }
+}
