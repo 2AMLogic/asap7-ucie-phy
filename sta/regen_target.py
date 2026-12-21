@@ -4,17 +4,16 @@
 Post-route record at the spec section-2 target clock (issue #436): times the committed routed DEF
 (layout/slice_routed.def) with the committed post-route SPEF (layout/slice_routed.spef) at 0.25 ns
 over both clock domains, with the spec section-5 clock assumptions on the core clock, exactly as
-request sta/slice.sta.target.json states them. Needs `openroad` on PATH and `klt` (override with
-$KLT, e.g. 'uvx --from klayout-tools==0.10.0 klt'). The pinned lambdapdk archive (spec/asap7-bringup.md)
+request sta/slice.sta.target.json states them. Uses the record's klt version via `uvx` (override
+with $KLT). A measurement needs `openroad` on PATH. The pinned lambdapdk archive (spec/asap7-bringup.md)
 is staged into a scratch PDK root by sta/regen.py's own stage_pdk, so the merged per-corner Liberty is
 the one the pre-route record times against; pass --pdk-archive or it is downloaded to a scratch
 directory. Nothing from it is written into the repo.
 
 The 0.5 ns P&R sweep (slice.sta.routed.json and its reports) is not touched: it stays the comparison.
 
-    regen_target.py            overwrite the committed target record
     regen_target.py --report slice.sta.target.r2.report.json
-                               write a new appended record beside it; no committed report is touched
+                               write a new record beside the committed one; refuse an existing path
     regen_target.py --check [--report ...]
                                `klt sta --check`, cheap mode: re-hash the request's DEF and the staged
                                Liberty against the record's provenance, no OpenSTA run. Exit 0 if still
@@ -43,10 +42,9 @@ def _load_regen():
     return mod
 
 
-regen = _load_regen()
-
 REQUEST = HERE / "slice.sta.target.json"
 REPORT = HERE / "slice.sta.target.report.json"
+KLT_REINSTALL_SPEC = "klayout-tools==0.10.0"
 
 
 def main():
@@ -54,15 +52,23 @@ def main():
     ap.add_argument("--pdk-archive")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--rerun", action="store_true")
-    ap.add_argument("--report", default=None,
-                    help="report file name under sta/ (default: %s)" % REPORT.name)
+    ap.add_argument("--report", type=pathlib.Path,
+                    help=f"report path relative to sta/ or absolute (with --check, defaults to {REPORT.name})")
     args = ap.parse_args()
+    if args.rerun and not args.check:
+        ap.error("--rerun requires --check")
+    if not args.check and args.report is None:
+        ap.error("use --check to verify the committed record or --report to write a new one")
     report = HERE / (args.report or REPORT.name)
-    cmd = shlex.split(os.environ.get("KLT", "klt")) + ["sta", str(REQUEST), "--format", "json"]
+    if not args.check and os.path.lexists(report):
+        ap.error(f"report already exists: {report}")
+    klt = shlex.split(os.environ["KLT"]) if "KLT" in os.environ else ["uvx", "--from", KLT_REINSTALL_SPEC, "klt"]
+    cmd = klt + ["sta", str(REQUEST), "--format", "json"]
     if args.check:
         cmd += ["--check", str(report)]
         if args.rerun:
             cmd.append("--rerun")
+    regen = _load_regen()
     with tempfile.TemporaryDirectory(prefix="slice-sta-target-") as tmp:
         scratch = pathlib.Path(tmp)
         libs, others = regen.read_members(regen.L.fetch(scratch, args.pdk_archive))
@@ -72,7 +78,16 @@ def main():
         if not args.check:
             if not cp.stdout.strip():
                 sys.exit(f"klt sta exited {cp.returncode} with no report:\n{cp.stderr}")
-            report.write_text(json.dumps(json.loads(cp.stdout), indent=2, sort_keys=True) + "\n")
+            data = json.dumps(json.loads(cp.stdout), indent=2, sort_keys=True) + "\n"
+            # Publish the complete report atomically without replacing a destination
+            # that appeared while klt was running.
+            with tempfile.TemporaryDirectory(prefix=".slice-sta-target-", dir=report.parent) as output_dir:
+                staged = pathlib.Path(output_dir) / report.name
+                staged.write_text(data)
+                try:
+                    os.link(staged, report)
+                except FileExistsError:
+                    ap.error(f"report already exists: {report}")
             print(f"klt sta exit {cp.returncode}; wrote {report.name}")
             return cp.returncode
     out = cp.stdout.strip() or cp.stderr.strip()

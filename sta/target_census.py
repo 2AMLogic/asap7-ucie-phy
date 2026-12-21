@@ -142,9 +142,21 @@ def main():
         print(f"  spef: {ann['design_nets_annotated']}/{ann['design_nets_total']} design nets annotated,"
               f" complete {ann['annotation_complete']}, floating clock-load drivers {ann['floating_driver_count']}")
         viol = corner.get("violating_endpoints") or {}
+        status = viol.get("status")
+        if status == "inconsistent":
+            print(f"  endpoint listing inconsistent ({viol.get('reason') or 'no reason recorded'})")
         for side in ("setup", "hold"):
-            rows = viol.get(side, [])
-            if not rows:
+            total = corner[f"{side}_violation_count"]
+            rows = viol.get(side)
+            if status not in ("ok", "inconsistent") or rows is None:
+                reason = viol.get("reason") or status or "listing absent"
+                print(f"  {side}: endpoint listing unavailable ({reason}, {total} violations reported)")
+                continue
+            if viol.get(f"{side}_truncated") is True:
+                print(f"  {side}: endpoint listing truncated ({len(rows)} listed, {total} violations reported)")
+            elif viol.get(f"{side}_truncated") is not False or len(rows) != total:
+                print(f"  {side}: endpoint listing incomplete ({len(rows)} listed, {total} violations reported)")
+            elif status == "ok" and total == 0:
                 print(f"  {side}: no violating endpoints")
             for group in sorted({r["path_group"] for r in rows}):
                 rs = [r for r in rows if r["path_group"] == group]

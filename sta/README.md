@@ -255,12 +255,15 @@ P&R request or the spec was changed to take this record.
 | `target_census.py` | Prints the per-domain, per-class census of the record against `layout/slice_routed.v` |
 | `test_target_record.py` | The `check.sh` gate: the record matches its request, its inputs by content hash, and the figures quoted here |
 
-    KLT='uvx --from klayout-tools==0.10.0 klt' python3 -I sta/regen_target.py   # needs openroad on PATH
-    KLT='uvx --from klayout-tools==0.10.0 klt' python3 -I sta/regen_target.py --check [--rerun]
+    python3 -I sta/regen_target.py --check
+    python3 -I sta/regen_target.py --check --rerun   # needs openroad on PATH
+    python3 -I sta/regen_target.py --report slice.sta.target.r2.report.json   # needs openroad on PATH
     python3 -I sta/target_census.py
 
-`--report slice.sta.target.r2.report.json` writes an appended record and overwrites nothing committed.
-On this record `--check --rerun` reports `status: match`, `drift: []`.
+The replay defaults to klt 0.10.0 via `uvx`. Both check modes preserve the report. A full rerun
+writes klt working files under `sta/.klt/` and reports `status: match`, `drift: []` for this record
+when the run reproduces it. A new measurement requires a fresh `--report` destination. An existing
+destination is refused, and `--rerun` requires `--check`.
 
 ### Inputs and constraints as applied
 
@@ -358,7 +361,7 @@ so `timing_status: constrained` is a statement about register-to-register paths 
 3. **Propagation.** Both clocks are ideal: the `clk` tree's insertion delay is not propagated, and
    `rx_clk` has no tree in this DEF.
 
-The rate row stays open and `5.digital` is not re-cited. The next timing decision has its measurement:
-the forwarded-clock write side is 0.35 ns short at tt and 0.69 ns at ss, in a domain the P&R never
-constrained, ahead of the #72 core-clock class (ss only, 0.16 ns).
+The rate row stays open and `5.digital` is not re-cited. The forwarded-clock write side is 0.36 ns short
+at tt, 0.68 ns at ss and 0.22 ns at ff, in a domain the P&R never constrained. Core-clock setup misses
+by 0.02616 ns at tt (1 endpoint) and 0.16326 ns at ss (156 endpoints), and passes at ff.
 

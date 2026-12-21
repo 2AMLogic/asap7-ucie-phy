@@ -19,11 +19,11 @@ REQUEST = HERE / "slice.sta.target.json"
 RECORD = HERE / "slice.sta.target.report.json"
 COMPARISON = HERE / "slice.sta.routed.r5.report.json"
 #: Per corner, what sta/README.md quotes from the record: setup and hold violation counts, the
-#: worst setup and hold slack (ns), and the setup violators in the rx_clk and clk path groups.
+#: worst setup and hold slack (ns), the setup violators by group, and the worst clk setup slack.
 CITED = {
-    "tt": dict(setup=521, hold=0, worst=-0.36202, worst_hold=0.04707, rx_clk=520, clk=1),
-    "ss": dict(setup=676, hold=0, worst=-0.68361, worst_hold=0.06799, rx_clk=520, clk=156),
-    "ff": dict(setup=520, hold=0, worst=-0.21882, worst_hold=0.03057, rx_clk=520, clk=0),
+    "tt": dict(setup=521, hold=0, worst=-0.36202, worst_hold=0.04707, rx_clk=520, clk=1, clk_setup=-0.02616),
+    "ss": dict(setup=676, hold=0, worst=-0.68361, worst_hold=0.06799, rx_clk=520, clk=156, clk_setup=-0.16326),
+    "ff": dict(setup=520, hold=0, worst=-0.21882, worst_hold=0.03057, rx_clk=520, clk=0, clk_setup=0.04055),
 }
 UNCONSTRAINED = 133
 REGISTER_CLASSES = {
@@ -45,9 +45,15 @@ def content_hash(path):
     return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-spec = importlib.util.spec_from_file_location("target_census", HERE / "target_census.py")
-census = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(census)
+def load_module(name):
+    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+census = load_module("target_census")
+replay = load_module("regen_target")
 
 request = json.loads(REQUEST.read_text())
 report = json.loads(RECORD.read_text())
@@ -63,10 +69,20 @@ expect("record echoes the uncertainty", report["clock_uncertainty"], {"applied":
 expect("record echoes the transition", report["clock_transition"], {"applied": True, "ns": 0.02})
 expect("clock mode", report["clock_mode"], "ideal")
 expect("geometry source", report["geometry_source"], "routed")
-expect("DEF identity", report["provenance"]["input"]["content_hash"], content_hash(REPO / report["def_path"]["path"]))
-expect("SPEF identity", report["spef_content_hash"], content_hash(REPO / report["spef_path"]["path"]))
-pin = (REPO / ".github" / "klt-version").read_text().strip()
-expect("klt pin", report["provenance"]["klt_reinstall_spec"], f"klayout-tools=={pin}")
+for key, recorded_hash in (
+    ("def", report["provenance"]["input"]["content_hash"]),
+    ("spef", report["spef_content_hash"]),
+):
+    label = key.upper()
+    recorded = report[f"{key}_path"]
+    requested = REQUEST.parent / request[key]
+    expect(f"{label} path scope", recorded["scope"], "repo")
+    expect(f"{label} request path", requested.resolve(), (REPO / recorded["path"]).resolve())
+    try:
+        expect(f"{label} content hash", content_hash(requested), recorded_hash)
+    except OSError as exc:
+        fails.append(f"{label} requested input cannot be read: {exc}")
+expect("recorded klt version", report["provenance"]["klt_reinstall_spec"], replay.KLT_REINSTALL_SPEC)
 expect("corners", [c["corner"] for c in report["corners"]], ["tt", "ss", "ff"])
 expect("Liberty is the comparison record's",
        [c["deck"]["content_hash"] for c in report["corners"]],
@@ -102,6 +118,11 @@ for corner in report["corners"]:
     rx = [r for r in viol["setup"] if r["path_group"] == "rx_clk"]
     expect(f"{name} rx_clk setup violators", len(rx), cited["rx_clk"])
     expect(f"{name} clk setup violators", sum(1 for r in viol["setup"] if r["path_group"] == "clk"), cited["clk"])
+    clk_setup = [
+        r["slack_ns"] for r in corner["worst_paths_by_group"]["setup"]
+        if classes.get(r["endpoint"].rsplit("/", 1)[0], (None, None))[0] == "clk"
+    ]
+    expect(f"{name} worst clk setup slack", min(clk_setup, default=None), cited["clk_setup"])
     expect(f"{name} rx_clk endpoint classes", dict(Counter(census.endpoint_class(classes, r["endpoint"]) for r in rx)),
            RX_CLK_ENDPOINT_CLASSES)
     expect(f"{name} rx_clk launch", {r["startpoint"] for r in rx}, {RX_CLK_LAUNCH})
