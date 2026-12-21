@@ -1,5 +1,11 @@
 # sta
 
+> **Update (#436):** `slice.sta.target.report.json` is the first record timed at the 0.25 ns target clock
+> with both clocks declared and the section-5 clock assumptions applied (klt 0.10.0 has the fields the
+> first record lacked). It is a **failing** record: setup fails at every corner, led by the forwarded-clock
+> domain, which no earlier record had timed; hold passes. See the #436 section at the end. The 0.5 ns
+> sweep stays the comparison, and `5.digital` is not re-cited.
+>
 > **Update (#72, r11):** `slice.sta.r11.report.json` is the record of `FLAGMOD = 1` together with one
 > registered accept copy per lane (`rtl/slice_accept.v`, `ACCEPT_COPIES = N`), taken with klt 0.10.0 and
 > **not adopted** (auto-selection of 2026-12-10, reversible). tt +0.040, ss -0.069, ff +0.099 ns; ss
@@ -231,4 +237,128 @@ DEF (`f9e5ad11...`) and post-route SPEF (`97fe8374...`).
   aliases no longer split across `lane_rx_des`; 15 floating clock-load drivers remain). The 0.5 ns constraint is
   still the P&R constraint (not the 0.25 ns section 2 target clock) and clock uncertainty remains unapplied
   (klayout-tools#4240), so the rate row stays open.
+
+## Issue #436: post-route STA at the 0.25 ns target clock over both clock domains (2026-12-21)
+
+The measurement the sections above lacked: the routed DEF and post-route SPEF of routed r5, timed at the
+spec section-2 target clock with the section-5 clock assumptions and the forwarded clock declared.
+**The result is a failing record**: setup fails at every corner, hold passes at every corner, and the
+limiting domain is the forwarded clock (`rx_clk`), which no earlier record had timed. The 0.5 ns sweep
+(`slice.sta.routed.json`, routed r5) is untouched and stays the comparison. Nothing in the design, the
+P&R request or the spec was changed to take this record.
+
+| File | Role |
+|---|---|
+| `slice.sta.target.json` | The request: the target-clock constraint artifact |
+| `slice.sta.target.report.json` | The `klt sta` record (klt 0.10.0) with every violating endpoint listed and the per-stage worst paths |
+| `regen_target.py` | Replays the record from the pinned lambdapdk archive; `--check` is klt's own drift check against it |
+| `target_census.py` | Prints the per-domain, per-class census of the record against `layout/slice_routed.v` |
+| `test_target_record.py` | The `check.sh` gate: the record matches its request, its inputs by content hash, and the figures quoted here |
+
+    KLT='uvx --from klayout-tools==0.10.0 klt' python3 -I sta/regen_target.py   # needs openroad on PATH
+    KLT='uvx --from klayout-tools==0.10.0 klt' python3 -I sta/regen_target.py --check [--rerun]
+    python3 -I sta/target_census.py
+
+`--report slice.sta.target.r2.report.json` writes an appended record and overwrites nothing committed.
+On this record `--check --rerun` reports `status: match`, `drift: []`.
+
+### Inputs and constraints as applied
+
+- DEF `layout/slice_routed.def` (`f9e5ad11...`) and SPEF `layout/slice_routed.spef` (`97fe8374...`), the
+  files of routed r5. The per-corner Liberty deck hashes equal r5's (`sta/regen.py`'s staged merged
+  Liberty, lambdapdk v0.2.17). klt 0.10.0 and OpenROAD `26Q3-1510-g6cb3f2b704` as r5; the KLayout module
+  the wheel resolved is 0.30.14 (r5 recorded 0.30.12). Annotation is complete: 2,714 of 2,714 design nets,
+  15 floating clock-load drivers as before.
+- The generated script, verbatim:
+
+  ```
+  create_clock -name clk -period 0.25 [get_ports clk]
+  set_clock_transition 0.02 [get_clocks clk]
+  create_clock -name rx_clk -period 0.25 [get_ports rx_clk]
+  set_clock_groups -asynchronous -group [get_clocks {clk}] -group [get_clocks {rx_clk}]
+  set_clock_uncertainty -setup 0.0125 [get_clocks clk]
+  set_clock_uncertainty -hold 0.005 [get_clocks clk]
+  ```
+
+- **Which clock the tool constrains.** klt 0.10.0 applies `clock_uncertainty_ns` and `clock_transition_ns`
+  to the primary clock only. `clk` is primary, so the 12.5 ps / 5 ps uncertainty and the 20 ps transition
+  sit on the core clock, which is the clock section 5 describes. `rx_clk` is created and grouped but
+  carries **no uncertainty and no transition**: section 5 states the quality of the supplied clock, and
+  the forwarded clock's is not specified. Both clocks are ideal (`clock_mode: ideal`).
+- The crossing is cut, not timed: the asynchronous group matches `rtl/rx_cdc_fifo.v`, where each pointer
+  crosses as a gray code through synchronizer registers (`rgray_w1`/`rgray_w2` into the write domain,
+  `wgray_r1` behind the registered `empty` flag into the read domain).
+- No I/O delays and no data input transition are set. Section 5 fixes none, and none are invented here.
+
+### Result
+
+| Corner | Setup violators | of which `rx_clk` | of which `clk` | Worst setup slack (ns) | Worst hold slack (ns) `clk` / `rx_clk` | Hold violators | TNS (ns) |
+|---|---|---|---|---|---|---|---|
+| tt | 521 | 520 | 1 | -0.36202 | +0.04728 / +0.04707 | 0 | -128.347 |
+| ss | 676 | 520 | 156 | -0.68361 | +0.07109 / +0.06799 | 0 | -273.41 |
+| ff | 520 | 520 | 0 | -0.21882 | +0.03057 / +0.03125 | 0 | -70.0447 |
+
+`violating_endpoints` lists every violator (`max_violating_endpoints` 2,000; `*_truncated: false`), and
+`worst_setup_path.stages` / `worst_hold_path.stages` carry the per-stage delay of the worst paths.
+
+Coverage against routed r5, the same DEF and SPEF timed with `clk` alone at 0.5 ns:
+
+| | routed r5 | this record |
+|---|---|---|
+| Clocks declared | `clk` | `clk`, `rx_clk`, asynchronous groups |
+| Clock uncertainty / transition | none / none | 12.5 ps setup, 5 ps hold / 20 ps, on `clk` only |
+| Unclocked registers | 528 | 0 |
+| Unconstrained endpoints | 665 | 133 |
+
+The 133 that remain are accounted for by the block's 132 output ports, which have no output delay, and
+`_07_/D`, the `tx_ready` register whose only fan-in is the `link_ready` input (`target_census.py`, from the
+netlist; the record samples 20 names). `constraint_completeness.status` is `incomplete` at every corner,
+so `timing_status: constrained` is a statement about register-to-register paths only.
+
+### What limits, per domain
+
+- **Forwarded clock (`rx_clk`), the limiter at every corner.** 520 endpoints in `u_cdc`: the 512 FIFO
+  `mem` bits, the 7 write-pointer bits and the `overflow` flag. Every listed row is launched from
+  `u_cdc/_4420_/QN`, a write-pointer bit whose next value is a hold-on-full function of itself. The worst
+  path, `u_cdc/_4420_/QN -> u_cdc/_4578_/D` (a `mem` bit), has 8 logic stages, 2 of them inserted
+  `HB1xp67` buffers (`u_cdc/place20`, `u_cdc/place12`) worth 0.21 / 0.33 / 0.15 ns of its arrival time
+  at tt / ss / ff. Arrival is 0.604 / 0.920 / 0.456 ns against a required time of 0.242 / 0.237 /
+  0.237 ns (0.25 ns less the library setup time; no uncertainty on this clock). The list carries one row
+  per endpoint, its worst path, so other launches into the same write-enable cone may fail without
+  appearing.
+  No flow had timed this domain: `layout/pnr/slice.pnr.json` declares `clk` alone at 0.5 ns, the 528
+  `rx_clk` registers sit directly on the `rx_clk` port net with no clock tree, and the 34 inserted
+  `u_cdc/place*` buffers (21 BUFx5, 3 BUFx6f, 10 HB1xp67) were placed by a flow with no timing objective
+  in this domain.
+- **Core clock (`clk`), the #72 class.** The worst `clk` path is the `empty` self-loop that is also r5's
+  worst (`u_cdc/_4687_/QN -> u_cdc/_4687_/D`): -0.02616 ns at tt, -0.16326 ns at ss, +0.04055 ns at ff.
+  At ss, 156 endpoints fail: 91 in `u_cdc` and 65 launched from `_07_/QN` (the `tx_ready` register), the
+  64 `lane_tx_ser` load pins and `_08_` (`tx_fwd_en`), the `accept` fan-out of r10 and r11. Against r5's
+  +0.23909 / +0.09814 / +0.30241 ns on the same path the slack moved by -0.26525 / -0.26140 /
+  -0.26186 ns: the 0.25 ns shorter period plus the 12.5 ps setup uncertainty, within 3 ps. Pre-route
+  r12, which applies no uncertainty and carries no parasitics or inserted buffers, reports 157
+  endpoints at ss (-0.07696 ns) and none at tt or ff; this record's `clk` group is 156, 1 and 0.
+- **Hold** passes at every corner. The `clk` side moved by -4.2 to -4.7 ps from r5's +0.05195 /
+  +0.07528 / +0.03478 ns, the 5 ps hold uncertainty. The `rx_clk` side is reported without
+  uncertainty; its smallest margin exceeds that 5 ps.
+- `fmax_mhz` (3621.09 / 2419.8 / 4774.36) follows the `clk` group only: 1000 / (0.25 ns less the
+  `clk`-group worst slack) reproduces it at each corner. It says nothing about the forwarded-clock domain.
+- `estimated_power_mw` (3.9272 / 3.0883 / 5.0339; r5: 0.6522 / 0.5131 / 0.8403) is not a like-for-like
+  comparison: the 528 forwarded-clock registers and their clock net are counted for the first time, at
+  twice the clock rate.
+
+### What is still missing for a section-7 statement
+
+1. **I/O constraints.** Section 5 fixes no input or output delays. 133 endpoints are unconstrained, and
+   input-to-register paths are not timed at all, among them `rx_a`/`rx_b` through `lane_rx_des` into the
+   FIFO `mem` bits and `tx_data` into `lane_tx_ser`. Until that is a spec decision with recorded values,
+   the serializer boundary of section 4 is outside the measurement.
+2. **Forwarded-clock assumptions.** `rx_clk` carries no uncertainty and no transition here, because
+   section 5 specifies the supplied clock only and klt 0.10.0 applies both to the primary clock.
+3. **Propagation.** Both clocks are ideal: the `clk` tree's insertion delay is not propagated, and
+   `rx_clk` has no tree in this DEF.
+
+The rate row stays open and `5.digital` is not re-cited. The next timing decision has its measurement:
+the forwarded-clock write side is 0.35 ns short at tt and 0.69 ns at ss, in a domain the P&R never
+constrained, ahead of the #72 core-clock class (ss only, 0.16 ns).
 
