@@ -4,7 +4,7 @@ The Guide generates this backlog snapshot from GitHub labels. See the [roadmap](
 Edit only outside the markers.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-21T21:15:14Z (snapshot; compare against live labels)_
+_Generated: 2026-12-21T23:40:20Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -30,7 +30,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#435**: Measure the released V1 landing repair on the routed slice
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -43,7 +43,7 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7
-- **#436**: Measure routed timing at the 4 GHz target across both clock domains
+- **#435**: Measure the released V1 landing repair on the routed slice
 - **#437**: Correct the README account of routed STA and SDF loopback coverage
 
 ## PRs Awaiting Review
@@ -83,7 +83,7 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
 | Important | 4 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
