@@ -9,11 +9,18 @@ triage role; entries are newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-22
+
+- **PR #443**: feat: measure the klt 0.10.9 landing repair on the routed slice
+- **Issue #435** (closed): Measure the released V1 landing repair on the routed slice
+
 ### 2026-12-21
 
 - **PR #440**: feat: add target-clock post-route STA record for both clock domains
 - **PR #434**: docs: refresh the roadmap to 2026-12-21
 - **Issue #436** (closed): Measure routed timing at the 4 GHz target across both clock domains
+- **PR #439**: docs: correct README account of routed STA and SDF loopback
+- **Issue #437** (closed): Correct the README account of routed STA and SDF loopback coverage
 
 ### 2026-12-17
 
