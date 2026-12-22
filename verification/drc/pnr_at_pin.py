@@ -63,11 +63,13 @@ def run(out, pdk_archive, drop_post_route_extraction):
     drift = regen.check_input()
     if drift != 0:
         return drift
+    out = out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     archive = regen.L.fetch(out, pdk_archive)
     root = out / "pdk"
-    (root / "lib").mkdir(parents=True)
-    (root / "lib" / "asap7sc7p5t_rvt_TT.lib").write_text(
+    liberty = root / "lib" / "asap7sc7p5t_rvt_TT.lib"
+    liberty.parent.mkdir(parents=True)
+    liberty.write_text(
         regen.mark_dont_use(regen.L.merged_liberty(archive), regen.dont_use_masters()))
     regen.unpack(archive, root)
     (root / "klt-pdk.json").write_text(json.dumps({
@@ -85,8 +87,9 @@ def run(out, pdk_archive, drop_post_route_extraction):
     raw_netlist = (regen.HERE / committed["netlist"]).read_text()
     tied_netlist = regen.tie_constants(raw_netlist)
     prepared_netlist = regen.inline_feedthroughs(tied_netlist)
+    # Yosys reads the Liberty path in a script from run_dir. Omit the caller's path.
     proof = regen.prove_feedthrough_equivalence(
-        run_dir, root / "lib" / "asap7sc7p5t_rvt_TT.lib",
+        run_dir, os.path.relpath(liberty, run_dir),
         req["hdl_toplevel"], tied_netlist, prepared_netlist)
     netlist = run_dir / "slice_tied.v"
     netlist.write_text(prepared_netlist)

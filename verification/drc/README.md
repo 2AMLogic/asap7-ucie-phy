@@ -1100,14 +1100,15 @@ repairs settle, it cuts back the short end of a **top-level wire** facing a land
 fixture clears both markers and reports `via_pad_trim.m1_landing_wire_tips_retracted`. Whether any landing on this slice qualifies was
 unmeasured, and #19 leaves the repair of the 406-per-slice residue to separate work.
 
-**What was run.** `pnr_at_pin.py` (new, beside the record) runs `layout/pnr/regen.py`'s staging at another klt pin in scratch, reusing its
-functions unchanged, and keeps the outputs. Tools: klt 0.10.9 (published wheel, `af4268097d...`), OpenROAD `26Q3-1510-g6cb3f2b704` (the
+**What was run.** The scratch harness reused `layout/pnr/regen.py`'s staging functions and kept the outputs. The comparison record's
+`inputs` hash for `verification/drc/pnr_at_pin.py` identifies the [harness used for both runs](https://github.com/2AMLogic/asap7-ucie-phy/blob/ebe2b450121854a06346af5497e0612cd3b30220/verification/drc/pnr_at_pin.py).
+Tools: klt 0.10.9 (published wheel, `af4268097d...`), OpenROAD `26Q3-1510-g6cb3f2b704` (the
 baseline build), the pinned lambdapdk v0.2.17 archive (`ac7e950c...`), the pinned standalone KLayout 0.30.12 binary and the `klayout` module
 pinned to 0.30.12.
 
 | Step | Result |
 |---|---|
-| Baseline reproduction: `layout/pnr/regen.py --check` at klt 0.10.0 | exit 0: the committed GDS, DEF, SPEF, netlist and SDF reproduce byte for byte |
+| Baseline reproduction: `layout/pnr/regen.py --check` at klt 0.10.0 | Exit 0. GDS, DEF, SPEF and netlist match the committed bytes. SDF matches after normalizing its `DATE` field. |
 | `layout/pnr/regen.py` at klt 0.10.9, committed request unchanged | **exit 1**: `post_route_spef` fails (`klt extract --parasitics ... deck 'asap7' is a FinFET extraction deck; --abstract-cell-lef, --abstract-cells are not supported for FinFET extraction`) and no report is returned |
 | Same staging at 0.10.9 with `post_route_spef`, `post_route_sdf` and `post_route_sdf_time_unit` removed from the request copy | exit 0; routed DEF `f9e5ad11...`, merged GDS `d6e2ca5b...`, post-route netlist `b8be98b7...`: **byte-identical to the committed r15 stream**, in two runs (module 0.30.14 and 0.30.12) |
 | `klt drc` at 0.10.9, packaged `asap7.drc` (`sha256:82a03bff...`, the same bytes as the 0.10.0 deck), the 272-category assertion of r15 | **406 / 4**, unchanged |
