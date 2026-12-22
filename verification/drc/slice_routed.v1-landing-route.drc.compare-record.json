@@ -1,0 +1,1184 @@
+{
+  "baseline": {
+    "detailed_route_drc_violations_per_iteration": [
+      1286,
+      166,
+      170,
+      3,
+      1,
+      1,
+      0
+    ],
+    "layout/slice_routed.gds": "sha256:d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7",
+    "rule_counts": {
+      "M1.S.2": 1,
+      "M1.S.3": 34,
+      "M1.S.4": 105,
+      "V1.M1.EN.1": 266
+    },
+    "total": 406,
+    "via_pad_trim": {
+      "cells_touched": 1,
+      "m1_landing_pad_wire_pairs_extended": 67,
+      "m1_landing_pairs_extended": 1,
+      "m1_landing_wire_tips_retracted": "absent",
+      "m1_v1_enclosures_remaining": 266,
+      "m1_v1_enclosures_repaired": 6857,
+      "pads_left": 5,
+      "pads_shrunk": 0,
+      "pads_trimmed": 2,
+      "reason": null,
+      "status": "trimmed"
+    }
+  },
+  "candidate_d_envelope_provenance": {
+    "deck": {
+      "content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f",
+      "name": "asap7.drc",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:686c843a2ae2a0601be237604d0753d4434348a94f2159b64e6624e2ae0e39ed",
+      "role": "layout"
+    },
+    "klayout_module_version": "0.30.12",
+    "klayout_version": "0.30.12",
+    "klayout_version_mismatch": true,
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.0",
+    "pdk": null
+  },
+  "candidates": {
+    "a_pad_5nm_east_west": {
+      "detailed_route_drc_violations_per_iteration": [
+        1779,
+        518,
+        509,
+        126,
+        41,
+        38,
+        31,
+        30,
+        30,
+        25,
+        25,
+        25,
+        25
+      ],
+      "outcome": "not completed: detailed routing did not converge; stopped by hand at the 16th stubborn-tiles iteration with 25 violations after 37 minutes (the committed stream converges in 7 iterations)",
+      "reading": "the 28 nm pad protrudes 14 nm past the bar instead of 9 and the router still accepts 18 nm clearances; not graded",
+      "tech_lef": "VIA12 LAYER M1 RECT -0.014 -0.011 0.014 0.011"
+    },
+    "b_pad_5nm_east_west_m1_spacing_31nm": {
+      "masters": {
+        "AND2x2_ASAP7_75t_R": 4,
+        "AOI21xp33_ASAP7_75t_R": 2,
+        "DFFASRHQNx1_ASAP7_75t_R": 4,
+        "DFFHQNx1_ASAP7_75t_R": 4,
+        "OA21x2_ASAP7_75t_R": 2,
+        "OA222x2_ASAP7_75t_R": 3,
+        "OA31x2_ASAP7_75t_R": 1,
+        "OR2x2_ASAP7_75t_R": 4,
+        "OR3x1_ASAP7_75t_R": 4,
+        "XNOR2xp5_ASAP7_75t_R": 4,
+        "XOR2xp5_ASAP7_75t_R": 3
+      },
+      "outcome": "route stage failed: [ERROR DRT-0073] No access point for 35 pins of 11 masters; klt exit 1 in under a minute",
+      "pins_without_access_point": 35,
+      "reading": "under a deck-exact M1 clearance no landing on those pins satisfies the model: the pin bar has another net's M1 within 45 nm on the open side or 36 nm on the flush side along its whole length",
+      "tech_lef": "VIA12 LAYER M1 RECT -0.014 -0.011 0.014 0.011 and LAYER M1 SPACING 0.031 (both lines)"
+    },
+    "c_pad_flush_m1_spacing_31nm": {
+      "detailed_route_drc_violations_per_iteration": [
+        2218,
+        1269,
+        1258,
+        969,
+        890,
+        865,
+        844,
+        823,
+        813,
+        806,
+        798,
+        789,
+        782,
+        779,
+        776,
+        773,
+        767
+      ],
+      "outcome": "not completed: pin access passed with no DRT-0073, detailed routing did not converge; stopped by hand at the 17th optimization iteration with 767 violations after 30 minutes",
+      "reading": "an access point is validated against its own instance's shapes, then the route worker measures the placed neighbourhood (adjacent cells, rails) at the same 31 nm and finds violations no access point can remove; not graded",
+      "tech_lef": "LAYER M1 SPACING 0.031 (both lines), VIA12 unchanged"
+    },
+    "d_pad_5nm_north_south": {
+      "detailed_route_drc_violations_per_iteration": [
+        1484,
+        296,
+        281,
+        35,
+        5,
+        1,
+        0,
+        0
+      ],
+      "grade": "below, rule_counts.after_candidate_d_klt_0.10.0",
+      "graded_gds_sha256": "sha256:686c843a2ae2a0601be237604d0753d4434348a94f2159b64e6624e2ae0e39ed",
+      "outcome": "routed: ok, detailed_route converged in 7 iterations, route_drc_violation_count 0",
+      "outputs": {
+        "gds": "sha256:686c843a2ae2a0601be237604d0753d4434348a94f2159b64e6624e2ae0e39ed",
+        "prepared_netlist": "sha256:e19a63cbbdbd42128bd5e9223d8f9f2e8427fa72e7810ad114230e566d62fe97",
+        "routed_def": "sha256:491bdbd3e7d8d2b58c366aa4f09ba93e522d714bb228e49e4da2e8dab4198c83",
+        "sdf_without_date": "sha256:32c2e0fb7f52659b1bd1e12fbaa660f1a5067e6875669dfb447fdd9b25192193",
+        "verilog": "sha256:b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496"
+      },
+      "power_stack_repair": {
+        "patches": 728,
+        "status": "repaired"
+      },
+      "reading": "the pad keeps its 18 nm width, so the router accepts the same landings and the post-route netlist is byte-identical to the committed one; north and south of the cut the pad itself now gives the complete 5 nm side V1.M1.EN.1 asks for, so the merge has nothing to repair (remaining 266 -> 0). The 6 nm taller pad brings its corners within the deck's 20 nm corner-to-corner limit of neighbouring M1 (M1.S.6 x 1,464) and its 28 nm edges into the tip classes (M1.S.5, M1.S.2): V1.M1.EN.1 is traded for 1,459 new markers",
+      "tech_lef": "VIA12 LAYER M1 RECT -0.009 -0.014 0.009 0.014 (18 x 28 nm: 5 nm north and south of the cut, still flush east and west)",
+      "tip_check": {
+        "status": "violations",
+        "via_pad_violations": 320,
+        "violations": 355
+      },
+      "verdict": "rejected: new violations",
+      "via_pad_trim": {
+        "m1_landing_pad_wire_pairs_extended": 27,
+        "m1_landing_wire_tips_retracted": null,
+        "m1_v1_enclosures_remaining": 0,
+        "m1_v1_enclosures_repaired": 0,
+        "pads_left": 5,
+        "pads_shrunk": 0,
+        "pads_trimmed": 2,
+        "status": "trimmed"
+      }
+    },
+    "e_pad_flush_m1_spacing_25nm": {
+      "detailed_route_drc_violations_per_iteration": [
+        1738,
+        431,
+        463,
+        160,
+        61,
+        35,
+        33,
+        33
+      ],
+      "outcome": "not completed: pin access passed with no DRT-0073; detailed routing stalled at 33 violations from its seventh count and was stopped by hand at the 8th stubborn-tiles iteration after 11 minutes (04:49Z to 05:00Z)",
+      "reading": "the deck's tip-to-side limit is no better than 0.031: access points that pass against their own instance still conflict with the placed neighbourhood",
+      "tech_lef": "LAYER M1 SPACING 0.025 (both lines), VIA12 unchanged"
+    }
+  },
+  "claim": "Scratch investigation for issue #444 of the 102 paired V1.M1.EN.1 + M1.S.4 landing sites of the routed slice. The obstruction is reproduced from the committed stream at a named site and on a six-variant synthetic fixture graded by the packaged deck, where moving the landing one M2 pitch along the same pin bar clears both markers. The landing is OpenROAD pin access's cut-flush VIA12 pad on an M1 pin bar that sits edge-on the 36 nm track grid; the klt request exposes no access-point control, so the staged tech LEF is the only lever the routing flow can reach. Five LEF edits were routed in scratch at the repo pin: one starves 35 pins and fails the route stage, three do not converge, and the one that routes (candidate D) clears V1.M1.EN.1 (266 -> 0) but adds 1,459 spacing violations (406 -> 1,819), so it is rejected. No layout is adopted, the pin is unchanged, and the record states what was tried and why none of it moves the landing.",
+  "comparison": "candidate-changes-counts-and-is-rejected",
+  "coverage": {
+    "coverage_assertion_satisfied": true,
+    "expected_names": 272,
+    "missing_names": [],
+    "rules_checked": 272,
+    "rules_skipped": [],
+    "same_as_r15": true,
+    "unchecked_rules": [],
+    "unexpected_names": [],
+    "unmodeled_rules_count": 62
+  },
+  "disposition": {
+    "adoption": "none: the candidate D pad is a measured option for a later regen.py staging change (a scratch-copy tech-LEF edit like patch_diode), to be decided with the router-side outcome upstream",
+    "result": "a legal landing exists at the paired sites (the fixture moves it one M2 pitch along the same pin bar and the packaged deck reports nothing); producing it needs the router to select that access point, and no request field or tech-LEF edit makes it do so: a deck-exact M1 spacing starves pins (B) or stalls (C, E), and a wider pad trades V1.M1.EN.1 for spacing violations (D, A)",
+    "what_this_does_not_clear": "M1.S.4 (4), M1.S.3 (36) and M1.S.2 (166) are unchanged by candidate D; clearing them for #19 needs an access-point selection that applies the deck's tip rules against the placed neighbourhood"
+  },
+  "inputs": {
+    "check_input": "layout/pnr/regen.py --check-input exit 0 before each run (pnr_at_pin.py refuses a drifted netlist)",
+    "design/lambdapdk.py": "sha256:b5d7ce7f58a106563acc55c4347fd020cb0dc92483cbe087416c3c8f209e388d",
+    "design/netlist/slice_asap7.v": "sha256:7a1f4342bb608264f972c4d165f5e17baa3ca978b350eb2e0da3eb9b954dba43",
+    "design/synth/slice.synth.json": "sha256:90c1b5d8ce7b602ed0dbcd8d8cd610290e80a809eaf2b1b34b18d7b61cc7ef79",
+    "layout/pnr/regen.py": "sha256:c3d5df241b76cb3e22e0a4b7185b3832c79f377ecc120f8e3bbd4651ec771a8b",
+    "layout/pnr/slice.pnr.json": "sha256:e0688d2dba3f3d00440fadc4f5aee42d72f04e515fcfc6985fcc058de579168a",
+    "request_delta": "none: the committed request is used unchanged (post_route_spef and post_route_sdf included, as at 0.10.0 they complete)",
+    "verification/drc/pnr_at_pin.py": "sha256:2d6bf0d2b7de96aeb26312342e1b6bab8f26c41af36a9819a23589b21e5942a7",
+    "verification/drc/v1-landing-fixtures.gds": "sha256:63c0ce13d9fde040cd9f55694d12f362cac809287714c9a2b33cad7e2d4b72ca"
+  },
+  "issue": 444,
+  "kind": "drc-compare-record",
+  "lvs": {
+    "body_verification": "verified",
+    "command": "PDK_ROOT=<extracted lambdapdk-0.2.17> uvx --from klayout-tools==0.10.0 --with klayout==0.30.12 klt lvs <request> -o <report> --format json, the request of evidence/item4-lvs/slice_routed.r23.request.json with layout.file and reference.netlist pointing at candidate D's merged GDS and post-route netlist",
+    "counts": {
+      "devices": {
+        "layout": 28826,
+        "matched": 28826,
+        "reference": 28826
+      },
+      "nets": {
+        "layout": 15419,
+        "matched": 15419,
+        "reference": 15419
+      },
+      "pins": {
+        "layout": 268,
+        "matched": 268,
+        "reference": 266
+      }
+    },
+    "error_count": 0,
+    "layout_sha256": "686c843a2ae2a0601be237604d0753d4434348a94f2159b64e6624e2ae0e39ed",
+    "mismatch_count": 269,
+    "power_connectivity": "match",
+    "reference_sha256": "b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496",
+    "report_kept": "scratch only (names scratch paths); the fields above are copied from it",
+    "rerun": true,
+    "status": "match"
+  },
+  "paired_sites_after": {
+    "abutting_pairs": 0,
+    "m1_s_4_markers": 4,
+    "markers_at_the_102_paired_cut_positions_of_r15": {
+      "M1.S.5 and M1.S.6": 38,
+      "M1.S.5 only": 44,
+      "M1.S.6 only": 1,
+      "method": "for each r15 paired cut, the candidate D markers of any rule within 35 nm of it",
+      "none (the fresh route differs there)": 19
+    },
+    "v1_m1_en_1_markers": 0
+  },
+  "repair_counters": {
+    "source": "via_pad_trim of candidate D's place-and-route report against layout/pnr/slice.pnr.report.json",
+    "via_pad_trim": {
+      "cells_touched": {
+        "baseline_0.10.0": 1,
+        "candidate_d": 1
+      },
+      "m1_landing_pad_wire_pairs_extended": {
+        "baseline_0.10.0": 67,
+        "candidate_d": 27
+      },
+      "m1_landing_pairs_extended": {
+        "baseline_0.10.0": 1,
+        "candidate_d": 0
+      },
+      "m1_v1_enclosures_remaining": {
+        "baseline_0.10.0": 266,
+        "candidate_d": 0
+      },
+      "m1_v1_enclosures_repaired": {
+        "baseline_0.10.0": 6857,
+        "candidate_d": 0
+      },
+      "pads_left": {
+        "baseline_0.10.0": 5,
+        "candidate_d": 5
+      },
+      "pads_shrunk": {
+        "baseline_0.10.0": 0,
+        "candidate_d": 0
+      },
+      "pads_trimmed": {
+        "baseline_0.10.0": 2,
+        "candidate_d": 2
+      },
+      "reason": {
+        "baseline_0.10.0": null,
+        "candidate_d": null
+      },
+      "status": {
+        "baseline_0.10.0": "trimmed",
+        "candidate_d": "trimmed"
+      }
+    }
+  },
+  "repair_owner": {
+    "evidence": [
+      "the request exposes no access-point control: at 0.10.0 the generated route stage calls detailed_route with -output_drc, -output_maze and -or_seed only (klayout_tools/place_and_route_reports.py detailed_route_lines); OpenROAD 26Q3-1510 offers -via_access_layer, -via_in_pin_bottom_layer, -via_in_pin_top_layer, -min_access_points and -no_pin_access, none reachable",
+      "pin access is ruled by the tech LEF: widening LAYER M1's SPACING to 0.031 with a 28 nm pad makes the route stage fail with DRT-0073 on 35 pins (candidate B), and the same spacing with the flush pad passes pin access (candidate C) -- the router applies the M1 spacing and the VIA12 M1 rect when it accepts an access point",
+      "the router's rule set carries none of the deck's length-conditioned tip rules (M1.S.2-M1.S.5) nor V1.M1.EN.1: LEF M1 SPACING is 0.018, the deck wants 25-31 nm against the pad's 22 nm edge, and the LEF VIA12 M1 pad is cut-flush east and west (issue #435's record, place_and_route_via_pad.py's own header)",
+      "the DEF->GDS merge draws VIA_VIA12 from the same tech LEF (KLayout LEF/DEF reader), so a pad edit reaches the merged GDS unchanged: candidate D's pad measures 18 x 28 nm"
+    ],
+    "stated": "the router's pin access (OpenROAD detailed_route through klt place-and-route), not the DEF->GDS merge: the merge's via_pad_trim is deck-aware and repairs 6,857 landings, but it can only add metal around a cut the router placed; the 102 paired cuts sit where the deck allows none"
+  },
+  "reproduction": {
+    "example_site_geometry_nm": {
+      "cut_V1": "bbox (18963, 2295)-(18981, 2313), 18 x 18 nm, on the M1 track x = 18972",
+      "landing_pad_m1_VIA_VIA12": "bbox (18963, 2293)-(18981, 2315), 18 x 22 nm: flush with the cut west and east, 2 nm north and south",
+      "m2_wire_end": "(18927, 2295)-(18981, 2313), 18 nm wide, ending at the cut's east edge",
+      "markers": "V1.M1.EN.1 on the cut; M1.S.4 (18941, 2293)-(18963, 2303), the 22 nm gap between the arm end and the pad's west edge",
+      "method": "klayout 0.30.12 pya RecursiveShapeIterator over layout/slice_routed.gds, every M1 (19/0), V1 (21/0) and M2 (20/0) shape in a 112 x 64 nm window",
+      "other_net_m1_L": "bbox (18864, 2194)-(18941, 2360); its arm ends at x = 18941 with a 10 nm tall east edge over y 2293..2303 (a narrow tip, < 24 nm)",
+      "pin_bar_m1_same_net": "bbox (18972, 2230)-(18990, 2360), 18 nm wide, the AOI21xp5 A1 pin bar"
+    },
+    "example_site_top_cell_dbu": {
+      "abut_side": "W",
+      "facing_library_m1_shape_bbox_um": [
+        [
+          18.864,
+          2.194,
+          18.941,
+          2.36
+        ]
+      ],
+      "gap_nm": 22,
+      "m1_s_4": {
+        "bbox_dbu": {
+          "bottom": 9172,
+          "left": 75764,
+          "right": 75852,
+          "top": 9212
+        },
+        "bbox_um": [
+          18.941,
+          2.293,
+          18.963,
+          2.303
+        ],
+        "source_cell": "AOI21xp5_ASAP7_75t_R$VAR1"
+      },
+      "v1_m1_en_1": {
+        "bbox_dbu": {
+          "bottom": 9180,
+          "left": 75852,
+          "right": 75924,
+          "top": 9252
+        },
+        "bbox_um": [
+          18.963,
+          2.295,
+          18.981,
+          2.313
+        ],
+        "source_cell": "VIA_VIA12"
+      }
+    },
+    "fixture": {
+      "envelope": "verification/drc/v1-landing-fixtures.envelope.json",
+      "envelope_sha256": "sha256:92811b7c4ca5991726e4f3a271d61e1bd3d8eba5f28826f26ed67defe5d60286",
+      "file": "verification/drc/v1-landing-fixtures.gds",
+      "grader": "klt 0.10.9 --portable-paths for the committed envelope (the 0.10.0 pin has no portable-path form and would record the deck's host path, decision 0012); the same deck bytes (sha256:82a03bff...) at klt 0.10.0 give the same four markers",
+      "reading": [
+        "v1, the committed landing: V1.M1.EN.1 and M1.S.4, the paired case",
+        "v5 and v2, a wider pad in place (28 x 22, or 18 x 28): V1.M1.EN.1 clears, the spacing marker stays (M1.S.4 at 17 nm, or M1.S.5 at 22 nm)",
+        "v3, v4 and v6, the landing moved one 36 nm M2 pitch north along the same bar: no marker, with the 18 x 28 pad, with the LEF pad plus a 2 nm west extension, or with the 28 x 22 pad"
+      ],
+      "rule_counts": {
+        "M1.S.4": 2,
+        "M1.S.5": 1,
+        "V1.M1.EN.1": 1
+      },
+      "rule_counts_at_klt_0_10_0": {
+        "M1.S.4": 2,
+        "M1.S.5": 1,
+        "V1.M1.EN.1": 1
+      },
+      "variants": {
+        "v1_committed_18x22": {
+          "cut_nm": [
+            18963,
+            2295,
+            18981,
+            2313
+          ],
+          "markers": [
+            {
+              "bbox_nm": [
+                18941.0,
+                2293.0,
+                18963.0,
+                2303.0
+              ],
+              "rule": "M1.S.4"
+            },
+            {
+              "bbox_nm": [
+                18963.0,
+                2295.0,
+                18981.0,
+                2313.0
+              ],
+              "rule": "V1.M1.EN.1"
+            }
+          ],
+          "pad_nm": [
+            18963,
+            2293,
+            18981,
+            2315
+          ]
+        },
+        "v2_pad_18x28": {
+          "cut_nm": [
+            20963,
+            2295,
+            20981,
+            2313
+          ],
+          "markers": [
+            {
+              "bbox_nm": [
+                20941.0,
+                2290.0,
+                20963.0,
+                2303.0
+              ],
+              "rule": "M1.S.5"
+            }
+          ],
+          "pad_nm": [
+            20963,
+            2290,
+            20981,
+            2318
+          ]
+        },
+        "v3_pad_18x28_up36": {
+          "cut_nm": [
+            22963,
+            2331,
+            22981,
+            2349
+          ],
+          "markers": [],
+          "pad_nm": [
+            22963,
+            2326,
+            22981,
+            2354
+          ]
+        },
+        "v4_pad_18x22_up36_ext2W": {
+          "cut_nm": [
+            24963,
+            2331,
+            24981,
+            2349
+          ],
+          "markers": [],
+          "pad_nm": [
+            24961,
+            2329,
+            24981,
+            2351
+          ]
+        },
+        "v5_pad_28x22": {
+          "cut_nm": [
+            26963,
+            2295,
+            26981,
+            2313
+          ],
+          "markers": [
+            {
+              "bbox_nm": [
+                26941.0,
+                2293.0,
+                26958.0,
+                2303.0
+              ],
+              "rule": "M1.S.4"
+            }
+          ],
+          "pad_nm": [
+            26958,
+            2293,
+            26986,
+            2315
+          ]
+        },
+        "v6_pad_28x22_up36": {
+          "cut_nm": [
+            28963,
+            2331,
+            28981,
+            2349
+          ],
+          "markers": [],
+          "pad_nm": [
+            28958,
+            2329,
+            28986,
+            2351
+          ]
+        }
+      },
+      "what": "six synthetic variants of the example site's M1, V1 and M2 shapes (the other-net L, the pin bar, the pad, the cut, the M2 wire end and the VIA12 M2 rect), 2 um apart in one top cell, generated with the klayout 0.30.12 module"
+    },
+    "reading": "The bar is 18 nm wide and sits with its west edge on the M1 track, so the on-track cut is flush with that edge and the pad protrudes 9 nm east of nothing and west into the 31 nm gap the library leaves between the bar and the neighbouring net's arm end; 31 - 9 = 22 nm is the M1.S.4 gap. The pad's 2 nm wings north and south of the cut sit on that open side, so under V1.M1.EN.1 neither the top nor the bottom side of the cut clears 5 nm along its whole width, and the west side has 0 nm: both axis pairs are short. The deck's V1.M1.EN.1 wants one complete side at 5 nm and its opposite at 2 nm (decks/asap7.drc, insufficient_enclosure_axis).",
+    "survey_of_the_266_landings": {
+      "landings_with_an_abutting_m1_s_4_marker": 102,
+      "method": "pya, flat M1 of layout/slice_routed.gds: for each V1.M1.EN.1 marker the VIA_ pad, the library M1 overlapping it (the landed pin), the open side and the gap to the nearest other-net M1 inside the pad's y-span",
+      "open_side": {
+        "E": 92,
+        "W": 174
+      },
+      "pad_enclosure_of_its_cut_nm": {
+        "N": 2,
+        "S": 2,
+        "bar_side": 0,
+        "open_side": 0,
+        "sites": 266
+      },
+      "paired_population": "the 102 of issue #435's record, recounted from the envelope of record: a V1.M1.EN.1 cut abutted by an M1.S.4 marker",
+      "v1_m1_en_1_markers": 266
+    }
+  },
+  "rule_counts": {
+    "after_candidate_d_klt_0.10.0": {
+      "ACTIVE.A.1A": 0,
+      "ACTIVE.A.1B": 0,
+      "ACTIVE.AUX.1": 0,
+      "ACTIVE.FIN.EX.1": 0,
+      "ACTIVE.S.1": 0,
+      "ACTIVE.S.2A": 0,
+      "ACTIVE.S.2B": 0,
+      "ACTIVE.W.1": 0,
+      "ACTIVE.W.2": 0,
+      "ACTIVE.W.3": 0,
+      "ACTIVE.WELL.EN.1": 0,
+      "ACTIVE.WELL.S.4": 0,
+      "FIN.AUX.1": 0,
+      "FIN.S.1": 0,
+      "FIN.W.1": 0,
+      "FIN.W.2": 0,
+      "GATE.ACTIVE.AUX.3": 0,
+      "GATE.ACTIVE.EX.1": 0,
+      "GATE.ACTIVE.EX.2": 0,
+      "GATE.ACTIVE.S.4": 0,
+      "GATE.AUX.1": 0,
+      "GATE.S.1": 0,
+      "GATE.S.2": 0,
+      "GATE.S.3": 0,
+      "GATE.W.1": 0,
+      "GATE.W.2": 0,
+      "GCUT.ACTIVE.S.1": 0,
+      "GCUT.AUX.1": 0,
+      "GCUT.AUX.2": 0,
+      "GCUT.AUX.3": 0,
+      "GCUT.GATE.EX.1": 0,
+      "GCUT.GATE.S.2": 0,
+      "GCUT.S.3": 0,
+      "GCUT.W.1": 0,
+      "GEOMETRY.NONORTHOGONAL": 0,
+      "LIG.A.1": 0,
+      "LIG.GATE.A.3": 0,
+      "LIG.GATE.AUX.1": 0,
+      "LIG.GATE.EX.1": 0,
+      "LIG.GATE.S.10": 0,
+      "LIG.GATE.S.9A": 0,
+      "LIG.GATE.S.9B": 0,
+      "LIG.GCUT.S.11": 0,
+      "LIG.LISD.A.2": 0,
+      "LIG.LISD.OV.1": 0,
+      "LIG.LISD.S.6": 0,
+      "LIG.LISD.S.7": 0,
+      "LIG.S.1": 0,
+      "LIG.S.2": 0,
+      "LIG.S.3": 0,
+      "LIG.S.4": 0,
+      "LIG.S.5": 0,
+      "LIG.SDT.S.8": 0,
+      "LIG.W.1": 0,
+      "LISD.A.1": 0,
+      "LISD.S.1": 0,
+      "LISD.S.2": 0,
+      "LISD.S.3": 0,
+      "LISD.W.1": 0,
+      "LVT.ACTIVE.EN.1": 0,
+      "LVT.ACTIVE.EN.2": 0,
+      "LVT.GATE.EX.1": 0,
+      "LVT.GATE.EX.2": 0,
+      "LVT.W.1": 0,
+      "LVT.W.2": 0,
+      "M1.A.1": 0,
+      "M1.S.1": 0,
+      "M1.S.2": 166,
+      "M1.S.3": 36,
+      "M1.S.4": 4,
+      "M1.S.5": 149,
+      "M1.S.6": 1464,
+      "M1.W.1": 0,
+      "M2.A.1": 0,
+      "M2.S.1": 0,
+      "M2.S.2": 0,
+      "M2.S.3": 0,
+      "M2.S.4": 0,
+      "M2.S.5": 0,
+      "M2.S.6": 0,
+      "M2.W.1": 0,
+      "M3.A.1": 0,
+      "M3.S.1": 0,
+      "M3.S.2": 0,
+      "M3.S.3": 0,
+      "M3.S.4": 0,
+      "M3.S.5": 0,
+      "M3.S.6": 0,
+      "M3.W.1": 0,
+      "M4.AUX.1": 0,
+      "M4.AUX.2": 0,
+      "M4.AUX.3": 0,
+      "M4.S.1": 0,
+      "M4.S.2": 0,
+      "M4.W.1": 0,
+      "M4.W.2": 0,
+      "M4.W.3": 0,
+      "M4.W.5": 0,
+      "M5.AUX.1": 0,
+      "M5.AUX.2": 0,
+      "M5.AUX.3": 0,
+      "M5.S.1": 0,
+      "M5.S.2": 0,
+      "M5.W.1": 0,
+      "M5.W.2": 0,
+      "M5.W.3": 0,
+      "M5.W.5": 0,
+      "M6.AUX.1": 0,
+      "M6.AUX.2": 0,
+      "M6.AUX.3": 0,
+      "M6.S.1": 0,
+      "M6.S.2": 0,
+      "M6.W.1": 0,
+      "M6.W.2": 0,
+      "M6.W.3": 0,
+      "M6.W.5": 0,
+      "M7.AUX.1": 0,
+      "M7.AUX.2": 0,
+      "M7.AUX.3": 0,
+      "M7.S.1": 0,
+      "M7.S.2": 0,
+      "M7.W.1": 0,
+      "M7.W.2": 0,
+      "M7.W.3": 0,
+      "M7.W.5": 0,
+      "M8.A.1": 0,
+      "M8.L.1": 0,
+      "M8.S.1": 0,
+      "M8.S.2": 0,
+      "M8.S.3": 0,
+      "M8.W.1": 0,
+      "M8.W.2": 0,
+      "M8.W.3": 0,
+      "M8.W.4": 0,
+      "M8.W.5": 0,
+      "M9.A.1": 0,
+      "M9.L.1": 0,
+      "M9.S.1": 0,
+      "M9.S.2": 0,
+      "M9.S.3": 0,
+      "M9.W.1": 0,
+      "M9.W.2": 0,
+      "M9.W.3": 0,
+      "M9.W.4": 0,
+      "M9.W.5": 0,
+      "NSELECT.ACTIVE.EN.1": 0,
+      "NSELECT.ACTIVE.EN.2": 0,
+      "NSELECT.GATE.EX.1": 0,
+      "NSELECT.GATE.EX.2": 0,
+      "NSELECT.PSELECT.AUX.1": 0,
+      "NSELECT.W.1": 0,
+      "NSELECT.W.2": 0,
+      "PSELECT.ACTIVE.EN.1": 0,
+      "PSELECT.ACTIVE.EN.2": 0,
+      "PSELECT.GATE.EX.1": 0,
+      "PSELECT.GATE.EX.2": 0,
+      "PSELECT.W.1": 0,
+      "PSELECT.W.2": 0,
+      "SDT.ACTIVE.AUX.2": 0,
+      "SDT.ACTIVE.AUX.3": 0,
+      "SDT.ACTIVE.OV.1": 0,
+      "SDT.GATE.AUX.1": 0,
+      "SDT.GATE.S.2": 0,
+      "SDT.LISD.AUX.4": 0,
+      "SDT.LISD.OV.2": 0,
+      "SDT.S.1": 0,
+      "SDT.W.1": 0,
+      "SDT.W.2": 0,
+      "SDT.W.3": 0,
+      "SLVT.ACTIVE.EN.1": 0,
+      "SLVT.ACTIVE.EN.2": 0,
+      "SLVT.GATE.EX.1": 0,
+      "SLVT.GATE.EX.2": 0,
+      "SLVT.W.1": 0,
+      "SLVT.W.2": 0,
+      "SRAM.ACTIVE.A.2A": 0,
+      "SRAM.ACTIVE.A.2B": 0,
+      "SRAM.ACTIVE.AUX.2": 0,
+      "SRAM.ACTIVE.WELL.EN.2": 0,
+      "SRAM.ACTIVE.WELL.S.5": 0,
+      "SRAM.LIG.AUX.2": 0,
+      "SRAM.LIG.GATE.A.4": 0,
+      "SRAM.LIG.GATE.OV.2": 0,
+      "SRAM.LISD.AUX.1": 0,
+      "SRAM.LISD.S.4": 0,
+      "SRAM.LVT.ACTIVE.EN.3": 0,
+      "SRAM.LVT.ACTIVE.EN.4": 0,
+      "SRAM.NSELECT.ACTIVE.EN.3": 0,
+      "SRAM.NSELECT.ACTIVE.EN.4": 0,
+      "SRAM.PSELECT.ACTIVE.EN.3": 0,
+      "SRAM.PSELECT.ACTIVE.EN.4": 0,
+      "SRAM.SDT.ACTIVE.OV.3": 0,
+      "SRAM.SDT.LISD.OV.4": 0,
+      "SRAM.SDT.W.4": 0,
+      "SRAM.SLVT.ACTIVE.EN.3": 0,
+      "SRAM.SLVT.ACTIVE.EN.4": 0,
+      "SRAM.SRAMVT.ACTIVE.EN.3": 0,
+      "SRAM.SRAMVT.ACTIVE.EN.4": 0,
+      "SRAMVT.ACTIVE.EN.1": 0,
+      "SRAMVT.ACTIVE.EN.2": 0,
+      "SRAMVT.GATE.EX.1": 0,
+      "SRAMVT.GATE.EX.2": 0,
+      "SRAMVT.W.1": 0,
+      "SRAMVT.W.2": 0,
+      "THICKOX.ACTIVE.EN": 0,
+      "THICKOX.ACTIVE.W": 0,
+      "THICKOX.GATE.L": 0,
+      "THICKOX.S": 0,
+      "V0.AUX.1": 0,
+      "V0.LIG.A.1": 0,
+      "V0.M1.EN.1": 0,
+      "V0.W.1": 0,
+      "V1.AUX.1": 0,
+      "V1.M1.EN.1": 0,
+      "V1.M2.EN.2": 0,
+      "V1.W.1": 0,
+      "V2.AUX.1": 0,
+      "V2.M2.EN.1": 0,
+      "V2.M3.EN.2": 0,
+      "V2.W.1": 0,
+      "V3.AUX.1": 0,
+      "V3.M3.EN.1": 0,
+      "V3.M4.AUX.2": 0,
+      "V3.M4.EN.2": 0,
+      "V3.W.1": 0,
+      "V4.AUX.1": 0,
+      "V4.M4.EN.1": 0,
+      "V4.M5.AUX.2": 0,
+      "V4.M5.EN.2": 0,
+      "V4.S.1": 0,
+      "V4.S.3": 0,
+      "V4.W.1": 0,
+      "V5.AUX.1": 0,
+      "V5.M5.EN.1": 0,
+      "V5.M6.AUX.2": 0,
+      "V5.M6.EN.2": 0,
+      "V5.S.1": 0,
+      "V5.S.3": 0,
+      "V5.W.1": 0,
+      "V6.AUX.1": 0,
+      "V6.M6.EN.1": 0,
+      "V6.M7.AUX.2": 0,
+      "V6.M7.EN.2": 0,
+      "V6.S.1": 0,
+      "V6.S.3": 0,
+      "V6.W.1": 0,
+      "V7.AUX.1": 0,
+      "V7.M7.EN.1": 0,
+      "V7.M8.EN.2": 0,
+      "V7.S.1": 0,
+      "V7.S.3": 0,
+      "V8.AUX.1": 0,
+      "V8.M8.EN.1": 0,
+      "V8.M9.EN.2": 0,
+      "V8.S.1": 0,
+      "V8.S.2": 0,
+      "V8.W.1": 0,
+      "V9.AUX.1": 0,
+      "V9.M9.EN.1": 0,
+      "V9.PAD.EN.2": 0,
+      "V9.S.1": 0,
+      "V9.S.2": 0,
+      "V9.W.1": 0,
+      "VT.AUX.2": 0,
+      "WELL.A.1A": 0,
+      "WELL.A.1B": 0,
+      "WELL.GATE.EX.1": 0,
+      "WELL.GATE.EX.2": 0,
+      "WELL.S.1": 0,
+      "WELL.S.2": 0,
+      "WELL.W.1": 0,
+      "WELL.W.2": 0
+    },
+    "before_r15_klt_0.10.0": {
+      "ACTIVE.A.1A": 0,
+      "ACTIVE.A.1B": 0,
+      "ACTIVE.AUX.1": 0,
+      "ACTIVE.FIN.EX.1": 0,
+      "ACTIVE.S.1": 0,
+      "ACTIVE.S.2A": 0,
+      "ACTIVE.S.2B": 0,
+      "ACTIVE.W.1": 0,
+      "ACTIVE.W.2": 0,
+      "ACTIVE.W.3": 0,
+      "ACTIVE.WELL.EN.1": 0,
+      "ACTIVE.WELL.S.4": 0,
+      "FIN.AUX.1": 0,
+      "FIN.S.1": 0,
+      "FIN.W.1": 0,
+      "FIN.W.2": 0,
+      "GATE.ACTIVE.AUX.3": 0,
+      "GATE.ACTIVE.EX.1": 0,
+      "GATE.ACTIVE.EX.2": 0,
+      "GATE.ACTIVE.S.4": 0,
+      "GATE.AUX.1": 0,
+      "GATE.S.1": 0,
+      "GATE.S.2": 0,
+      "GATE.S.3": 0,
+      "GATE.W.1": 0,
+      "GATE.W.2": 0,
+      "GCUT.ACTIVE.S.1": 0,
+      "GCUT.AUX.1": 0,
+      "GCUT.AUX.2": 0,
+      "GCUT.AUX.3": 0,
+      "GCUT.GATE.EX.1": 0,
+      "GCUT.GATE.S.2": 0,
+      "GCUT.S.3": 0,
+      "GCUT.W.1": 0,
+      "GEOMETRY.NONORTHOGONAL": 0,
+      "LIG.A.1": 0,
+      "LIG.GATE.A.3": 0,
+      "LIG.GATE.AUX.1": 0,
+      "LIG.GATE.EX.1": 0,
+      "LIG.GATE.S.10": 0,
+      "LIG.GATE.S.9A": 0,
+      "LIG.GATE.S.9B": 0,
+      "LIG.GCUT.S.11": 0,
+      "LIG.LISD.A.2": 0,
+      "LIG.LISD.OV.1": 0,
+      "LIG.LISD.S.6": 0,
+      "LIG.LISD.S.7": 0,
+      "LIG.S.1": 0,
+      "LIG.S.2": 0,
+      "LIG.S.3": 0,
+      "LIG.S.4": 0,
+      "LIG.S.5": 0,
+      "LIG.SDT.S.8": 0,
+      "LIG.W.1": 0,
+      "LISD.A.1": 0,
+      "LISD.S.1": 0,
+      "LISD.S.2": 0,
+      "LISD.S.3": 0,
+      "LISD.W.1": 0,
+      "LVT.ACTIVE.EN.1": 0,
+      "LVT.ACTIVE.EN.2": 0,
+      "LVT.GATE.EX.1": 0,
+      "LVT.GATE.EX.2": 0,
+      "LVT.W.1": 0,
+      "LVT.W.2": 0,
+      "M1.A.1": 0,
+      "M1.S.1": 0,
+      "M1.S.2": 1,
+      "M1.S.3": 34,
+      "M1.S.4": 105,
+      "M1.S.5": 0,
+      "M1.S.6": 0,
+      "M1.W.1": 0,
+      "M2.A.1": 0,
+      "M2.S.1": 0,
+      "M2.S.2": 0,
+      "M2.S.3": 0,
+      "M2.S.4": 0,
+      "M2.S.5": 0,
+      "M2.S.6": 0,
+      "M2.W.1": 0,
+      "M3.A.1": 0,
+      "M3.S.1": 0,
+      "M3.S.2": 0,
+      "M3.S.3": 0,
+      "M3.S.4": 0,
+      "M3.S.5": 0,
+      "M3.S.6": 0,
+      "M3.W.1": 0,
+      "M4.AUX.1": 0,
+      "M4.AUX.2": 0,
+      "M4.AUX.3": 0,
+      "M4.S.1": 0,
+      "M4.S.2": 0,
+      "M4.W.1": 0,
+      "M4.W.2": 0,
+      "M4.W.3": 0,
+      "M4.W.5": 0,
+      "M5.AUX.1": 0,
+      "M5.AUX.2": 0,
+      "M5.AUX.3": 0,
+      "M5.S.1": 0,
+      "M5.S.2": 0,
+      "M5.W.1": 0,
+      "M5.W.2": 0,
+      "M5.W.3": 0,
+      "M5.W.5": 0,
+      "M6.AUX.1": 0,
+      "M6.AUX.2": 0,
+      "M6.AUX.3": 0,
+      "M6.S.1": 0,
+      "M6.S.2": 0,
+      "M6.W.1": 0,
+      "M6.W.2": 0,
+      "M6.W.3": 0,
+      "M6.W.5": 0,
+      "M7.AUX.1": 0,
+      "M7.AUX.2": 0,
+      "M7.AUX.3": 0,
+      "M7.S.1": 0,
+      "M7.S.2": 0,
+      "M7.W.1": 0,
+      "M7.W.2": 0,
+      "M7.W.3": 0,
+      "M7.W.5": 0,
+      "M8.A.1": 0,
+      "M8.L.1": 0,
+      "M8.S.1": 0,
+      "M8.S.2": 0,
+      "M8.S.3": 0,
+      "M8.W.1": 0,
+      "M8.W.2": 0,
+      "M8.W.3": 0,
+      "M8.W.4": 0,
+      "M8.W.5": 0,
+      "M9.A.1": 0,
+      "M9.L.1": 0,
+      "M9.S.1": 0,
+      "M9.S.2": 0,
+      "M9.S.3": 0,
+      "M9.W.1": 0,
+      "M9.W.2": 0,
+      "M9.W.3": 0,
+      "M9.W.4": 0,
+      "M9.W.5": 0,
+      "NSELECT.ACTIVE.EN.1": 0,
+      "NSELECT.ACTIVE.EN.2": 0,
+      "NSELECT.GATE.EX.1": 0,
+      "NSELECT.GATE.EX.2": 0,
+      "NSELECT.PSELECT.AUX.1": 0,
+      "NSELECT.W.1": 0,
+      "NSELECT.W.2": 0,
+      "PSELECT.ACTIVE.EN.1": 0,
+      "PSELECT.ACTIVE.EN.2": 0,
+      "PSELECT.GATE.EX.1": 0,
+      "PSELECT.GATE.EX.2": 0,
+      "PSELECT.W.1": 0,
+      "PSELECT.W.2": 0,
+      "SDT.ACTIVE.AUX.2": 0,
+      "SDT.ACTIVE.AUX.3": 0,
+      "SDT.ACTIVE.OV.1": 0,
+      "SDT.GATE.AUX.1": 0,
+      "SDT.GATE.S.2": 0,
+      "SDT.LISD.AUX.4": 0,
+      "SDT.LISD.OV.2": 0,
+      "SDT.S.1": 0,
+      "SDT.W.1": 0,
+      "SDT.W.2": 0,
+      "SDT.W.3": 0,
+      "SLVT.ACTIVE.EN.1": 0,
+      "SLVT.ACTIVE.EN.2": 0,
+      "SLVT.GATE.EX.1": 0,
+      "SLVT.GATE.EX.2": 0,
+      "SLVT.W.1": 0,
+      "SLVT.W.2": 0,
+      "SRAM.ACTIVE.A.2A": 0,
+      "SRAM.ACTIVE.A.2B": 0,
+      "SRAM.ACTIVE.AUX.2": 0,
+      "SRAM.ACTIVE.WELL.EN.2": 0,
+      "SRAM.ACTIVE.WELL.S.5": 0,
+      "SRAM.LIG.AUX.2": 0,
+      "SRAM.LIG.GATE.A.4": 0,
+      "SRAM.LIG.GATE.OV.2": 0,
+      "SRAM.LISD.AUX.1": 0,
+      "SRAM.LISD.S.4": 0,
+      "SRAM.LVT.ACTIVE.EN.3": 0,
+      "SRAM.LVT.ACTIVE.EN.4": 0,
+      "SRAM.NSELECT.ACTIVE.EN.3": 0,
+      "SRAM.NSELECT.ACTIVE.EN.4": 0,
+      "SRAM.PSELECT.ACTIVE.EN.3": 0,
+      "SRAM.PSELECT.ACTIVE.EN.4": 0,
+      "SRAM.SDT.ACTIVE.OV.3": 0,
+      "SRAM.SDT.LISD.OV.4": 0,
+      "SRAM.SDT.W.4": 0,
+      "SRAM.SLVT.ACTIVE.EN.3": 0,
+      "SRAM.SLVT.ACTIVE.EN.4": 0,
+      "SRAM.SRAMVT.ACTIVE.EN.3": 0,
+      "SRAM.SRAMVT.ACTIVE.EN.4": 0,
+      "SRAMVT.ACTIVE.EN.1": 0,
+      "SRAMVT.ACTIVE.EN.2": 0,
+      "SRAMVT.GATE.EX.1": 0,
+      "SRAMVT.GATE.EX.2": 0,
+      "SRAMVT.W.1": 0,
+      "SRAMVT.W.2": 0,
+      "THICKOX.ACTIVE.EN": 0,
+      "THICKOX.ACTIVE.W": 0,
+      "THICKOX.GATE.L": 0,
+      "THICKOX.S": 0,
+      "V0.AUX.1": 0,
+      "V0.LIG.A.1": 0,
+      "V0.M1.EN.1": 0,
+      "V0.W.1": 0,
+      "V1.AUX.1": 0,
+      "V1.M1.EN.1": 266,
+      "V1.M2.EN.2": 0,
+      "V1.W.1": 0,
+      "V2.AUX.1": 0,
+      "V2.M2.EN.1": 0,
+      "V2.M3.EN.2": 0,
+      "V2.W.1": 0,
+      "V3.AUX.1": 0,
+      "V3.M3.EN.1": 0,
+      "V3.M4.AUX.2": 0,
+      "V3.M4.EN.2": 0,
+      "V3.W.1": 0,
+      "V4.AUX.1": 0,
+      "V4.M4.EN.1": 0,
+      "V4.M5.AUX.2": 0,
+      "V4.M5.EN.2": 0,
+      "V4.S.1": 0,
+      "V4.S.3": 0,
+      "V4.W.1": 0,
+      "V5.AUX.1": 0,
+      "V5.M5.EN.1": 0,
+      "V5.M6.AUX.2": 0,
+      "V5.M6.EN.2": 0,
+      "V5.S.1": 0,
+      "V5.S.3": 0,
+      "V5.W.1": 0,
+      "V6.AUX.1": 0,
+      "V6.M6.EN.1": 0,
+      "V6.M7.AUX.2": 0,
+      "V6.M7.EN.2": 0,
+      "V6.S.1": 0,
+      "V6.S.3": 0,
+      "V6.W.1": 0,
+      "V7.AUX.1": 0,
+      "V7.M7.EN.1": 0,
+      "V7.M8.EN.2": 0,
+      "V7.S.1": 0,
+      "V7.S.3": 0,
+      "V8.AUX.1": 0,
+      "V8.M8.EN.1": 0,
+      "V8.M9.EN.2": 0,
+      "V8.S.1": 0,
+      "V8.S.2": 0,
+      "V8.W.1": 0,
+      "V9.AUX.1": 0,
+      "V9.M9.EN.1": 0,
+      "V9.PAD.EN.2": 0,
+      "V9.S.1": 0,
+      "V9.S.2": 0,
+      "V9.W.1": 0,
+      "VT.AUX.2": 0,
+      "WELL.A.1A": 0,
+      "WELL.A.1B": 0,
+      "WELL.GATE.EX.1": 0,
+      "WELL.GATE.EX.2": 0,
+      "WELL.S.1": 0,
+      "WELL.S.2": 0,
+      "WELL.W.1": 0,
+      "WELL.W.2": 0
+    },
+    "categories": 272,
+    "changed_rules": {
+      "M1.S.2": {
+        "after": 166,
+        "before": 1
+      },
+      "M1.S.3": {
+        "after": 36,
+        "before": 34
+      },
+      "M1.S.4": {
+        "after": 4,
+        "before": 105
+      },
+      "M1.S.5": {
+        "after": 149,
+        "before": 0
+      },
+      "M1.S.6": {
+        "after": 1464,
+        "before": 0
+      },
+      "V1.M1.EN.1": {
+        "after": 0,
+        "before": 266
+      }
+    },
+    "new_rules_violated": [
+      "M1.S.5",
+      "M1.S.6"
+    ],
+    "nonzero_after": {
+      "M1.S.2": 166,
+      "M1.S.3": 36,
+      "M1.S.4": 4,
+      "M1.S.5": 149,
+      "M1.S.6": 1464
+    },
+    "nonzero_before": {
+      "M1.S.2": 1,
+      "M1.S.3": 34,
+      "M1.S.4": 105,
+      "V1.M1.EN.1": 266
+    },
+    "rules_violated": {
+      "after": 5,
+      "before": 4
+    },
+    "total": {
+      "after": 1819,
+      "before": 406
+    }
+  },
+  "run_date": "2026-12-22",
+  "run_window_utc": "2026-12-22T03:56Z to 2026-12-22T05:01Z (one shared 16-vCPU host under a load average of 9-23; every run single-threaded, at most two at a time)",
+  "schema_version": 1,
+  "scope": {
+    "committed_streams_changed": false,
+    "layout_adopted": false,
+    "measured_here": "the committed slice netlist and P&R request re-routed in scratch at klt 0.10.0 with one tech-LEF edit per candidate, graded with the full 272-category packaged asap7.drc assertion of r15 (no --rules, no --waivers, nothing filtered or relaxed); candidate D also re-run through klt lvs",
+    "not_done_here": [
+      "adoption of any changed layout, LEF edit or harness default: the committed stream, layout/pnr/regen.py and slice.pnr.json are untouched",
+      "the lane column (layout/lane_column.gds is a 16x assembly of the slice and did not change)",
+      "the 164 V1.M1.EN.1 landings' spacing environment beyond the survey counts, and M1.S.3 (34) / M1.S.2 (1), which candidate D does not target",
+      "post-route STA or functional re-runs (geometry of the routed DEF is a fresh route; timing is not claimed)"
+    ],
+    "pin_changed": false
+  },
+  "signoff": {
+    "item_3": "unmet (not cited in manifests/asap7-ucie-phy.json; this record is a scratch comparison, not a clean-run claim)",
+    "item_4_digital": "unchanged: evidence/item4-lvs/slice_routed.r23.report.json binds the committed stream",
+    "pin": ".github/klt-version stays 0.10.0; #417 owns the pin bump"
+  },
+  "status": "violations",
+  "t1_item": 3,
+  "tool": {
+    "baseline": {
+      "klt": "0.10.0 (the repo pin)",
+      "record": "layout/pnr/slice.pnr.report.json, verification/drc/slice_routed.r15.envelope.json, slice_routed.klt-0-10-9-scratch.drc.compare-record.json"
+    },
+    "candidate": {
+      "command": "KLT='uvx --from klayout-tools==0.10.0 --with klayout==0.30.12 klt' python3 -I verification/drc/pnr_at_pin.py --out <scratch> --pdk-archive <lambdapdk-0.2.17.tar.gz> --v1-pad-enclosure-um <ew_um> <ns_um> [--m1-spacing-um <um>]",
+      "klayout_module": "0.30.12 (pinned in the uvx environment, the .github/klayout-version pin)",
+      "klt": "0.10.0 (the repo pin in .github/klt-version; uvx throwaway environment)",
+      "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+      "openroad": "26Q3-1510-g6cb3f2b704",
+      "yosys": "feedthrough equivalence proof only, as layout/pnr/regen.py runs it"
+    },
+    "drc": {
+      "deck": {
+        "content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f",
+        "name": "asap7.drc",
+        "same_bytes_in_both_wheels": true
+      },
+      "engine": "klayout",
+      "engine_binary": "standalone klayout binary on PATH, /usr/bin/klayout, 0.30.12",
+      "envelopes_of_record": "verification/drc/v1-landing-fixtures.envelope.json (the fixture, portable paths, klt 0.10.9 grader, cross-checked at 0.10.0); the candidate envelopes name scratch paths and are not committed -- their counts, coverage and provenance are copied here",
+      "expectation": "272-id category set of r15 (slice_routed.r15.envelope.json coverage.rule_categories), asserted by name with --expect-rule-categories-file",
+      "invocation": "klt drc <gds> --engine klayout --deck-file <asap7.drc of the 0.10.0 wheel> --expect-rule-categories-file <272 ids> --min-klayout-version 0.30.12 -o <envelope> --format json --timeout-s 5400"
+    },
+    "pdk": {
+      "archive": "siliconcompiler/lambdapdk v0.2.17 (spec/asap7-bringup.md)",
+      "archive_content_hash": "sha256:ac7e950c4d0394a829658b6e219fea4a4b0c61a998183d5520f8b9e38c6efff2"
+    }
+  },
+  "upstream": {
+    "issue": "https://github.com/2AMLogic/klayout-tools/issues/10349",
+    "what": "a generic reproducer: pin access lands a cut-flush V1 pad the packaged deck rejects; the LEF-only rule model cannot express the deck's tip and enclosure rules; a deck-exact M1 spacing starves pins or stalls the route"
+  }
+}

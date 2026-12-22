@@ -21,6 +21,15 @@ the ASAP7 FinFET deck, so the committed request fails there. That pass runs afte
 DEF->GDS merge and only reads the merged GDS, so the routed DEF, the merged GDS and the
 merge's repair counters do not depend on it. Every other request field is untouched.
 
+--v1-pad-enclosure-um and --m1-spacing-um edit the staged scratch copy of the archive's
+asap7_tech.lef (issue #444). The first widens the VIA12 M1 landing pad east and west: the
+LEF draws it flush with the 18 x 18 nm cut there (2 nm north and south), so a landing on
+an off-track pin bar needs the merge's pad extension to meet the deck's V1.M1.EN.1. The
+second replaces LAYER M1's two SPACING values, the only clearance the router's pin access
+and route checks apply to that pad. The DEF->GDS merge draws VIA_VIA12 from the same
+file, so both edits reach the merged GDS. Nothing else in the LEF changes, and the edits
+and the staged file's hash are printed with the output hashes.
+
 Exit 0 on a completed run, 3 if the netlist drifted since the committed stream was
 routed (regen.py --check-input), 4 if klt failed, 2 on bad input.
 """
@@ -30,6 +39,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import re
 import shlex
 import subprocess
 import sys
@@ -37,6 +47,44 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 POST_ROUTE_EXTRACTION = ("post_route_spef", "post_route_sdf", "post_route_sdf_time_unit")
+VIA12_BLOCK = re.compile(r"^VIA VIA12 Default\n.*?^END VIA12\n", re.M | re.S)
+M1_BLOCK = re.compile(r"^LAYER M1\n.*?^END M1\n", re.M | re.S)
+
+
+def _um(value_um):
+    return f"{value_um:.4f}".rstrip("0").rstrip(".")
+
+
+def v1_landing_tech_lef(lef, pad_enclosure_um=None, m1_spacing_um=None):
+    """The archive's asap7_tech.lef with the two V1 landing edits applied (scratch copy only).
+
+    pad_enclosure_um is (east_west, north_south): how far to widen VIA12's M1 landing pad on
+    each axis. The LEF draws it flush with the 18 x 18 nm cut east and west and 2 nm north and
+    south; the deck's V1.M1.EN.1 wants one complete side at 5 nm and its opposite at 2 nm.
+    Returns the edited text and a list naming each edit; an edit whose text is not found
+    exactly once is an error, never a silent no-op.
+    """
+    edits = []
+    if pad_enclosure_um is not None:
+        block = VIA12_BLOCK.findall(lef)
+        pad = " RECT -0.009 -0.011 0.009 0.011 ;\n"
+        if len(block) != 1 or block[0].count(pad) != 1:
+            raise ValueError("asap7_tech.lef: VIA12's M1 pad is not the single flush 18 x 22 nm rect")
+        half_x, half_y = 0.009 + pad_enclosure_um[0], 0.011 + pad_enclosure_um[1]
+        new = f" RECT -{_um(half_x)} -{_um(half_y)} {_um(half_x)} {_um(half_y)} ;\n"
+        lef = lef.replace(block[0], block[0].replace(pad, new))
+        edits.append(f"VIA12 LAYER M1 RECT -{_um(half_x)} -{_um(half_y)} {_um(half_x)} {_um(half_y)}")
+    if m1_spacing_um is not None:
+        block = M1_BLOCK.findall(lef)
+        old = (" SPACING 0.018 ;\n", " SPACING 0.018 RANGE 0.036 1.0 ;")
+        if len(block) != 1 or any(block[0].count(line) != 1 for line in old):
+            raise ValueError("asap7_tech.lef: LAYER M1 does not carry the two 0.018 SPACING lines")
+        spacing = _um(m1_spacing_um)
+        new = block[0].replace(old[0], f" SPACING {spacing} ;\n").replace(
+            old[1], f" SPACING {spacing} RANGE 0.036 1.0 ;")
+        lef = lef.replace(block[0], new)
+        edits.append(f"LAYER M1 SPACING {spacing} and SPACING {spacing} RANGE 0.036 1.0")
+    return lef, edits
 
 
 def _load_regen():
@@ -58,7 +106,7 @@ def sha256(path):
     return "sha256:" + hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
-def run(out, pdk_archive, drop_post_route_extraction):
+def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_spacing_um=None):
     regen = _load_regen()
     drift = regen.check_input()
     if drift != 0:
@@ -72,6 +120,12 @@ def run(out, pdk_archive, drop_post_route_extraction):
     liberty.write_text(
         regen.mark_dont_use(regen.L.merged_liberty(archive), regen.dont_use_masters()))
     regen.unpack(archive, root)
+    tech_lef = root / "lef" / "asap7_tech.lef"
+    tech_lef_edits = []
+    if pad_enclosure_um is not None or m1_spacing_um is not None:
+        text, tech_lef_edits = v1_landing_tech_lef(
+            tech_lef.read_text(), pad_enclosure_um, m1_spacing_um)
+        tech_lef.write_text(text)
     (root / "klt-pdk.json").write_text(json.dumps({
         "schema_version": 1, "variant": "asap7",
         "assets": {"klayout": "klayout"},
@@ -128,6 +182,8 @@ def run(out, pdk_archive, drop_post_route_extraction):
         "stage_reached": report["stage_reached"],
         "status": report["status"],
         "outputs": outputs,
+        "tech_lef": sha256(tech_lef),
+        "tech_lef_edits": tech_lef_edits,
     }, indent=2, sort_keys=True))
     return 0
 
@@ -137,9 +193,14 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--pdk-archive")
     ap.add_argument("--drop-post-route-extraction", action="store_true")
+    ap.add_argument("--v1-pad-enclosure-um", type=float, nargs=2, metavar=("EAST_WEST", "NORTH_SOUTH"),
+                    help="widen VIA12's M1 landing pad by these many microns on each axis")
+    ap.add_argument("--m1-spacing-um", type=float,
+                    help="replace LAYER M1's two SPACING values by this many microns")
     args = ap.parse_args()
     try:
-        return run(pathlib.Path(args.out), args.pdk_archive, args.drop_post_route_extraction)
+        return run(pathlib.Path(args.out), args.pdk_archive, args.drop_post_route_extraction,
+                   args.v1_pad_enclosure_um, args.m1_spacing_um)
     except (OSError, ValueError, KeyError, TypeError) as e:
         sys.stderr.write(f"pnr_at_pin: {e!r}\n")
         return 2
