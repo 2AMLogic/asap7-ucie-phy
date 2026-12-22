@@ -12,7 +12,7 @@ FinFET node for research and teaching; no fab manufactures it. This block is
 this repo is a tool result against a predictive model — there is no silicon,
 no shuttle and no measurement at the end of the ladder.
 
-**Status: spec ratified, ASAP7 brought up, lane RTL and its testbench in place, the drawn TX/RX cells and the lane column committed as layout, pad-centre checker in place, LVS clean on both partitions, and structural power delivery (T1 item 11) met on both partitions.** DRC is not done (T1 item 3, `unmet` / `no_evidence` on both partitions); LVS is `met` on both the analog and digital partitions (item 4, `power_connectivity.status: match`); post-route STA is not done (item 7, `unmet` / `no_evidence` on both partitions); structural power delivery is `met` on both partitions (item 11, unified VDD/VSS grid, drawn taps, and `common_native_substrate` checked). The committed T1 verdict reports each item as `met` or `unmet` (see "T1 evidence"); this is not a claim of any tier.
+**Status: spec ratified, ASAP7 brought up, lane RTL and its testbench in place, the drawn TX/RX cells and the lane column committed as layout, pad-centre checker in place, LVS clean on both partitions, and structural power delivery (T1 item 11) met on both partitions.** DRC is not done (T1 item 3, `unmet` / `no_evidence` on both partitions); LVS is `met` on both the analog and digital partitions (item 4, `power_connectivity.status: match`); post-route STA is recorded but not closed: the committed routed sweep ([`sta/slice.sta.routed.r5.report.json`](sta/slice.sta.routed.r5.report.json)) has 0 setup and 0 hold violations at tt/ss/ff, but at the P&R's 0.5 ns constraint and not the 0.25 ns target clock, with clock uncertainty unapplied ([`sta/README.md`](sta/README.md)), so target-rate closure is outstanding; post-layout verification is `unmet` / `no_evidence` on both partitions (item 7 — on the digital partition that is the SDF-annotated functional loopback, a separate record from the routed STA, whose committed run klt 0.10.0 refuses; see "Reproduce"); structural power delivery is `met` on both partitions (item 11, unified VDD/VSS grid, drawn taps, and `common_native_substrate` checked). The committed T1 verdict reports each item as `met` or `unmet` (see "T1 evidence"); this is not a claim of any tier.
 
 **Built agent-native.** Every specification, decision record, testbench, and
 line of documentation here is produced by AI agents working from a ratified
@@ -100,7 +100,7 @@ committed as layout (item 2 "Layout", `met` on both partitions).** No rung
 beyond that is claimed: "lane RTL verified" rests on item 5, `unmet` on both
 partitions (`no_evidence` analog, `check_failed` digital); the two DRC/LVS-clean rungs rest on item 3, `unmet` / `no_evidence` on both
 partitions, and item 4, `met` on both the analog and digital partitions;
-and post-route STA closure is item 7, `unmet` / `no_evidence` on both. There is no silicon rung.
+and "post-route STA closed" rests on item 5's timing half, not item 7: the committed post-route sweep ([`sta/slice.sta.routed.r5.report.json`](sta/slice.sta.routed.r5.report.json)) has 0 setup and 0 hold violations at tt/ss/ff, but at the P&R's 0.5 ns constraint and not the 0.25 ns target clock, so target-rate closure is outstanding ([`sta/README.md`](sta/README.md)). Item 7, post-layout verification, is a separate record from STA: on the digital partition it is the SDF-annotated functional loopback, and it is `unmet` / `no_evidence` on both partitions ([`verification/README.md`](verification/README.md)). There is no silicon rung.
 
 ## On UCIe, and what may be said
 
@@ -224,11 +224,14 @@ verification/functional_verification.sh --negative-control   # exit 0 iff the br
 # Pre-route STA report (T1 item 5; needs openroad on PATH)
 KLT="uvx --from klayout-tools==$(cat .github/klt-version) klt" python3 -I sta/regen.py
 
-# Post-route 16-lane SDF loopback (T1 item 7, digital). With the 1 ns routed SDF,
-# klt 0.10.0 exits 1 after Icarus rejects four zero-delay interconnects.
-# The run also omits 8,045 non-zero conditional cell delays. Item 7 digital
-# stays unmet (no_evidence). See verification/functional-verification-sdf.report.json
-# for the refusal and verification/README.md for the per-class counts.
+# Post-route 16-lane SDF loopback (T1 item 7, digital). With the 1 ns routed SDF
+# and the per-instance timing wrappers, klt 0.10.0 still exits 1: Icarus rejects
+# four zero-delay interconnects on one internal bus bit, and all three loopback
+# scenarios fail. The wrappers and the annotated paths carry all 13,675 non-zero
+# cell delays to the simulator, so no non-zero cell delay is omitted; the binding
+# refusal is what the committed run records. Item 7 digital stays unmet (no_evidence).
+# See verification/functional-verification-sdf.report.json for the refusal and
+# verification/README.md for the delay account.
 verification/functional_verification_sdf.sh
 
 # Circuit sim of all four drawn cells against the ASAP7 BSIM-CMG cards at TT/SS/FF
