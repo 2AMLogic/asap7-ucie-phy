@@ -4,7 +4,7 @@ The Guide generates this backlog snapshot from GitHub labels. See the [roadmap](
 Edit only outside the markers.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T03:44:48Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T09:07:57Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -16,7 +16,6 @@ _None._
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
 - **#417**: Deliver delay-complete T1 item 7 digital SDF evidence *(held)*
-- **#444**: Investigate a legal route for V1 landings facing standard-cell M1
 
 ## Important
 
@@ -24,8 +23,6 @@ _None._
 
 - **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(held)*
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7
-- **#417**: Deliver delay-complete T1 item 7 digital SDF evidence *(held)*
-- **#444**: Investigate a legal route for V1 landings facing standard-cell M1
 
 ## Ready
 
@@ -44,7 +41,6 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7
-- **#444**: Investigate a legal route for V1 landings facing standard-cell M1
 
 ## PRs Awaiting Review
 
@@ -66,7 +62,6 @@ Issues carrying `loom:curated`.
 - **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(curated)* *(held)*
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7 *(curated)*
 - **#417**: Deliver delay-complete T1 item 7 digital SDF evidence *(curated)* *(held)*
-- **#444**: Investigate a legal route for V1 landings facing standard-cell M1 *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -82,14 +77,14 @@ _None._
 | Bucket | Count |
 |------|-------|
 | Operator merge-risk holds | 0 |
-| Very important | 2 |
-| Important | 4 |
+| Very important | 1 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 5 |
+| Curated | 4 |
 | Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

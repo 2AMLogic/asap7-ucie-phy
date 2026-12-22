@@ -11,6 +11,9 @@ triage role; entries are newest first.
 
 ### 2026-12-22
 
+- **PR #447**: chore(loom): resync installed Loom to v0.20.164
+- **PR #446**: feat: trace paired V1 landings to pin access and grade tech-LEF levers
+- **Issue #444** (closed): Investigate a legal route for V1 landings facing standard-cell M1
 - **PR #443**: feat: measure the klt 0.10.9 landing repair on the routed slice
 - **Issue #435** (closed): Measure the released V1 landing repair on the routed slice
 
