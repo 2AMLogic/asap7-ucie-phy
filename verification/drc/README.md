@@ -1087,3 +1087,67 @@ All four tapped drawn cells remain **0 violations (`status: clean`)**, and every
 stays exactly **16 x** `layout/slice_routed.gds` (`d6e2ca5b...`, 406 violations across 4 rules): 0 violations from the four drawn cells and
 0 from the column M1-M7 supply grid. `klt signoff` item 3 stays **unmet** and no record in this directory is cited by the manifest.
 
+## Issue #435: the released V1 landing wire-tip retraction measured on the routed slice at klt 0.10.9 (scratch, 2026-12-22)
+
+Record: `slice_routed.klt-0-10-9-scratch.drc.compare-record.json`, with `slice_routed.klt-0-10-9-scratch.envelope.json` (all 406 markers) and
+the 0.10.9 `place-and-route` report `slice_routed.klt-0-10-9-scratch.pnr.report.json` committed beside it. A **scratch comparison, not a run on
+a changed stream**: no committed GDS, pin, manifest or signoff citation changed, and nothing here is T1 item 3 evidence. Earlier records stay
+untouched. Layout results against a predictive PDK, not measurements.
+
+**Why this run exists.** Upstream added a third, retracting pass for the paired `V1.M1.EN.1` + `M1.S.4` landing case
+([`2AMLogic/klayout-tools#9345`](https://github.com/2AMLogic/klayout-tools/pull/9345), in the published 0.10.9 wheel): once the two add-only
+repairs settle, it cuts back the short end of a **top-level wire** facing a landing whose enclosure repair the spacing check refused. Its
+fixture clears both markers and reports `via_pad_trim.m1_landing_wire_tips_retracted`. Whether any landing on this slice qualifies was
+unmeasured, and #19 leaves the repair of the 406-per-slice residue to separate work.
+
+**What was run.** The scratch harness reused `layout/pnr/regen.py`'s staging functions and kept the outputs. The comparison record's
+`inputs` hash for `verification/drc/pnr_at_pin.py` identifies the [harness used for both runs](https://github.com/2AMLogic/asap7-ucie-phy/blob/ebe2b450121854a06346af5497e0612cd3b30220/verification/drc/pnr_at_pin.py).
+Tools: klt 0.10.9 (published wheel, `af4268097d...`), OpenROAD `26Q3-1510-g6cb3f2b704` (the
+baseline build), the pinned lambdapdk v0.2.17 archive (`ac7e950c...`), the pinned standalone KLayout 0.30.12 binary and the `klayout` module
+pinned to 0.30.12.
+
+| Step | Result |
+|---|---|
+| Baseline reproduction: `layout/pnr/regen.py --check` at klt 0.10.0 | Exit 0. GDS, DEF, SPEF and netlist match the committed bytes. SDF matches after normalizing its `DATE` field. |
+| `layout/pnr/regen.py` at klt 0.10.9, committed request unchanged | **exit 1**: `post_route_spef` fails (`klt extract --parasitics ... deck 'asap7' is a FinFET extraction deck; --abstract-cell-lef, --abstract-cells are not supported for FinFET extraction`) and no report is returned |
+| Same staging at 0.10.9 with `post_route_spef`, `post_route_sdf` and `post_route_sdf_time_unit` removed from the request copy | exit 0; routed DEF `f9e5ad11...`, merged GDS `d6e2ca5b...`, post-route netlist `b8be98b7...`: **byte-identical to the committed r15 stream**, in two runs (module 0.30.14 and 0.30.12) |
+| `klt drc` at 0.10.9, packaged `asap7.drc` (`sha256:82a03bff...`, the same bytes as the 0.10.0 deck), the 272-category assertion of r15 | **406 / 4**, unchanged |
+
+The three removed options switch off only the trailing SPEF and SDF extraction, which runs after the DEF->GDS merge and reads the merged GDS,
+so the routed DEF, the GDS and the repair counters do not depend on them. The `post_route_spef` failure is filed upstream as
+[`2AMLogic/klayout-tools#10309`](https://github.com/2AMLogic/klayout-tools/issues/10309). It matters to the #417 pin bump: the committed
+request sets `post_route_spef: true`, and `regen.py` exits without writing anything when the pass fails.
+
+**Repair counters (klt 0.10.0 -> 0.10.9).** `via_pad_trim.m1_landing_wire_tips_retracted` absent -> **0**;
+`m1_v1_enclosures_remaining` 266 -> 266; `m1_v1_enclosures_repaired` 6,857 -> 6,857; `m1_landing_pairs_extended` 1 -> 1;
+`m1_landing_pad_wire_pairs_extended` 67 -> 67; `tip_check` 140 (all 105 `M1.S.4` pad-attributed) with an identical marker list;
+`power_stack_repair` 728 patches and `m4_grid_repair` clean, both unchanged.
+
+| Rule | Slice r15 (klt 0.10.0) | Slice at klt 0.10.9 | Change |
+|---|---:|---:|---:|
+| `V1.M1.EN.1` | 266 | **266** | 0 |
+| `M1.S.4` | 105 | **105** | 0 |
+| `M1.S.3` | 34 | **34** | 0 |
+| `M1.S.2` | 1 | **1** | 0 |
+| Other 268 categories | 0 | **0** | 0 |
+| **Total** | **406 / 4** | **406 / 4** | **0** |
+
+Before and after agree on every one of the 272 categories, and the 406 markers are the same multiset (`rule`, bbox, `source_cell`). The 0.10.9
+grader was checked on the committed stream: it returns r15's markers exactly, so both sides are graded alike.
+
+**Why no landing qualifies.** 102 of the 266 `V1.M1.EN.1` landings carry an `M1.S.4` marker abutting the cut; the other 164 carry none. At
+all 102 the landing's M1 pad is flush with its 18 x 18 nm cut east and west. Read from the geometry (every M1 shape interacting each abutting
+marker, classified by the cell holding the shape), all 102 face **library-cell M1**, a shape inside a standard-cell instance
+(`AOI21xp5` 43, `OAI21xp5` 42, `TIEHIx1` 10, `BUFx5` 4, `OA21x2` 2, `BUFx3` 1), and none faces a top-level wire. The released pass cuts back
+only the short end of a top-level wire that is a dangling tip and never touches library-cell M1, so the paired wire-tip case it fixes is
+absent from this slice. One site to reproduce, in top-cell dbu (0.25 nm): `V1.M1.EN.1` bbox (75852, 9180)-(75924, 9252) on `VIA_VIA12`,
+with the `M1.S.4` marker (75764, 9172)-(75852, 9212) west of it across a 22 nm gap, facing an `AOI21xp5_ASAP7_75t_R$VAR1` M1 shape whose
+right edge is x = 75764.
+
+**Consequences.** A zero retraction count and no new violation are the measured result: the released repair clears none of the routed-slice
+residue, and the column stays at 16 x 406 = 6,496 (r16; not re-run, because the column did not change). LVS and supply connectivity: the
+candidate GDS and netlist are the committed bytes, so `evidence/item4-lvs/slice_routed.r23.report.json` (`status: match`, 0 errors,
+`power_connectivity.status: match`) already binds them and was not re-run. `klt signoff` item 3 stays **unmet** and no record in this
+directory is cited by the manifest. Clearing the residue for #19 now needs a repair for a cut-flush `VIA_VIA12` landing that faces
+library-cell M1, or a routing change that avoids one.
+
