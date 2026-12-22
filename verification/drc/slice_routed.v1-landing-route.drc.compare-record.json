@@ -138,7 +138,7 @@
         "patches": 728,
         "status": "repaired"
       },
-      "reading": "the pad keeps its 18 nm width, so the router accepts the same landings and the post-route netlist is byte-identical to the committed one; north and south of the cut the pad itself now gives the complete 5 nm side V1.M1.EN.1 asks for, so the merge has nothing to repair (remaining 266 -> 0). The 6 nm taller pad brings its corners within the deck's 20 nm corner-to-corner limit of neighbouring M1 (M1.S.6 x 1,464) and its 28 nm edges into the tip classes (M1.S.5, M1.S.2): V1.M1.EN.1 is traded for 1,459 new markers",
+      "reading": "the pad keeps its 18 nm width, the router completes, and the post-route netlist is byte-identical to the committed one; north and south of the cut the pad itself now gives the complete 5 nm side V1.M1.EN.1 asks for, so the merge has nothing to repair (remaining 266 -> 0). The 6 nm taller pad brings its corners within the deck's 20 nm corner-to-corner limit of neighbouring M1 (M1.S.6 x 1,464) and its 28 nm edges into the tip classes (M1.S.5, M1.S.2). M1 spacing markers increase from 140 to 1,819 (+1,679); total violations increase from 406 to 1,819 (+1,413), across 5 rather than 4 nonzero rules (M1.S.5 and M1.S.6 appear, V1.M1.EN.1 clears)",
       "tech_lef": "VIA12 LAYER M1 RECT -0.009 -0.014 0.009 0.014 (18 x 28 nm: 5 nm north and south of the cut, still flush east and west)",
       "tip_check": {
         "status": "violations",
@@ -173,7 +173,7 @@
       "tech_lef": "LAYER M1 SPACING 0.025 (both lines), VIA12 unchanged"
     }
   },
-  "claim": "Scratch investigation for issue #444 of the 102 paired V1.M1.EN.1 + M1.S.4 landing sites of the routed slice. The obstruction is reproduced from the committed stream at a named site and on a six-variant synthetic fixture graded by the packaged deck, where moving the landing one M2 pitch along the same pin bar clears both markers. The landing is OpenROAD pin access's cut-flush VIA12 pad on an M1 pin bar that sits edge-on the 36 nm track grid; the klt request exposes no access-point control, so the staged tech LEF is the only lever the routing flow can reach. Five LEF edits were routed in scratch at the repo pin: one starves 35 pins and fails the route stage, three do not converge, and the one that routes (candidate D) clears V1.M1.EN.1 (266 -> 0) but adds 1,459 spacing violations (406 -> 1,819), so it is rejected. No layout is adopted, the pin is unchanged, and the record states what was tried and why none of it moves the landing.",
+  "claim": "Scratch investigation for issue #444 of the 102 paired V1.M1.EN.1 + M1.S.4 landing sites of the routed slice. The obstruction is reproduced from the committed stream at a named site and on a six-variant synthetic fixture graded by the packaged deck, where moving the landing one M2 pitch along the same pin bar and extending its M1 pad clears both markers at the synthetic example. The landing is OpenROAD pin access's cut-flush VIA12 pad on an M1 pin bar that sits edge-on the 36 nm track grid; the klt request exposes no access-point control, so the staged tech LEF is the lever tested here. Five LEF candidates were routed in scratch at the repo pin: one starves 35 pins and fails the route stage, three do not converge, and the one that routes (candidate D) clears V1.M1.EN.1 (266 -> 0) but increases M1 spacing markers from 140 to 1,819 (+1,679), bringing total violations from 406 to 1,819 (+1,413); it is rejected. No acceptable routed repair was demonstrated.",
   "comparison": "candidate-changes-counts-and-is-rejected",
   "coverage": {
     "coverage_assertion_satisfied": true,
@@ -187,9 +187,9 @@
     "unmodeled_rules_count": 62
   },
   "disposition": {
-    "adoption": "none: the candidate D pad is a measured option for a later regen.py staging change (a scratch-copy tech-LEF edit like patch_diode), to be decided with the router-side outcome upstream",
-    "result": "a legal landing exists at the paired sites (the fixture moves it one M2 pitch along the same pin bar and the packaged deck reports nothing); producing it needs the router to select that access point, and no request field or tech-LEF edit makes it do so: a deck-exact M1 spacing starves pins (B) or stalls (C, E), and a wider pad trades V1.M1.EN.1 for spacing violations (D, A)",
-    "what_this_does_not_clear": "M1.S.4 (4), M1.S.3 (36) and M1.S.2 (166) are unchanged by candidate D; clearing them for #19 needs an access-point selection that applies the deck's tip rules against the placed neighbourhood"
+    "adoption": "none: candidate D is rejected; further router-side investigation is needed before adopting a repair",
+    "result": "the synthetic example clears both markers with a one-pitch move along the same bar and an extended M1 pad (v3, v4, v6); a move alone retains an enclosure marker (see fixture.movement_only_control). Fit and connectivity of these variants across the 102 placed neighbourhoods remain unverified. Selecting and enclosing a legal landing needs router work: an M1 spacing of 31 nm starves pins with the wider pad (B) or stalls with the original pad (C); 25 nm also stalls (E). A wider pad stalls (A) and a taller pad routes but introduces spacing violations (D).",
+    "what_this_does_not_clear": "candidate D leaves M1.S.4 (105 -> 4), increases M1.S.3 (34 -> 36) and M1.S.2 (1 -> 166), and adds M1.S.5 (0 -> 149) and M1.S.6 (0 -> 1,464); clearing these for #19 needs access-point selection that applies the deck's tip and enclosure rules against the placed neighbourhood"
   },
   "inputs": {
     "check_input": "layout/pnr/regen.py --check-input exit 0 before each run (pnr_at_pin.py refuses a drifted netlist)",
@@ -240,8 +240,8 @@
       "M1.S.5 and M1.S.6": 38,
       "M1.S.5 only": 44,
       "M1.S.6 only": 1,
-      "method": "for each r15 paired cut, the candidate D markers of any rule within 35 nm of it",
-      "none (the fresh route differs there)": 19
+      "method": "for each r15 paired cut, count candidate D markers of any rule within 35 nm of it. The 82 cuts with M1.S.5 nearby include 38 with M1.S.6 nearby as well. This proximity count does not establish that a candidate marker is on the same gap.",
+      "none within 35 nm": 19
     },
     "v1_m1_en_1_markers": 0
   },
@@ -297,7 +297,7 @@
       "the router's rule set carries none of the deck's length-conditioned tip rules (M1.S.2-M1.S.5) nor V1.M1.EN.1: LEF M1 SPACING is 0.018, the deck wants 25-31 nm against the pad's 22 nm edge, and the LEF VIA12 M1 pad is cut-flush east and west (issue #435's record, place_and_route_via_pad.py's own header)",
       "the DEF->GDS merge draws VIA_VIA12 from the same tech LEF (KLayout LEF/DEF reader), so a pad edit reaches the merged GDS unchanged: candidate D's pad measures 18 x 28 nm"
     ],
-    "stated": "the router's pin access (OpenROAD detailed_route through klt place-and-route), not the DEF->GDS merge: the merge's via_pad_trim is deck-aware and repairs 6,857 landings, but it can only add metal around a cut the router placed; the 102 paired cuts sit where the deck allows none"
+    "stated": "the router's pin access (OpenROAD detailed_route through klt place-and-route): the merge's via_pad_trim is deck-aware and repairs 6,857 landings by adding metal around cuts the router placed; all 102 paired sites face library-cell M1, and both tested in-place pad extensions at the example leave spacing violations"
   },
   "reproduction": {
     "example_site_geometry_nm": {
@@ -306,7 +306,7 @@
       "m2_wire_end": "(18927, 2295)-(18981, 2313), 18 nm wide, ending at the cut's east edge",
       "markers": "V1.M1.EN.1 on the cut; M1.S.4 (18941, 2293)-(18963, 2303), the 22 nm gap between the arm end and the pad's west edge",
       "method": "klayout 0.30.12 pya RecursiveShapeIterator over layout/slice_routed.gds, every M1 (19/0), V1 (21/0) and M2 (20/0) shape in a 112 x 64 nm window",
-      "other_net_m1_L": "bbox (18864, 2194)-(18941, 2360); its arm ends at x = 18941 with a 10 nm tall east edge over y 2293..2303 (a narrow tip, < 24 nm)",
+      "other_net_m1_L": "bbox (18864, 2194)-(18941, 2360); its arm ends at x = 18941 with an 18 nm tall east edge over y 2285..2303 (top-cell dbu x = 75764, y = 9140..9212; a narrow tip, < 24 nm). The 10 nm span y 2293..2303 is the portion facing the pad in the spacing marker.",
       "pin_bar_m1_same_net": "bbox (18972, 2230)-(18990, 2360), 18 nm wide, the AOI21xp5 A1 pin bar"
     },
     "example_site_top_cell_dbu": {
@@ -356,10 +356,43 @@
       "envelope_sha256": "sha256:92811b7c4ca5991726e4f3a271d61e1bd3d8eba5f28826f26ed67defe5d60286",
       "file": "verification/drc/v1-landing-fixtures.gds",
       "grader": "klt 0.10.9 --portable-paths for the committed envelope (the 0.10.0 pin has no portable-path form and would record the deck's host path, decision 0012); the same deck bytes (sha256:82a03bff...) at klt 0.10.0 give the same four markers",
+      "movement_only_control": {
+        "added_marker": {
+          "bbox_dbu": [
+            91852,
+            9324,
+            91924,
+            9396
+          ],
+          "rule": "V1.M1.EN.1"
+        },
+        "base_variant": "v3_pad_18x28_up36",
+        "coverage_assertion_satisfied": true,
+        "m1_pad_after_bbox_dbu": [
+          91852,
+          9316,
+          91924,
+          9404
+        ],
+        "m1_pad_before_bbox_dbu": [
+          91852,
+          9304,
+          91924,
+          9416
+        ],
+        "method": "read the committed fixture with klayout 0.30.12, replace only the indicated M1 rectangle in v3 with the 18 x 22 nm original pad centred on the moved cut, keeping the 36 nm displacement, and grade the scratch copy at klt 0.10.0 with the r15 272-name assertion and the same packaged deck",
+        "result": "the original pad at the moved location still violates enclosure; the clean synthetic variants also require pad extension",
+        "rule_categories": 272,
+        "rule_counts": {
+          "M1.S.4": 2,
+          "M1.S.5": 1,
+          "V1.M1.EN.1": 2
+        }
+      },
       "reading": [
         "v1, the committed landing: V1.M1.EN.1 and M1.S.4, the paired case",
         "v5 and v2, a wider pad in place (28 x 22, or 18 x 28): V1.M1.EN.1 clears, the spacing marker stays (M1.S.4 at 17 nm, or M1.S.5 at 22 nm)",
-        "v3, v4 and v6, the landing moved one 36 nm M2 pitch north along the same bar: no marker, with the 18 x 28 pad, with the LEF pad plus a 2 nm west extension, or with the 28 x 22 pad"
+        "v3, v4 and v6: the landing moved one 36 nm M2 pitch north along the same bar AND its M1 pad extended by 3 nm north and south (18 x 28), 2 nm west (20 x 22, with the pin bar supplying east enclosure), or 5 nm east and west (28 x 22); no marker in these synthetic variants"
       ],
       "rule_counts": {
         "M1.S.4": 2,
@@ -1131,10 +1164,11 @@
   "scope": {
     "committed_streams_changed": false,
     "layout_adopted": false,
-    "measured_here": "the committed slice netlist and P&R request re-routed in scratch at klt 0.10.0 with one tech-LEF edit per candidate, graded with the full 272-category packaged asap7.drc assertion of r15 (no --rules, no --waivers, nothing filtered or relaxed); candidate D also re-run through klt lvs",
+    "measured_here": "the committed slice netlist and P&R request re-routed in scratch at klt 0.10.0 with the tech-LEF edits listed above, with the completed candidate graded against the full 272-category packaged asap7.drc assertion of r15 (no --rules, no --waivers, nothing filtered or relaxed); candidate D also re-run through klt lvs",
     "not_done_here": [
       "adoption of any changed layout, LEF edit or harness default: the committed stream, layout/pnr/regen.py and slice.pnr.json are untouched",
       "the lane column (layout/lane_column.gds is a 16x assembly of the slice and did not change)",
+      "fit and connectivity of any moved fixture variant in all 102 placed neighbourhoods",
       "the 164 V1.M1.EN.1 landings' spacing environment beyond the survey counts, and M1.S.3 (34) / M1.S.2 (1), which candidate D does not target",
       "post-route STA or functional re-runs (geometry of the routed DEF is a fresh route; timing is not claimed)"
     ],

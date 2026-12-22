@@ -1160,12 +1160,13 @@ here is T1 item 3 evidence. Earlier records stay untouched. Layout results again
 
 **Why this run exists.** The #435 record left 102 paired sites: a `V1.M1.EN.1` marker on a `VIA_VIA12` cut abutted by an `M1.S.4`
 marker, every one facing library-cell M1, with the released wire-tip retraction reaching none of them. This pass reproduces the
-obstruction, names the repair owner, and measures every lever the routing flow can reach. The scratch harness
+obstruction, names the repair owner, and measures two levers available to the routing flow. The scratch harness
 `verification/drc/pnr_at_pin.py` gained two options for it, `--v1-pad-enclosure-um EAST_WEST NORTH_SOUTH` and `--m1-spacing-um`,
 which edit the staged scratch copy of the archive's `asap7_tech.lef`; nothing in the repository is written.
 
 **The obstruction, reproduced from the committed stream.** At the #435 example site (top-cell dbu, cut (75852, 9180)-(75924, 9252)),
-the M1 and V1 shapes in nm are: the `AOI21xp5` A2 pin, an L whose arm ends at x = 18941 with a 10 nm tall east edge; the A1 pin bar
+the M1 and V1 shapes in nm are: the `AOI21xp5` A2 pin, an L whose arm ends at x = 18941 with an 18 nm tall east edge
+(y = 2285–2303, top-cell dbu y = 9140–9212); the 10 nm span y = 2293–2303 faces the pad in the spacing marker; the A1 pin bar
 (18972, 2230)-(18990, 2360), 18 nm wide, the landed pin; the `VIA_VIA12` pad (18963, 2293)-(18981, 2315), 18 x 22 nm, flush with the
 cut west and east; the cut (18963, 2295)-(18981, 2313) on the M1 track x = 18972; and the 18 nm M2 wire ending at the cut's east edge.
 The deck reports `V1.M1.EN.1` on the cut and `M1.S.4` (18941, 2293)-(18963, 2303), the 22 nm gap between the arm end and the pad's west
@@ -1178,13 +1179,13 @@ centre, sits on a track. The on-track cut is therefore flush with one bar edge, 
 the library leaves (31 nm here, exactly the deck's narrow-tip limit): 31 - 9 = 22 nm is `M1.S.4`. The same 2 nm wings north and south
 of the cut sit on that open side, so under `V1.M1.EN.1` (`insufficient_enclosure_axis`: one complete side at 5 nm, its opposite at 2 nm)
 neither the top nor the bottom side clears 5 nm along its whole width and the flush side has 0 nm: both axis pairs are short. The pad
-cannot be extended toward the neighbour (17 nm left against 31 nm), which is why the merge's `via_pad_trim` counts it `remaining`.
-The landing has to move; in place it is legal under none of the deck's edge classes.
+extended 5 nm toward the neighbour leaves 17 nm against the 31 nm limit. This explains the obstruction to the merge's
+`via_pad_trim` at the example site. Both in-place pad extensions tested below leave spacing violations.
 
 **Repair owner: the router's pin access, not the DEF->GDS merge.**
 
-- `via_pad_trim` is deck-aware and repairs 6,857 landings by adding metal around cuts the router placed; the 102 sit where the deck
-  allows none.
+- `via_pad_trim` is deck-aware and repairs 6,857 landings by adding metal around cuts the router placed; the 102 paired sites face library-cell M1,
+  and the tested in-place pad extensions at the example site leave spacing violations.
 - The request exposes no access-point control: at 0.10.0 the generated route stage calls `detailed_route` with `-output_drc`,
   `-output_maze` and `-or_seed` only. OpenROAD `26Q3-1510-g6cb3f2b704` offers `-via_access_layer`,
   `-via_in_pin_bottom_layer`, `-via_in_pin_top_layer`, `-min_access_points` and `-no_pin_access`; none is a request field.
@@ -1208,10 +1209,15 @@ the same deck bytes (`sha256:82a03bff...`) at klt 0.10.0 give the same four mark
 | moved north, LEF pad plus a 2 nm west extension (20 x 22) | clear | none |
 | moved north (28 x 22) | clear | none |
 
-A legal landing exists on the same pin one M2 pitch along the bar, with the pad the flow already draws. The router did not pick it
-because nothing tells it to.
+The three clean variants of this example move the cut and its M2 landing one pitch along the bar and extend the M1 pad.
+Variant v3 adds 3 nm north and south (5 nm enclosure on each side), v4 adds 2 nm west (the bar supplies the opposing
+side's enclosure), and v6 adds 5 nm east and west. In a scratch control, restoring only v3's pad to the original 18 x 22 nm
+at the moved location (M1 box (91852, 9316)–(91924, 9404) in top-cell dbu) adds a `V1.M1.EN.1` marker at
+(91852, 9324)–(91924, 9396). The pinned klt 0.10.0 run satisfies the same 272-category assertion and reports five markers
+across the fixture (two enclosure and three spacing). The clear variants demonstrate a local geometry option for the
+synthetic example. Fit and connectivity across the 102 placed neighbourhoods remain unverified.
 
-**What was tried.** Same seed, same request, klt 0.10.0 at the pin, one tech-LEF edit per candidate, run through the harness
+**What was tried.** Same seed, same request, klt 0.10.0 at the pin, the tech-LEF edits below, run through the harness
 (`pnr_at_pin.py --v1-pad-enclosure-um ...`, `--m1-spacing-um ...`). Two runs at a time on a shared host.
 
 | Candidate | Tech-LEF edit (scratch) | Outcome |
@@ -1238,14 +1244,15 @@ neighbourhood (adjacent cells, followpin rails) at the same value and is left wi
 | `M1.S.5` | 0 | **149** | +149 |
 | `M1.S.6` | 0 | **1,464** | +1,464 |
 | Other 266 categories | 0 | **0** | 0 |
-| **Total** | **406 / 4** | **1,819 / 6** | **+1,413 / +2 rules** |
+| **Total** | **406 / 4** | **1,819 / 5** | **+1,413 / +1 rule** |
 
 `via_pad_trim` has nothing left to repair (`m1_v1_enclosures_remaining` 266 -> 0, `m1_v1_enclosures_repaired` 6,857 -> 0), and
 `power_stack_repair` (728 patches) and `m4_grid_repair` are unchanged. But the 6 nm taller pad brings its corners within the deck's
-20 nm corner-to-corner limit of neighbouring M1 and its 28 nm edges into the tip classes: at 82 of the 102 paired cut positions the
-22 nm gap is now an `M1.S.5` marker instead of `M1.S.4`, at one more an `M1.S.6`, at 19 none (the fresh route differs there), and 1,464
-`M1.S.6` markers appear across the slice. **Candidate D is rejected**: it
-trades the enclosure family for more spacing violations, and it leaves the committed stream's 406 in far better shape than its own 1,819.
+20 nm corner-to-corner limit of neighbouring M1 and its 28 nm edges into the tip classes. Within 35 nm of the 102 original paired
+cut positions, 82 have a candidate-D `M1.S.5` marker (38 of those also have `M1.S.6`), one more has only `M1.S.6`, and 19 have no
+marker within that search radius. This is a proximity count across a fresh route; matching the marker to the original gap would require
+a geometric comparison. Across the slice, M1 spacing markers rise from 140 to 1,819 (+1,679), including 1,464 `M1.S.6` markers.
+**Candidate D is rejected.** Two spacing rule families appear, one enclosure family clears, and total violations rise from 406 to 1,819.
 
 **LVS and supply connectivity of candidate D** (`klt lvs` at 0.10.0, the `evidence/item4-lvs/slice_routed.r23.request.json` request with
 the layout and reference pointing at the scratch GDS and netlist): `status: match`, 0 errors, `mismatch_count` 269, nets 15,419 /
@@ -1255,8 +1262,9 @@ its fields are copied into the record.
 
 **Consequences.** Nothing is adopted: the pin stays 0.10.0, the committed stream stays at 406 per slice and 16 x 406 = 6,496 on the
 column (not re-run, because nothing changed), and `klt signoff` item 3 stays **unmet** with no record here cited by the manifest. The
-102 paired sites are now attributed: a cut-flush landing that pin access placed against a 31 nm gap, legal nowhere in place, legal one
-M2 pitch along the same pin. Producing that landing is router work, filed upstream as
+102 paired sites are attributed to cut-flush landings facing library-cell M1. The example fixture clears the two markers
+with a one-pitch move and an extended pad; the routed experiments yielded no acceptable repair. Selecting and enclosing a legal landing
+in the placed neighbourhood is router work, filed upstream as
 [`2AMLogic/klayout-tools#10349`](https://github.com/2AMLogic/klayout-tools/issues/10349) with the fixture as the reproducer. For #19
 the next eligible step is that upstream outcome, or a post-route pass of our own that re-picks access points; neither is measured here.
 
