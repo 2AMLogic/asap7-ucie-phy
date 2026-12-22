@@ -74,6 +74,15 @@ run_check "layout/pnr/regen.py --check-input" \
 run_check "layout/pnr/test_check_input.py" \
     python3 -I layout/pnr/test_check_input.py
 
+# Self-test of the scratch P&R harness's tech-LEF edits (issue #444): the
+# VIA12 M1 landing pad widened east and west and LAYER M1's two SPACING
+# values replaced, each against a minimal LEF fixture, nothing else in the
+# file moving, an edit whose text is not found exactly once refused rather
+# than silently skipped, and the --drop-post-route-extraction request copy.
+# stdlib-only python3.
+run_check "verification/drc/test_pnr_at_pin.py" \
+    python3 -I verification/drc/test_pnr_at_pin.py
+
 # The routed STA report's input tie-off, and the self-test of that gate: the
 # same pair as the pnr block above, for the sta regen script. Both are
 # stdlib-only python3.
