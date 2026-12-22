@@ -537,20 +537,30 @@
       },
       "what": "six synthetic variants of the example site's M1, V1 and M2 shapes (the other-net L, the pin bar, the pad, the cut, the M2 wire end and the VIA12 M2 rect), 2 um apart in one top cell, generated with the klayout 0.30.12 module"
     },
-    "reading": "The bar is 18 nm wide and sits with its west edge on the M1 track, so the on-track cut is flush with that edge and the pad protrudes 9 nm east of nothing and west into the 31 nm gap the library leaves between the bar and the neighbouring net's arm end; 31 - 9 = 22 nm is the M1.S.4 gap. The pad's 2 nm wings north and south of the cut sit on that open side, so under V1.M1.EN.1 neither the top nor the bottom side of the cut clears 5 nm along its whole width, and the west side has 0 nm: both axis pairs are short. The deck's V1.M1.EN.1 wants one complete side at 5 nm and its opposite at 2 nm (decks/asap7.drc, insufficient_enclosure_axis).",
+    "reading": "The example cut spans x = 75852..75924 dbu and is centred on the A1 pin bar's west edge at x = 75888 dbu (18972 nm). Its east half overlaps A1. The cut and pad extend 9 nm west into the 31 nm gap to the A2 arm, leaving the 22 nm M1.S.4 gap. On the west half, the pad supplies 2 nm of enclosure north and south and 0 nm west. Neither axis meets V1.M1.EN.1, which requires 5 nm along one complete side and 2 nm along its opposite (decks/asap7.drc, insufficient_enclosure_axis).",
     "survey_of_the_266_landings": {
       "landings_with_an_abutting_m1_s_4_marker": 102,
-      "method": "pya, flat M1 of layout/slice_routed.gds: for each V1.M1.EN.1 marker the VIA_ pad, the library M1 overlapping it (the landed pin), the open side and the gap to the nearest other-net M1 inside the pad's y-span",
+      "method": "For each V1.M1.EN.1 box in slice_routed.r15.envelope.json, locate the matching VIA_VIA12 cut (21/0) in layout/slice_routed.gds and measure its via pad (19/0) in top-cell coordinates using KLayout 0.30.12. Intersect the cut with the placed standard-cell M1 polygons (19/0). Count W when library M1 covers exactly the east half, E when it covers exactly the west half, and record the corner overlap separately.",
       "open_side": {
-        "E": 92,
-        "W": 174
+        "E": 115,
+        "W": 150,
+        "corner": 1
+      },
+      "corner_overlap": {
+        "cell": "NAND2xp33_ASAP7_75t_R",
+        "cut_bbox_top_cell_dbu": [39996, 146268, 40068, 146340],
+        "library_m1_overlap_bbox_top_cell_dbu": [39996, 146304, 40056, 146340]
       },
       "pad_enclosure_of_its_cut_nm": {
+        "E": 0,
         "N": 2,
         "S": 2,
-        "bar_side": 0,
-        "open_side": 0,
+        "W": 0,
         "sites": 266
+      },
+      "paired_open_side": {
+        "E": 39,
+        "W": 63
       },
       "paired_population": "the 102 of issue #435's record, recounted from the envelope of record: a V1.M1.EN.1 cut abutted by an M1.S.4 marker",
       "v1_m1_en_1_markers": 266

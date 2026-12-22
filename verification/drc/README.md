@@ -1170,15 +1170,19 @@ the M1 and V1 shapes in nm are: the `AOI21xp5` A2 pin, an L whose arm ends at x 
 (18972, 2230)-(18990, 2360), 18 nm wide, the landed pin; the `VIA_VIA12` pad (18963, 2293)-(18981, 2315), 18 x 22 nm, flush with the
 cut west and east; the cut (18963, 2295)-(18981, 2313) on the M1 track x = 18972; and the 18 nm M2 wire ending at the cut's east edge.
 The deck reports `V1.M1.EN.1` on the cut and `M1.S.4` (18941, 2293)-(18963, 2303), the 22 nm gap between the arm end and the pad's west
-edge. A survey of all 266 `V1.M1.EN.1` landings (flat M1 of `layout/slice_routed.gds`, klayout 0.30.12 pya) finds the same shape at
-every one: the pad encloses its cut 0 nm east and west and 2 nm north and south, and the cut protrudes 9 nm past the landed bar (west at
-174 sites, east at 92).
+edge.
 
-**Reading.** The library's pin bars are 18 nm wide on a 54 nm site grid, the M1 tracks are 36 nm apart, so a bar's edge, not its
-centre, sits on a track. The on-track cut is therefore flush with one bar edge, and the pad protrudes 9 nm past the other into the gap
-the library leaves (31 nm here, exactly the deck's narrow-tip limit): 31 - 9 = 22 nm is `M1.S.4`. The same 2 nm wings north and south
-of the cut sit on that open side, so under `V1.M1.EN.1` (`insufficient_enclosure_axis`: one complete side at 5 nm, its opposite at 2 nm)
-neither the top nor the bottom side clears 5 nm along its whole width and the flush side has 0 nm: both axis pairs are short. The pad
+At all 266 `V1.M1.EN.1` sites, the via pad encloses its cut by 0 nm west and east and 2 nm north and south. Intersecting each cut
+with placed standard-cell M1 in `layout/slice_routed.gds` (KLayout 0.30.12) gives 150 cuts with only the east half covered
+(9 nm protrudes west) and 115 with only the west half covered (9 nm protrudes east). At the remaining `NAND2xp33_ASAP7_75t_R`
+site, library M1 covers only the northwest corner. The cut is (39996, 146268)–(40068, 146340) and the overlap is
+(39996, 146304)–(40056, 146340) in top-cell dbu. Of the 102 cuts abutted by an `M1.S.4` marker, 63 protrude west and 39 east.
+
+**Reading.** The library site grid is 54 nm and the M1 track pitch is 36 nm. At the `AOI21xp5` example site, the cut is
+centred on the pin bar's west edge at x = 75888 dbu (18972 nm). Its east half overlaps the bar. The gap from the bar to
+the A2 arm is 31 nm, the deck's narrow-tip limit. The cut and pad extend 9 nm west into that gap, leaving the 22 nm
+`M1.S.4` gap. On that west half, the pad alone supplies 2 nm to the north and south and 0 nm to the west. Neither axis
+meets `V1.M1.EN.1`, which requires 5 nm along one complete side and 2 nm along its opposite. The pad
 extended 5 nm toward the neighbour leaves 17 nm against the 31 nm limit. This explains the obstruction to the merge's
 `via_pad_trim` at the example site. Both in-place pad extensions tested below leave spacing violations.
 
