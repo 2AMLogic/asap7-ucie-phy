@@ -11,7 +11,9 @@ triage role; entries are newest first.
 
 ### 2026-12-21
 
+- **PR #440**: feat: add target-clock post-route STA record for both clock domains
 - **PR #434**: docs: refresh the roadmap to 2026-12-21
+- **Issue #436** (closed): Measure routed timing at the 4 GHz target across both clock domains
 
 ### 2026-12-17
 
