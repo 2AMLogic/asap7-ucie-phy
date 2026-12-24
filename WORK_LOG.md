@@ -9,6 +9,10 @@ triage role; entries are newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-24
+
+- **PR #453**: chore(loom): resync installed Loom to v0.20.176
+
 ### 2026-12-22
 
 - **PR #449**: chore(loom): resync installed Loom to v0.20.165
@@ -422,11 +426,4 @@ triage role; entries are newest first.
 - **Issue #17** (closed): T1 item 1 (design sources): synthesized ASAP7 gate-level netlist for rtl/slice.v plus TX-driver/RX-front-end schematic netlists
 - **PR #28**: docs(spec): record that no ratified spec row is statistical (T1 item 6)
 - **Issue #22** (closed): T1 item 6 (Monte Carlo): record that no ratified spec row is statistical
-
-### 2026-10-23
-
-- **PR #15**: feat(rtl): add lane serializer/deserializer slice with cocotb loopback testbench
-- **PR #14**: feat(layout): bump map generator, pad-centre checker and self-test
-- **Issue #12** (closed): Lane datapath RTL (4:1 serializer/deserializer to the drawn-cell boundary) with a cold-start cocotb testbench (T1 items 1, 9)
-- **Issue #13** (closed): Commit the bump map and a pad-centre checker with a negative control (spec section 3, decision 0002)
 

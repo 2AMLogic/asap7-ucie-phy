@@ -2,6 +2,13 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-23
+
+- **PR #15**: feat(rtl): add lane serializer/deserializer slice with cocotb loopback testbench
+- **PR #14**: feat(layout): bump map generator, pad-centre checker and self-test
+- **Issue #12** (closed): Lane datapath RTL (4:1 serializer/deserializer to the drawn-cell boundary) with a cold-start cocotb testbench (T1 items 1, 9)
+- **Issue #13** (closed): Commit the bump map and a pad-centre checker with a negative control (spec section 3, decision 0002)
+
 ### 2026-10-21
 
 - **PR #10**: Bump Repo Skills 0.24.3 -> 0.24.7
