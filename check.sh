@@ -100,6 +100,13 @@ run_check "sta/test_check_input.py" \
 run_check "sta/test_target_record.py" \
     python3 -I sta/test_target_record.py
 
+# The two-route place-and-route record (issue #456): the control still
+# reproduces the committed route and the committed target-clock census, the
+# figures sta/README.md quotes hold, and a two-clock entry whose request or
+# constraint script lacks rx_clk is refused. stdlib-only python3.
+run_check "sta/test_two_clock_record.py" \
+    python3 -I sta/test_two_clock_record.py
+
 # Self-test of the SDF normalization-chain accounting tool behind the
 # drop-class counts quoted in verification/README.md (issue #274): class
 # counts, the non-zero-delay accounting, deferred entries, and fail-closed on

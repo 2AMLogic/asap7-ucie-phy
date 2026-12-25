@@ -2,7 +2,7 @@
 """Census of the post-route target-clock STA record and the netlist it times (stdlib only; run as
 `python3 -I`).
 
-Reads sta/slice.sta.target.report.json (or --report) and layout/slice_routed.v, and prints what
+Reads sta/slice.sta.target.report.json (or --report) and layout/slice_routed.v (or --netlist), and prints what
 sta/README.md's target-clock section cites: per corner and per path group the violating endpoints,
 their startpoints and endpoint classes, the register census by clock domain and class, the logic
 depth of the worst paths, and the endpoints the record leaves unconstrained. Path group, slack and
@@ -11,7 +11,7 @@ pin names come from the record; cell type, clock net and register class come fro
 value is one flop of the other domain or of its own, a `pointer` bit when its next value feeds
 back on itself, and `input_only` when no flop launches its next value.
 
-    python3 -I sta/target_census.py [--report slice.sta.target.report.json]
+    python3 -I sta/target_census.py [--report slice.sta.target.report.json] [--netlist routed.v]
 """
 import argparse
 import json
@@ -47,13 +47,16 @@ def load_netlist(path):
     return inst, driver, loads, ports
 
 
-def domain(inst, name):
-    clock = inst[name][1].get("CLK")
-    if clock == "rx_clk":
-        return "rx_clk"
-    if clock and clock.startswith("clknet"):
-        return "clk"
-    return None
+def domain(inst, driver, name):
+    """The clock port a register's CLK net comes from, followed back through the clock-tree
+    buffers: after clock-tree synthesis both trees' nets are named `clknet_*`, so the net name
+    does not tell the domains apart. None for a cell with no CLK pin."""
+    net = inst[name][1].get("CLK")
+    seen = set()
+    while net in driver and net not in seen:
+        seen.add(net)
+        net = inst[driver[net][0]][1].get("A")
+    return net if net in ("clk", "rx_clk") else None
 
 
 def launching_flops(inst, driver, net, depth=40):
@@ -68,7 +71,7 @@ def launching_flops(inst, driver, net, depth=40):
         if src == "PORT":
             found.add(("PORT", n, None))
         elif pin in ("QN", "Q"):
-            found.add(("FLOP", src, domain(inst, src)))
+            found.add(("FLOP", src, domain(inst, driver, src)))
         else:
             stack += [(up, d + 1) for p, up in inst[src][1].items() if p not in OUTPUTS]
     return found
@@ -78,7 +81,7 @@ def register_classes(inst, driver, loads):
     """flop name -> (clock domain, class)."""
     out = {}
     for name, (cell, pins) in inst.items():
-        dom = domain(inst, name)
+        dom = domain(inst, driver, name)
         if dom is None:
             continue
         if dom == "clk":
@@ -96,7 +99,7 @@ def register_classes(inst, driver, loads):
         if not flops:
             out[name] = (dom, "input_only")
         elif len(flops) == 1 and len(fan) == 1:
-            out[name] = (dom, "sync1" if domain(inst, next(iter(flops))) == "clk" else "sync2")
+            out[name] = (dom, "sync1" if domain(inst, driver, next(iter(flops))) == "clk" else "sync2")
         else:
             out[name] = (dom, "pointer")
     inverter = driver.get("rx_overflow")
@@ -116,17 +119,17 @@ def endpoint_class(classes, pin):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", default=None)
+    ap.add_argument("--netlist", type=pathlib.Path, default=NETLIST, help="routed netlist the report times")
     args = ap.parse_args()
     report = json.loads((HERE / (args.report or REPORT.name)).read_text())
-    inst, driver, loads, ports = load_netlist(NETLIST)
+    inst, driver, loads, ports = load_netlist(args.netlist)
     classes = register_classes(inst, driver, loads)
     print("registers by clock domain and class:",
           dict(sorted(Counter(f"{d}/{c}" for d, c in classes.values()).items())))
     print("input-only flop D pins:", sorted(n for n, (_, c) in classes.items() if c == "input_only"))
     print("output ports:", len(ports["output"]), "input ports:", len(ports["input"]))
-    clocks = Counter(pins.get("CLK") for _, pins in inst.values() if pins.get("CLK"))
-    print("registers per clock net: rx_clk port net", clocks["rx_clk"], "| clk tree nets",
-          sum(n for net, n in clocks.items() if net.startswith("clknet")))
+    domains = Counter(domain(inst, driver, name) for name, (_, pins) in inst.items() if pins.get("CLK"))
+    print("registers per clock root: rx_clk", domains["rx_clk"], "| clk", domains["clk"])
     inserted = Counter(cell for name, (cell, _) in inst.items() if name.startswith("u_cdc/place"))
     print("inserted u_cdc/place* buffers:", sum(inserted.values()), dict(sorted(inserted.items())))
     for corner in report["corners"]:
