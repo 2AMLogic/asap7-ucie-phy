@@ -1,5 +1,10 @@
 # sta
 
+> **Update (#456):** `slice.two_clock.record.json` routes the slice in scratch with `clk` and `rx_clk` both
+> declared to place-and-route at 0.25 ns, beside a control of the committed request. With `rx_clk`
+> constrained the route still **fails** setup at every corner, by less. Not adopted; see the #456 section at
+> the end.
+>
 > **Update (#436):** `slice.sta.target.report.json` is the first record timed at the 0.25 ns target clock
 > with both clocks declared and the section-5 clock assumptions applied (klt 0.10.0 has the fields the
 > first record lacked). It is a **failing** record: setup fails at every corner, led by the forwarded-clock
@@ -365,3 +370,83 @@ The rate row stays open and `5.digital` is not re-cited. The forwarded-clock wri
 at tt, 0.68 ns at ss and 0.22 ns at ff, in a domain the P&R never constrained. Core-clock setup misses
 by 0.02616 ns at tt (1 endpoint) and 0.16326 ns at ss (156 endpoints), and passes at ff.
 
+## Issue #456: the forwarded clock declared to place-and-route (2026-12-25)
+
+The #436 record could not say whether the design misses the target or the router was never asked to meet
+it. This record routes the slice twice in scratch and times both routes the same way. **Both still fail
+setup at every corner.** Nothing under `layout/`, the manifests or the spec changed, neither route is
+adopted, and the rate row stays open.
+
+| File | Role |
+|---|---|
+| `two_clock.py` | `route` runs both place-and-route jobs from `layout/pnr/regen.py`'s staging, `record` times them, `check` refuses a bad entry |
+| `slice.two_clock.record.json` | Both routes: request, tool versions, netlist hash, constraint script, output hashes, `clock_roots`, census and every violating endpoint |
+| `test_two_clock_record.py` | The `check.sh` gate, with the negative controls |
+
+    python3 -I sta/two_clock.py route --work <new dir>    # needs openroad and yosys
+    python3 -I sta/two_clock.py record --work <same dir> --record <new path>    # needs openroad
+    python3 -I sta/two_clock.py check
+
+### The two routes
+
+| | `control` | `two_clock` |
+|---|---|---|
+| Place-and-route constraints | committed `layout/pnr/slice.pnr.json`: `clk` alone, 0.5 ns | `clk` and `rx_clk`, 0.25 ns each, asynchronous groups |
+| Netlist (prepared), floorplan, power grid, seed | committed | the same |
+| `clock_roots` (registers) | `clk` (163) | `clk` (163), `rx_clk` (528) |
+| `rx_clk` tree | none: 528 registers on the port net | 74 `BUFx3`, every register 3 buffers deep |
+| `clk` tree | 17 `BUFx3`, 2 deep | 17 `BUFx3`, 2 deep |
+| Core / die area (um2) | 912.241 / 1052.9 | 912.241 / 1052.9 |
+| Utilization (%) / wirelength (um) | 40.47 / 12955 | 42.87 / 13375 |
+| Route DRC (router's count) / antenna | 0 / 0 | 0 / 0 |
+
+Both used klt 0.10.0, OpenROAD `26Q3-1510-g6cb3f2b704` and KLayout 0.30.14 (the committed route recorded
+0.30.12). The control's DEF (`f9e5ad11...`), netlist and SPEF (`97fe8374...`) are **byte-identical** to the
+committed files, so its per-domain census is the #436 record's, row for row. klt 0.10.0 does not echo
+`clock_groups` in the place-and-route report; the grouping is shown by the recorded request and the
+generated `set_clock_groups -asynchronous` line. Place-and-route applied no clock uncertainty in either run.
+
+### Timing
+
+Both routes are timed with `slice.sta.target.json`'s constraints (`clk` and `rx_clk` at 0.25 ns,
+asynchronous; 12.5 / 5 ps uncertainty and 20 ps transition on `clk` only) over the same Liberty decks.
+Register census in both: 528 `rx_clk`, 163 `clk`.
+
+| Route | Corner | Setup violators `clk` / `rx_clk` | Worst setup slack (ns) `clk` / `rx_clk` | Worst hold slack (ns) `clk` / `rx_clk` | Hold violators | TNS (ns) |
+|---|---|---|---|---|---|---|
+| `control` | tt | 1 / 520 | -0.02616 / -0.36202 | +0.04728 / +0.04707 | 0 | -128.347 |
+| `control` | ss | 156 / 520 | -0.16326 / -0.68361 | +0.07109 / +0.06799 | 0 | -273.41 |
+| `control` | ff | 0 / 520 | +0.04055 / -0.21882 | +0.03057 / +0.03125 | 0 | -70.0447 |
+| `two_clock` | tt | 0 / 520 | +0.02750 / -0.09511 | +0.04691 / +0.04684 | 0 | -46.1652 |
+| `two_clock` | ss | 156 / 520 | -0.08643 / -0.27176 | +0.07052 / +0.06761 | 0 | -135.78 |
+| `two_clock` | ff | 0 / 504 | +0.08028 / -0.01172 | +0.03034 / +0.03109 | 0 | -3.4447 |
+
+**The two routes differ in two things**: `rx_clk` is declared, and the `clk` period is 0.25 ns instead of
+0.5 ns. No run here separates them, so no difference in either domain is attributed to the `rx_clk`
+declaration alone.
+
+### What remains
+
+- **Forwarded clock: the write-enable cone still fails when constrained.** The endpoints are the same
+  classes as before (512 `mem` bits, 7 write-pointer bits, `overflow`; 502 and 2 at ff). Every listed row
+  is now launched from write-pointer bit `u_cdc/_4419_` or `u_cdc/_4421_`. Worst paths, with the logic
+  stages between the launching and capturing flops:
+
+  | Corner | Path | Arrival (ns) | Stages (of which buffers) |
+  |---|---|---|---|
+  | tt | `u_cdc/_4421_/QN -> u_cdc/_4393_/D` (`mem`) | 0.324 | 8 (2) |
+  | ss | `u_cdc/_4419_/QN -> u_cdc/_4421_/D` (pointer) | 0.480 | 9 (3) |
+  | ff | `u_cdc/_4419_/QN -> u_cdc/_4520_/D` (`mem`) | 0.247 | 8 (2) |
+
+  Each has 6 logic gates. The per-pin delays are in the record. The launching flop and the buffers count
+  against the same 0.25 ns as the gates. This is evidence for considering an RTL change to the write-enable
+  path; it does not show that no placement or constraint setting could close it.
+- **Core clock:** passes at tt and ff. At ss 156 endpoints still fail (worst -0.08643 ns, the `empty`
+  self-loop `u_cdc/_4687_`): 92 in `u_cdc` and 64 `lane_tx_ser` pins.
+- **Still untimed: the unconstrained I/O paths.** Section 5 fixes no input or output delay, so none is set.
+  133 endpoints stay unconstrained (the 132 output ports and `_07_/D`), and input-to-register paths are not
+  timed, among them `rx_a`/`rx_b` into the FIFO `mem` bits and `tx_data` into `lane_tx_ser`.
+- **Ideal clocks.** Neither tree's insertion delay or skew is propagated, including the new `rx_clk` tree,
+  and `rx_clk` carries no uncertainty or transition. The `rx_clk` slacks above include none of these.
+- The `two_clock` SPEF annotates 2,907 of 2,907 design nets, with 57 floating clock-load drivers reported
+  (15 in the control).
