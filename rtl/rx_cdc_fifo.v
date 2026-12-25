@@ -12,7 +12,11 @@ module rx_cdc_fifo #(
     parameter COPIES = 2,
     // 1 adds a read-pipeline stage between the 8:1 mux and rdata/rvalid, one rclk
     // more latency (#72 r6, decision 0009). Measured, not adopted: 0.
-    parameter RPIPE = 0
+    parameter RPIPE = 0,
+    // 1 keeps the registered `empty` flag in its own module, rx_cdc_empty_flag.v,
+    // so synthesis cannot fold the flag's select into the two compares (#72 r10,
+    // decision 0009). Measured, not adopted: 0.
+    parameter FLAGMOD = 0
 ) (
     input  wire           wclk,
     input  wire           wrst_n,
@@ -98,11 +102,33 @@ module rx_cdc_fifo #(
     // pass through the incrementer carry chain.
     reg        empty;
     reg  [3:0] rgray_nx;
+    wire       empty_x;
     wire [3:0] rbin_n2   = rbin + 4'd2;
     wire [3:0] rgray_n2  = rbin_n2 ^ (rbin_n2 >> 1);
     wire       eq_hold = (rgray    == wgray_r1);
     wire       eq_adv  = (rgray_nx == wgray_r1);
     wire       empty_n = empty ? eq_hold : eq_adv;
+
+    // FLAGMOD = 1 takes the flag from rx_cdc_empty_flag.v, a module of its own
+    // because `klt synthesize` maps each module separately: inside the boundary
+    // the flag drives only its own next-state select, so its loop is
+    // flop -> select -> flop. With the flag in the FIFO, ABC folds the select
+    // into the compares. The r9 slow-corner worst path was
+    // flop QN -> INV -> NOR2 -> AOI21 -> XOR2 -> NOR4 -> flop D (-0.09690 ns).
+    // Synthesis removes the unused implementation.
+    generate
+        if (FLAGMOD) begin : g_flag_module
+            rx_cdc_empty_flag u_empty_flag (
+                .rclk(rclk),
+                .rrst_n(rrst_n),
+                .eq_hold(eq_hold),
+                .eq_adv(eq_adv),
+                .empty(empty_x)
+            );
+        end else begin : g_flag_flat
+            assign empty_x = empty;
+        end
+    endgenerate
 
     always @(posedge rclk or negedge rrst_n) begin
         if (!rrst_n) begin
@@ -120,14 +146,14 @@ module rx_cdc_fifo #(
         end else begin
             wgray_r1 <= wgray;
             empty    <= empty_n;
-            rvalid_p <= !empty;
-            rvalid   <= RPIPE ? rvalid_p : !empty;
+            rvalid_p <= !empty_x;
+            rvalid   <= RPIPE ? rvalid_p : !empty_x;
             // rdata loads every edge so `empty` does not fan out to the data
             // bits (decision 0007); rvalid marks the word, rdata is undefined
             // while rvalid is low.
             rdata_p  <= rdata_n;
             rdata    <= RPIPE ? rdata_p : rdata_n;
-            if (!empty) begin
+            if (!empty_x) begin
                 rbin  <= rbin_n;
                 rgray <= rgray_n;
                 rgray_nx <= rgray_n2;

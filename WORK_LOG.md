@@ -5,6 +5,89 @@ triage role; entries are newest first.
 
 ## Entries
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
+### 2026-12-25
+
+- **PR #458**: drc: measure klt route_pin_access controls on the routed slice (#455)
+- **Issue #455** (closed): Measure klt's new route_pin_access controls on the routed slice's 406 M1/V1 violations, in scratch
+
+### 2026-12-24
+
+- **PR #453**: chore(loom): resync installed Loom to v0.20.176
+
+### 2026-12-22
+
+- **PR #449**: chore(loom): resync installed Loom to v0.20.165
+- **PR #447**: chore(loom): resync installed Loom to v0.20.164
+- **PR #446**: feat: trace paired V1 landings to pin access and grade tech-LEF levers
+- **Issue #444** (closed): Investigate a legal route for V1 landings facing standard-cell M1
+- **PR #443**: feat: measure the klt 0.10.9 landing repair on the routed slice
+- **Issue #435** (closed): Measure the released V1 landing repair on the routed slice
+
+### 2026-12-21
+
+- **PR #440**: feat: add target-clock post-route STA record for both clock domains
+- **PR #434**: docs: refresh the roadmap to 2026-12-21
+- **Issue #436** (closed): Measure routed timing at the 4 GHz target across both clock domains
+- **PR #439**: docs: correct README account of routed STA and SDF loopback
+- **Issue #437** (closed): Correct the README account of routed STA and SDF loopback coverage
+
+### 2026-12-17
+
+- **PR #432**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #431**: chore(loom): resync installed Loom to v0.20.144
+- **PR #423**: chore(loom): resync installed Loom to v0.20.136
+
+### 2026-12-15
+
+- **PR #429**: fix(verification): carry mixed SDF COND arcs into timing wrappers
+- **PR #427**: docs: restate the r13 DRC pin-bump ownership as completed work
+- **PR #425**: fix(verification): carry twinless SDF COND arcs into timing wrappers for Icarus
+- **Issue #424** (closed): verification/drc/README.md still names closed #274 as the owner of the klt pin bump
+- **PR #418**: docs: track item 7 digital work and update upstream SDF status
+
+### 2026-12-13
+
+- **PR #422**: feat: route column supply grid, add cell taps, and close T1 item 11
+- **PR #421**: feat: close digital LVS match via 38-cell exclusion and P&R staging
+- **PR #420**: docs: attribute routed-slice LVS r21 residue to dropped port aliases
+- **PR #414**: chore(loom): resync installed Loom to v0.20.125
+- **Issue #27** (closed): T1 item 11 (power delivery): klt erc supply spec for the lane column plus PDN and power-connectivity evidence
+- **Issue #20** (closed): T1 item 4 (LVS clean): klt lvs match for the drawn TX/RX cells and the routed datapath against item-1 netlists
+- **PR #416**: test: record the 1 ns routed SDF annotation refusal
+- **PR #415**: fix: enclose drawn V1 cuts in M1 and re-route slice on klt 0.10.0
+- **Issue #274** (closed): T1 item 7 (digital): re-take the SDF-annotated run on the current routed slice, then bump the klt pin to the first release carrying klayout-tools#6075
+- **Issue #394** (closed): layout: on klt >= 0.10.0, enclose every drawn V1 in M1 (gen_cells_gds.py) and re-route the slice through the r8 chain - the two in-repo halves left before the item-3 clean run (#19)
+
+### 2026-12-12
+
+- **PR #402**: ci: retire the WORK_PLAN _Generated: stamp guard
+- **Issue #401** (closed): Retire the WORK_PLAN _Generated: stamp guard (3 files, 565 lines): the installed Guide writes and strips the stamp itself
+
+### 2026-12-10
+
+- **PR #413**: feat(rtl): record r11 accept fan-out split as measured, not adopted
+- **Issue #403** (closed): Record gate fails on any deletion-only commit range: --diff-filter=ACMR excludes D, so the empty-range guard fires
+- **Issue #72** (closed): T1 item 5 (corner verification, digital): close CDC FIFO setup timing per the decision 0007 ruling and re-run klt sta at tt/ss/ff
+
+### 2026-12-08
+
+- **PR #412**: chore: bump klt pin to 0.10.0, migrate the signoff manifest and record the time-unit SDF refusal
+- **PR #410**: chore(loom): resync installed Loom to v0.20.112
+- **PR #405**: feat(rtl): add rx_cdc_empty_flag behind FLAGMOD, record r10 STA
+
+### 2026-12-07
+
+- **PR #409**: chore(loom): resync installed Loom to v0.20.108
+- **PR #407**: chore(loom): resync installed Loom to v0.20.103
+- **PR #406**: fix: stop the record gate failing on deletion-only commit ranges
+
 ### 2026-12-06
 
 - **PR #395**: chore(loom): resync installed Loom to v0.20.95
@@ -349,24 +432,3 @@ triage role; entries are newest first.
 - **PR #28**: docs(spec): record that no ratified spec row is statistical (T1 item 6)
 - **Issue #22** (closed): T1 item 6 (Monte Carlo): record that no ratified spec row is statistical
 
-### 2026-10-23
-
-- **PR #15**: feat(rtl): add lane serializer/deserializer slice with cocotb loopback testbench
-- **PR #14**: feat(layout): bump map generator, pad-centre checker and self-test
-- **Issue #12** (closed): Lane datapath RTL (4:1 serializer/deserializer to the drawn-cell boundary) with a cold-start cocotb testbench (T1 items 1, 9)
-- **Issue #13** (closed): Commit the bump map and a pad-centre checker with a negative control (spec section 3, decision 0002)
-
-### 2026-10-21
-
-- **PR #10**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **PR #5**: ci: add klt signoff manifest, verdict of record and drift gate
-- **Issue #4** (closed): T1 item 10: add CI and a klt signoff block manifest as the verdict of record
-
-### 2026-10-17
-
-- **PR #6**: docs(spec): ratify target spec, record ASAP7 bring-up and decisions
-- **Issue #2** (closed): Draft and ratify the target spec
-- **PR #1**: chore(loom): Install Loom 0.19.1180

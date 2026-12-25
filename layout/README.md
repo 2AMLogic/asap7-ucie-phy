@@ -60,17 +60,24 @@ or a route layer deleted as negative controls), so run it in the klt tool interp
   left of the gate (the deck wants every gate to have a neighbour), 7 nm fins on a 27 nm pitch, one N or P
   select per row, S/D trench contact SDT 88/0 inside LISD 17/0, and a LIG 16/0 gate contact in the gate
   stripe's extension, offset right so the three M1 verticals keep a 36 nm pitch. NMOS and PMOS rows sit between VSS
-  and VDD M1 rails, one Well 1/0 rectangle covers the PMOS row. Every net is routed: V0 18/0 and an M1
+  and VDD M1 rails, one Well 1/0 rectangle covers the PMOS row through the VDD rail (leaving one contiguous
+  substrate region below), and a right-hand tap column carries drawn substrate-to-VSS (P+ Active/Pselect/SDT/LISD/V0/M1)
+  and well-to-VDD (N+ Active/Nselect/SDT/LISD/V0/M1) taps (#27). Every net is routed: V0 18/0 and an M1
   vertical per terminal, V1 21/0 to one M2 20/0 track per multi-terminal net in the channel between the rows;
   VSS/VDD terminals go straight to their rail on M1. Each boundary port and rail is named by a text label on
   M1 text 19/251, the layer klt's deck reads net names from (19/0 text is not read).
-- **What is not**: no tap or bulk tie (NMOS body is klt's synthesized `vsubs`, PMOS body the well net; the
-  LVS requests use klt's `finfet_bulk` comparison-side policy, which klt reports as a warning), no
-  well-to-VDD contact, no sizing. Cell dimensions are a placement choice, not tuned. The drawn cells are not connected to the slice in the column.
-- **DRC (#64)**: the four cells run clean (0 violations) against the packaged ASAP7 deck, klt 0.8.0, 263-id
-  expectation file, nothing waived (`verification/drc/components.r2.drc.run-record.json`). That is a rule check on
-  these cells standing alone, not a column-level or LVS claim; the deck does not check `Pad`, and 67 rules are
-  listed `unmodeled_rules` in the run's `coverage` block.
+- **What is not**: no sizing (cell dimensions are a placement choice, not tuned), and no signal routing from the
+  drawn cells to the slice in the column (supply rails are joined in `assemble_column.py`, #27). In LVS, PMOS
+  bulk is now verified from drawn n-well tap geometry; NMOS bulk still uses `options.finfet_bulk: {"nmos": "VSS"}`
+  because klt's ASAP7 FinFET extractor ties NMOS bulk to its synthesized `vsubs` global.
+- **DRC (#64, #394, #27)**: the four cells originally ran clean (0 violations) against the klt 0.8.0 packaged ASAP7 deck
+  (263-id expectation file, `verification/drc/components.r2.drc.run-record.json`), where `V1.M1.EN.1` was unmodeled;
+  on the klt 0.10.0 deck (`r13`), every drawn V1 cut was flagged (56 / 120 / 21 / 16). `gen_cells_gds.py` now extends
+  each channel M1 vertical by `V1_M1_ENDCAP = 2` nm past its V1 cut at the track end (`r14`) and draws N+ well and P+
+  substrate taps (`r16`, #27); all four cells grade **0 violations (`status: clean`)** on the pinned klt 0.10.0 packaged
+  deck (272-id expectation file, nothing waived, `verification/drc/{tx,rx,tx_clk,rx_clk}_cell.r16.envelope.json`). That is
+  a rule check on these cells standing alone, not a column-level or LVS claim; the deck does not check `Pad`, and 62
+  rules are listed `unmodeled_rules` in the 0.10.0 run's `coverage` block.
 - **Budget**: `--report` prints each cell's bounding box against the spec section 4 lane-cell rows
   (45 x 90 um target, 55 x 110 um fallback). Those are geometric bounding-box areas only; the
   routed-slice share from the sibling P&R issue (#33) is not included. No sizing, rate or
@@ -98,8 +105,8 @@ caller assertion, not drawn geometry. `power_connectivity` is `unchecked`. No ne
 here. This is a tool result for the four cells alone: no DRC claim (#19), no LVS of the routed datapath
 (2AMLogic/klayout-tools#4462), and nothing fabricated or measured.
 
-Area (`gen_cells_gds.py --report`, geometric bounding boxes): `tx_cell` 3.98 um^2, `rx_cell` 9.80 um^2,
-`tx_clk_cell` 1.66 um^2, `rx_clk_cell` 1.31 um^2, about 0.1 + 0.24 + 0.04 + 0.03 percent of the 4050 um^2
+Area (`gen_cells_gds.py --report`, geometric bounding boxes, with drawn taps): `tx_cell` 4.358 um^2, `rx_cell` 10.257 um^2,
+`tx_clk_cell` 1.966 um^2, `rx_clk_cell` 1.591 um^2, about 0.11 + 0.25 + 0.05 + 0.04 percent of the 4050 um^2
 target lane cell; the 2961 um^2 left after the routed slice is not overrun.
 
 ## Routed `slice` (place and route)

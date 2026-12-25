@@ -107,6 +107,138 @@ def tie_constants(text):
     return "".join(out)
 
 
+def _parse_feedthrough_module(mod_text):
+    m = re.match(
+        r"^\s*module\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*;\s*\n(.*)\n\s*endmodule\s*$",
+        mod_text.strip(),
+        re.S,
+    )
+    if not m:
+        return None
+    name = m.group(1)
+    ports = [p.strip() for p in m.group(2).split(",") if p.strip()]
+    port_set = set(ports)
+    assigns = []
+    for raw_line in m.group(3).splitlines():
+        line = raw_line.split("//", 1)[0].strip()
+        if not line:
+            continue
+        dm = re.match(r"^(?:input|output|inout|wire)\s+(?:\[\s*\d+\s*:\s*\d+\s*\]\s+)?([A-Za-z_]\w*)\s*;$", line)
+        if dm:
+            if dm.group(1) not in port_set:
+                return None
+            continue
+        am = re.match(r"^assign\s+(.+?)\s*=\s*(.+?)\s*;$", line)
+        if am:
+            assigns.append((am.group(1), am.group(2)))
+            continue
+        return None
+    if not assigns:
+        return None
+    return name, ports, assigns
+
+
+def _subst_feedthrough_expr(expr, port_map, mod_name):
+    def repl_bit(m):
+        p, idx = m.group(1), int(m.group(2))
+        if p not in port_map:
+            return m.group(0)
+        act = port_map[p]
+        bm = re.match(r"^(\S+?)\[(\d+):(\d+)\]$", act)
+        if bm:
+            base, hi, lo = bm.group(1), int(bm.group(2)), int(bm.group(3))
+            width = abs(hi - lo) + 1
+            if idx < 0 or idx >= width:
+                raise ValueError(f"{mod_name}: bit-select {p}[{idx}] out of range for actual {act}")
+            return f"{base}[{lo + idx}]" if hi >= lo else f"{base}[{lo - idx}]"
+        return f"{act}[{idx}]"
+
+    out = re.sub(r"\b([A-Za-z_]\w*)\[(\d+)\]", repl_bit, expr)
+    return re.sub(r"\b([A-Za-z_]\w*)\b(?!\[)", lambda m: port_map.get(m.group(1), m.group(1)), out)
+
+
+def inline_feedthroughs(text):
+    """Expand instantiated pure-assign feedthrough submodules into top-level assigns (scratch copy only).
+
+    OpenROAD write_verilog drops top-level port-to-net aliases when they enter through a
+    pure-assign feedthrough submodule such as lane_rx_des (2AMLogic/klayout-tools#9892,
+    issue #20), leaving the routed Verilog disconnected from its DEF pins. Equivalent
+    top-level assigns collapse cleanly in OpenROAD with zero logic or cell change."""
+    chunks = re.split(r"(?<=endmodule\n)", text)
+    ft = {}
+    for ch in chunks:
+        parsed = _parse_feedthrough_module(ch)
+        if parsed is not None:
+            ft[parsed[0]] = parsed
+    if not ft:
+        return text
+    used = set()
+    rewritten = []
+    for ch in chunks:
+        parsed = _parse_feedthrough_module(ch)
+        if parsed is not None and parsed[0] in ft:
+            rewritten.append((parsed[0], ch))
+            continue
+        new_ch = ch
+        for name, (_n, ports, assigns) in ft.items():
+            inst_re = re.compile(
+                rf"^[ \t]*{re.escape(name)}\s+(?:\\\S+\s+|[A-Za-z_]\w*\s*)\(\s*(.*?)\s*\)\s*;\n",
+                re.M | re.S,
+            )
+
+            def repl_inst(im, _name=name, _ports=ports, _assigns=assigns):
+                conns = dict(re.findall(r"\.([A-Za-z_]\w*)\s*\(\s*([^)]+?)\s*\)", im.group(1)))
+                if set(conns) != set(_ports):
+                    raise ValueError(
+                        f"port mismatch instantiating {_name}: got {sorted(conns)}, expected {sorted(_ports)}"
+                    )
+                used.add(_name)
+                return "".join(
+                    f"  assign {_subst_feedthrough_expr(lhs, conns, _name)} = "
+                    f"{_subst_feedthrough_expr(rhs, conns, _name)};\n"
+                    for lhs, rhs in _assigns
+                )
+
+            new_ch = inst_re.sub(repl_inst, new_ch)
+        rewritten.append((None, new_ch))
+    if not used:
+        return text
+    return "".join(ch for ft_name, ch in rewritten if ft_name not in used)
+
+
+def prepare_netlist(text):
+    """Prepare the synthesized netlist for OpenROAD P&R (scratch copy only)."""
+    return inline_feedthroughs(tie_constants(text))
+
+
+def prove_feedthrough_equivalence(scratch, liberty, top, tied, prepared):
+    """Refuse to route a prepared netlist Yosys cannot prove equivalent to the tied one.
+
+    The routed Verilog is the LVS reference, so a mis-wired expansion would compare clean
+    against its own mistake. Both netlists are flattened to the same library blackboxes
+    and proven with equiv_make / equiv_simple; anything but a completed proof exits."""
+    if prepared == tied:
+        return None
+    (scratch / "equiv_gold.v").write_text(tied)
+    (scratch / "equiv_gate.v").write_text(prepared)
+    (scratch / "equiv.ys").write_text("\n".join([
+        f"read_liberty -lib {liberty}", "read_verilog equiv_gold.v",
+        f"hierarchy -check -top {top}", "flatten", f"rename {top} gold", "design -stash gold",
+        f"read_liberty -lib {liberty}", "read_verilog equiv_gate.v",
+        f"hierarchy -check -top {top}", "flatten", f"rename {top} gate",
+        "design -copy-from gold -as gold gold", "equiv_make gold gate equiv",
+        "equiv_simple -undef equiv", "equiv_status -assert equiv", ""]))
+    try:
+        cp = subprocess.run([os.environ.get("YOSYS", "yosys"), "-s", "equiv.ys"],
+                            capture_output=True, text=True, cwd=scratch, timeout=600)
+    except subprocess.TimeoutExpired:
+        sys.exit("feedthrough equivalence proof timed out; refusing to route an unproven netlist")
+    if cp.returncode != 0 or "Equivalence successfully proven" not in cp.stdout:
+        sys.exit(f"feedthrough equivalence proof FAILED (yosys exit {cp.returncode}); "
+                 f"refusing to route an unproven netlist:\n{cp.stdout[-2000:]}{cp.stderr[-2000:]}")
+    return "proven"
+
+
 def patch_diode(lef):
     """Give the stand-in antenna-diode cell a nonzero ANTENNADIFFAREA (scratch copy only).
 
@@ -234,7 +366,7 @@ def sdf_without_date(data):
 
 
 def check_input(request=None, report=None, out=sys.stderr):
-    """Compare the tied netlist's hash with the one the committed stream was routed from.
+    """Compare the prepared netlist's hash with the one the committed stream was routed from.
 
     Returns 0 on a match, 3 on drift, 2 on missing or unparseable input."""
     request = REQUEST if request is None else pathlib.Path(request)
@@ -243,10 +375,11 @@ def check_input(request=None, report=None, out=sys.stderr):
         req = json.loads(request.read_text())
         text = (request.parent / req["netlist"]).read_text()
         recorded = json.loads(report.read_text())["provenance"]["input"]["content_hash"]
+        prepared = prepare_netlist(text)
     except (OSError, ValueError, KeyError, TypeError) as e:
-        print(f"check-input: cannot read inputs: {e!r}", file=out)
+        print(f"check-input: cannot read or prepare inputs: {e}", file=out)
         return 2
-    current = "sha256:" + hashlib.sha256(tie_constants(text).encode("utf-8")).hexdigest()
+    current = "sha256:" + hashlib.sha256(prepared.encode("utf-8")).hexdigest()
     if current == recorded:
         return 0
     print(f"drifted: netlist hashes to {current}\n"
@@ -283,8 +416,14 @@ def main():
         run = scratch / "run"
         run.mkdir()
         req = json.loads(REQUEST.read_text())
+        raw_netlist = (HERE / req["netlist"]).read_text()
+        tied_netlist = tie_constants(raw_netlist)
+        prepared_netlist = inline_feedthroughs(tied_netlist)
+        prove_feedthrough_equivalence(
+            run, root / "lib" / "asap7sc7p5t_rvt_TT.lib",
+            req["hdl_toplevel"], tied_netlist, prepared_netlist)
         netlist = run / "slice_tied.v"
-        netlist.write_text(tie_constants((HERE / req["netlist"]).read_text()))
+        netlist.write_text(prepared_netlist)
         req["netlist"] = str(netlist)
         (run / "request.json").write_text(json.dumps(req))
         cp = subprocess.run(

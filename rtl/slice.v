@@ -4,7 +4,13 @@
 // input stage and sampler) sit on the boundary ports listed in rtl/README.md.
 // No rate or timing claim is made here; that is a post-route STA statement.
 module slice #(
-    parameter N = 16
+    parameter N = 16,
+    // Copies of the registered accept term (slice_accept.v); each copy drives the
+    // load pins of N/ACCEPT_COPIES lanes. 0 keeps the single accept net, the
+    // committed netlist. Measured at N (one per lane), not adopted (#72 r11,
+    // decision 0009). Nonzero values must divide N. No port, interface or
+    // latency change.
+    parameter ACCEPT_COPIES = 0
 ) (
     input  wire             clk,         // parallel clock (supplied, out of scope)
     input  wire             rst_n,       // clk-domain reset, deassert synchronous to clk
@@ -33,6 +39,28 @@ module slice #(
 );
     wire accept = tx_valid & tx_ready;
 
+    // ACCEPT_COPIES > 0 (measured, not adopted, #72 r11): registered copies of the
+    // accept term (slice_accept.v), one per lane group, so `accept` is not one
+    // 65-load net. Copy 0 also feeds the forwarded-clock enable. With 0 the
+    // generate below is empty and `accept` above drives every load, as before.
+    localparam NCOPY = (ACCEPT_COPIES > 0) ? ACCEPT_COPIES : 1;
+    localparam LPG = N / NCOPY;
+    wire [NCOPY-1:0] accept_c;
+    genvar ga;
+    generate
+        if (ACCEPT_COPIES > 0) begin : g_acc
+            for (ga = 0; ga < NCOPY; ga = ga + 1) begin : g_copy
+                slice_accept u_acc (
+                    .clk       (clk),
+                    .rst_n     (rst_n),
+                    .link_ready(link_ready),
+                    .tx_valid  (tx_valid),
+                    .accept    (accept_c[ga])
+                );
+            end
+        end
+    endgenerate
+
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) tx_ready <= 1'b0;
         else        tx_ready <= link_ready;
@@ -44,7 +72,7 @@ module slice #(
             lane_tx_ser u_tx (
                 .clk  (clk),
                 .rst_n(rst_n),
-                .load (accept),
+                .load ((ACCEPT_COPIES > 0) ? accept_c[i / LPG] : accept),
                 .din  (tx_data[4*i +: 4]),
                 .tx_a (tx_a[2*i +: 2]),
                 .tx_b (tx_b[2*i +: 2])
@@ -56,7 +84,7 @@ module slice #(
     reg fwd_en_q;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) fwd_en_q <= 1'b0;
-        else        fwd_en_q <= accept;
+        else        fwd_en_q <= (ACCEPT_COPIES > 0) ? accept_c[0] : accept;
     end
     assign tx_fwd_en = fwd_en_q;
 

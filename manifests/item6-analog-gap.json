@@ -2,12 +2,12 @@
   "item": "6.analog",
   "status": "declared_gap",
   "claim": "No Monte Carlo evidence exists for the drawn TX/RX cells. This is a declared gap, not evidence and not a pass.",
-  "reason": "The statistical row a6-rx-sampler-offset-sigma is ratified (decision 0013 accepted 2026-12-06, #306, superseding decision 0008's route-B declaration), under the assumed mismatch model M1, labelled as assumed because ASAP7 ships no mismatch models. The campaign is blocked at the repository pin: `klt sim` monte_carlo mismatch refuses the ASAP7 request at validation (2AMLogic/klayout-tools#5486; closed upstream 2026-11-23, but the pinned klt 0.9.2 predates the fix, so the campaign needs a pin bump to a version that demonstrably supports the ASAP7 mismatch campaign). Monte Carlo evidence follows per the operator ruling on 2AMLogic/klayout-tools#4183.",
+  "reason": "No statistical analog row is ratified. Decision 0013 ratifies nine non-statistical analog rows and leaves a6-rx-sampler-offset-sigma proposed until its Monte Carlo run (operator ruling of 2026-12-25 on PR #404); an analog partition still needs Monte Carlo evidence for item 6 (operator ruling on 2AMLogic/klayout-tools#4183). The run was refused at validation at the klt 0.9.2 pin of the time (2AMLogic/klayout-tools#5486, closed upstream 2026-11-23); it has not been re-probed at the current 0.10.0 pin. The mismatch model M1 is assumed, because ASAP7 ships no mismatch models.",
   "expected_grade": "unmet / no_evidence",
-  "why_not_in_manifest": "The repo pin is klt 0.9.2 (.github/klt-version). On a disposable copy of the manifest (decision 0013's scratch probe), a spec_rows \"6.analog\" declared-gap entry with no citation grades unmet / partial_coverage with the gap listed under detail.declared_gaps; the klt 0.8.0 behavior this file used to describe (2AMLogic/klayout-tools#4190, closed) is gone at this pin. The declaration is still not added to the manifest of record: no Monte Carlo evidence exists to cite, and inserting the key would change the recorded reason of the verdict of record without adding evidence. This file is therefore not cited under evidence and is not content-hash bound.",
+  "why_not_in_manifest": "At the klt 0.9.2 pin of the time, on a disposable copy of the manifest (decision 0013's scratch probe), a spec_rows \"6.analog\" declared-gap entry with no citation graded unmet / partial_coverage with the gap listed under detail.declared_gaps. The declaration is not in the manifest of record: no Monte Carlo evidence exists to cite, and inserting the key would change the recorded reason of the verdict of record without adding evidence. This file is therefore not cited under evidence and is not content-hash bound.",
   "owners": {
-    "statistical_spec_rows": "ratified: decision 0013 accepted 2026-12-06 (#306), per the operator ruling on 2AMLogic/klayout-tools#4183",
-    "monte_carlo_campaign": "#306 (item 6 analog); blocked at the pin by 2AMLogic/klayout-tools#5486 until a klt pin supports ASAP7 mismatch",
+    "statistical_spec_rows": "proposed: a6 of decision 0013, to be ratified after its Monte Carlo run (#306)",
+    "monte_carlo_campaign": "#306 (item 6 analog)",
     "circuit_simulation": "resolved by decision 0010 (ngspice 47 via the batch fleet); no longer the blocker"
   }
 }

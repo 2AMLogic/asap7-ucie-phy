@@ -5,7 +5,7 @@ Holds **timing (STA) results** for the lane datapath and for characterized cell 
 cells (the historical baseline), the **data-cell row measurements** of decision 0013 (issue #278),
 and the **clock-cell row measurements** of the same decision (issue #279), plus the single-cell
 **`klt pex` probe** record (#279). The row measurements were taken while 0013 was proposed; it was
-ratified on 2026-12-06 (#306) with no limit changed. `tx_cell` is the run recorded in
+ratified for a1-a5 and a7-a10 (#306) with no limit changed; a6 remains proposed. `tx_cell` is the run recorded in
 `../spec/decisions/0010-analog-simulation-flow.md` (which supersedes the ngspice 42 blocker in
 decision 0003); the other three extend that same route to the cells 0010 named as not covered.
 Decks and requests: `../design/sim/` (`<cell>.tb.sp`, `<cell>.sim.json`, `<cell>.osdi.sp`; rows
@@ -30,8 +30,8 @@ These four reports are the append-only baseline: byte-identical to the build bas
 ## Data-cell rows a1-a6 (decision 0013, issue #278) — pre-ratification measurements
 
 **Every figure in this section is a tool result against the predictive model, taken while decision
-0013 was proposed.** 0013 was ratified on 2026-12-06 (#306) with no limit changed, so the values
-below are measurements at the ratified limits (target rate; the 1 GHz fallback budget is
+0013 was proposed.** 0013 ratified a1-a5 (#306) with no limit changed (a6 remains proposed), so the
+values below are measurements at the ratified limits (target rate; the 1 GHz fallback budget is
 unmeasured). They are not yet cited in the block manifest: no bound here grades anything until the
 item 5/6/7 analog evidence campaigns (#306) land.
 Rows a1-a3 measure `tx_cell`, a4-a6 `rx_cell`, on the decision-0010 batch flow (ngspice 47 via
@@ -225,7 +225,7 @@ the missing input is the refused Monte Carlo above.
 ## Clock rows a7-a10 (decision 0013, issue #279) — pre-ratification measurements
 
 **Every figure in this section is a tool result against the predictive model, taken while decision
-0013 was proposed.** 0013 was ratified on 2026-12-06 (#306) with no limit changed, so the values
+0013 was proposed.** 0013 ratified a7-a10 (#306) with no limit changed, so the values
 below are measurements at the ratified limits, not yet cited in the block manifest (see the
 data-cell section above).
 Rows a7-a8 measure `tx_clk_cell`, a9-a10 `rx_clk_cell`, on the same decision-0010 batch flow

@@ -74,6 +74,15 @@ run_check "layout/pnr/regen.py --check-input" \
 run_check "layout/pnr/test_check_input.py" \
     python3 -I layout/pnr/test_check_input.py
 
+# Self-test of the scratch P&R harness's tech-LEF edits (issue #444): the
+# VIA12 M1 landing pad widened east and west and LAYER M1's two SPACING
+# values replaced, each against a minimal LEF fixture, nothing else in the
+# file moving, an edit whose text is not found exactly once refused rather
+# than silently skipped, and the --drop-post-route-extraction request copy.
+# stdlib-only python3.
+run_check "verification/drc/test_pnr_at_pin.py" \
+    python3 -I verification/drc/test_pnr_at_pin.py
+
 # The routed STA report's input tie-off, and the self-test of that gate: the
 # same pair as the pnr block above, for the sta regen script. Both are
 # stdlib-only python3.
@@ -82,6 +91,37 @@ run_check "sta/regen.py --check-input" \
 
 run_check "sta/test_check_input.py" \
     python3 -I sta/test_check_input.py
+
+# The post-route target-clock STA record (issue #436): it still matches the
+# request it was run from and the committed DEF and SPEF it times, by content
+# hash; its violating-endpoint lists agree with its counts and are untruncated;
+# the register census and the figures sta/README.md quotes from it hold.
+# stdlib-only python3.
+run_check "sta/test_target_record.py" \
+    python3 -I sta/test_target_record.py
+
+# Self-test of the SDF normalization-chain accounting tool behind the
+# drop-class counts quoted in verification/README.md (issue #274): class
+# counts, the non-zero-delay accounting, deferred entries, and fail-closed on
+# a rewritten delay, an invented entry or an unbalanced SDF. stdlib-only.
+run_check "verification/test_sdf_account.py" \
+    python3 -I verification/test_sdf_account.py
+
+# The committed bake record still reproduces from the committed routed SDF and
+# netlist: the per-instance timing wrappers that carry the COND arcs' delays for
+# Icarus (issue #417) -- twinless ones and ones beside a bare default -- bound to
+# those inputs by content hash. The harness-written simulator_check half is
+# measured, not derived, and is not compared. stdlib-only.
+run_check "verification/sdf_cond_wrapper.py --check" \
+    python3 -I verification/sdf_cond_wrapper.py --check
+
+# Self-test of that derivation: which instances are wrapped, the wrapper text
+# against the SDF's own typ values, what the derived netlist and SDF keep and
+# drop (byte-identical outside the moves), the side file's reconciliation
+# through sdf_account.py, the --check contract, the condition evaluator, and a
+# refusal for every entry shape it must not carry. stdlib-only.
+run_check "verification/test_sdf_cond_wrapper.py" \
+    python3 -I verification/test_sdf_cond_wrapper.py
 
 # Every committed JSON project record is a valid JSON document stream
 # (spec/decisions/0011-json-document-stream.md): one or more JSON documents

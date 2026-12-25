@@ -1,16 +1,19 @@
 # 0013: cell-level analog spec rows for the four drawn cells
 
-Status: accepted. Date: 2026-11-20 (proposed, issue #277). Ratified: 2026-12-06 (issue #306).
-Part of: #276. Supersedes: decisions 0006 and 0008.
+Status: accepted for rows a1-a5 and a7-a10; row a6 remains **proposed**. Date: 2026-11-20
+(proposed, issue #277). Ratified: 2026-12-06 (issue #306), split on 2026-12-25 (PR #404).
+Part of: #276. Supersedes: decision 0008. Decision 0006 stands for the digital partition.
 
-Ratified as proposed, every limit unchanged, with the two amendments carried from PR #281's review
-(§ Ratification record). The ratification act is the operator's ruling in #306 (attended
-`/fleet:decide` round `20261206-r27`, question `r27-q18-ratifications`), option a: "Ratify with the
-two PR #281 amendments; withdraw the item-6 digital not_applicable entry". The ruling's condition
-governs the landing: ratification applies at a head carrying current EE-key approval, and market-key
-approval where the procedure requires it, and the ruling stands for that head. The a3 miss at SS
-recorded in § Recorded measurements stays a recorded design finding (#297), not a waiver: no limit
-moved.
+Nine rows are ratified as proposed, every limit unchanged, with the FF-anomaly amendment carried
+from PR #281's review (§ Ratification record). Two operator rulings make up the act. The first, in
+#306 (attended `/fleet:decide` round `20261206-r27`, question `r27-q18-ratifications`, option a),
+ratified a1-a10. The second, on PR #404 on 2026-12-25, narrows it and governs where the two differ:
+"Split the ratification: a1 to a5 and a7 to a10 go forward, and a6 stays proposed until its Monte
+Carlo run." **`a6-rx-sampler-offset-sigma` is not a ratified row**: its limit, definition and
+mismatch model below are a proposal that binds nothing. Ratification of the nine applies at a head
+carrying current EE-key approval, and market-key approval where the procedure requires it, and the
+operator's approval of that head is required before it merges. The a3 miss at SS recorded in
+§ Recorded measurements stays a recorded design finding (#297), not a waiver: no limit moved.
 
 ## Context
 
@@ -50,7 +53,7 @@ ledger.
 | `a3-tx-mux-to-pad-delay` | `tx_cell` | input-to-pad delay (ps) | 50% crossing of the driving input edge to the 50% crossing of the resulting `v(pad)` edge, one measurement per path and edge pair: each data input, selected, steps rising (pad falls) and falling (pad rises); each of `sel1` and `sel2` rising and falling, with the other select held and the newly selected input at the level that makes `pad` rise in one measurement and fall in the other, the old selected input at the opposite level. The limit bounds the worst of all measurements, rising and falling pad edges both | same as a1 | §6 tuples | ≤ 31.25 ps (target) / 125 ps (fallback) |
 | `a4-rx-sampler-levels` | `rx_cell` | sampler output level (V) | `v(rx_a[0])`, `v(rx_a[1])`, `v(rx_b[0])`, `v(rx_b[1])` read at one fixed sample instant t_s (B3) for each phase, with `pad` held at 0 and at 1 through t_s; a level that reaches its window only after t_s fails | `pad` driven full-swing 0/VDD, 20 ps transition (L2); `ph[k]` pulses and t_s per B3; 2 fF on each of the four outputs to VSS (L5) | §6 tuples | high ≥ 0.9·VDD, low ≤ 0.1·VDD |
 | `a5-rx-input-threshold` | `rx_cell` | input-stage trip point (V) | DC sweep of `v(pad)`; trip = `v(pad)` at which the input-stage output (internal net `i2` of `design/netlist/rx_cell.sp`) crosses VDD/2, mismatch-free | `pad` DC source; sampler quiescent | §6 tuples | VDD/2 ± 0.1·VDD |
-| `a6-rx-sampler-offset-sigma` | `rx_cell` | input-referred sampler offset, 3σ (V) | **statistical**. Per draw, `ph[0]` held high (sampler transparent), `pad` swept: offset = `v(pad)` at which `rx_a[0]` crosses VDD/2, minus the a5 trip. The limit bounds 3·std of the offset distribution over draws, not a corner reading | L5 loads and the a4 output mapping; `pad` is a DC source, not the a4 transient (B3's pulsed sampling plan does not apply); per-draw mismatch per M1 | §6 tuples; ≥ 100 draws per tuple, recorded seed, nominal control | 3σ ≤ 0.1·VDD |
+| `a6-rx-sampler-offset-sigma` (**proposed, not ratified**) | `rx_cell` | input-referred sampler offset, 3σ (V) | **statistical**. Per draw, `ph[0]` held high (sampler transparent), `pad` swept: offset = `v(pad)` at which `rx_a[0]` crosses VDD/2, minus the a5 trip. The limit bounds 3·std of the offset distribution over draws, not a corner reading | L5 loads and the a4 output mapping; `pad` is a DC source, not the a4 transient (B3's pulsed sampling plan does not apply); per-draw mismatch per M1 | §6 tuples; ≥ 100 draws per tuple, recorded seed, nominal control | 3σ ≤ 0.1·VDD |
 
 ### Clock cells (measured by #279)
 
@@ -115,6 +118,14 @@ Section 2 fixes: 16 GT/s → 62.5 ps per transfer (UI), 4 GHz parallel → 250 p
 - **F6/F7 (windows).** A symmetric front end should trip near mid-supply and resolve small inputs;
   10 percent of VDD bounds both the nominal trip window and the 3σ offset. Assumptions.
 
+What the ratified rows do not bound:
+
+- **Data-to-clock skew.** No row bounds TX data-to-forwarded-clock skew, the quantity that sets the
+  sampling window. a3 and a8 each bound an absolute delay; together they do not bound the difference
+  to anything tighter than the two limits allow.
+- **Joint duty error.** a7 and a9 each take the 12.5 ps (fallback 50 ps) figure for one cell, so the
+  two cells in series may together carry 25 ps (100 ps). No joint bound is ratified.
+
 Loads, voltages, stimulus and conventions the ratified inputs do not determine:
 
 - **B1 (TX stimulus ramps).** Every ideal TX data and select source is a piecewise-linear step with
@@ -154,13 +165,19 @@ Loads, voltages, stimulus and conventions the ratified inputs do not determine:
 
 ## Ratification record
 
+**The split.** a6 is held out of the ratification until its Monte Carlo run exists. It stays in the
+table above, marked proposed, with F7 and M1 unchanged. The EE-key review of PR #404 (head
+`9ab8d4e`) found the proposed limit inconsistent with M1 as applied to the input inverter, and the
+defined quantity to be the whole chain's trip shift rather than the sampler's offset. Neither is
+settled here; both are to be settled before a6 is proposed for ratification again.
+
 **Amendments (from PR #281's review).** Two, both wording; no limit, tuple or definition moved.
 
-1. **a6 stimulus.** The proposed stimulus column read "same as a4 (including L5 and B3)", while the
-   measurement definition governs: `ph[0]` held high (sampler transparent) with `pad` a DC sweep. The
-   column now reads "L5 loads and the a4 output mapping; `pad` is a DC source, not the a4 transient",
-   so a bench author does not import B3's pulsed sampling plan and its clock feedthrough into the
-   offset distribution.
+1. **a6 stimulus** (applies to the proposed row). The first stimulus column read "same as a4
+   (including L5 and B3)", while the measurement definition governs: `ph[0]` held high (sampler
+   transparent) with `pad` a DC sweep. The column now reads "L5 loads and the a4 output mapping;
+   `pad` is a DC source, not the a4 transient", so a bench author does not import B3's pulsed
+   sampling plan and its clock feedthrough into the offset distribution.
 2. **FF header anomaly pointer.** The PVT binding above binds the ratified Liberty headers (TT
    0.70/25, SS 0.63/100, FF 0.77/0) and now also points at the anomaly `spec/ucie-phy.md` §6 records:
    the FF `SIMPLE` file itself declares 0.70 V / 25 °C. The FF analog runs are where it would bite a
@@ -177,63 +194,31 @@ Replacement, applied verbatim:
 > run against the pinned ASAP7 source (`asap7-bringup.md`). The analog rows are cell-level simulated
 > targets against a predictive model; no row is a channel, eye, jitter or link-margin claim.
 
-**Decisions 0006 and 0008.** Both self-withdraw on a new statistical row: 0006 ("a new statistical
-row would withdraw this record") and 0008 ("A future ratified decision may add analog performance
-rows; that would withdraw this record"). Ratification replaces them with this record at status
-accepted: 0006's "no ratified spec row is statistical" is false for the analog rows — its digital
-claim stands, every digital row of sections 1-7 remains deterministic — and 0008's route-B analog
-declaration retires, the analog partition now needing Monte Carlo evidence per the ruling on
-2AMLogic/klayout-tools#4183.
+**Decisions 0006 and 0008.** 0006 withdraws on "a new statistical row". None is ratified while a6
+is proposed, so 0006 stands: no ratified spec row is statistical. Its claim now covers the nine
+ratified analog rows as well, each a deterministic reading at a bound tuple. 0008 withdraws on "A
+future ratified decision may add analog performance rows", which this record does, so 0008 is
+superseded. Its grade does not change: an analog partition always needs Monte Carlo evidence, none
+exists, and `6.analog` stays `unmet / no_evidence`.
 
-**The digital-only item 6 declaration.** Question: at the repo pin, does `klt signoff --manifest`
-still grade `6.digital` `not_applicable` once the spec carries a statistical row bound to the analog
-partition? **No.** Recorded run, on a disposable copy of the repository (a fresh clone; nothing
-committed as a record of the block), taken while this record was proposed:
+**The digital item 6 declaration.** The manifest's `6.digital` `not_applicable` entry is **kept**.
+The first ruling withdrew it because a ratified a6 made the not-applicable scan refuse spec-wide
+(2AMLogic/klayout-tools#6938); with a6 proposed, that cause is gone. Ratifying a6 reopens the
+question, at whatever klt pin is current then.
 
-- Command: `uvx --from "klayout-tools==0.9.2" klt signoff --manifest manifests/asap7-ucie-phy.json --format json`
-- Version: klt 0.9.2 (the `.github/klt-version` pin); grading ruleset
-  `sha256:2b5ecfa0c14c8cde59e16d6955130ba040938a82e42b77381d5c355fdcb67af0`, identical in baseline
-  and variants.
-- Baseline: the fresh run on the untouched copy reproduces the committed verdict of record exactly
-  (11 met, 1 not applicable; items 5, 6, 7 analog `unmet / no_evidence`; `6.digital`
-  `not_applicable`).
-- Changed inputs (variant A): the copy's `manifests/spec-rows.json` gains
-  `{"id": "a6-rx-sampler-offset-sigma"}`; the copy's `manifests/item6-na-statement.json` gains the
-  matching statement row; both content hashes refreshed in the copy's block manifest, so a stale
-  input cannot explain the outcome.
-- Result: `6.digital` flips to `unmet`, reason `not_applicable_statistical_row`, detail
-  `{"row": "a6-rx-sampler-offset-sigma", "field": "id", "document": "spec"}` plus the
-  `reviewed_not_statistical` waiver hint; every other item unchanged. Variant B — all ten rows
-  added, hashes refreshed — grades identically.
-- Reading: the refusal is spec-global. The not-applicable scan refuses when any row of the one
-  cited spec is statistical, with no partition scoping, and the `reviewed_not_statistical` waiver
-  asserts a row is *not* statistical, so it cannot honestly carry a6. This is
-  2AMLogic/klayout-tools#6938, filed generically upstream with 0.8.0 and 0.9.2 observations; the
-  probe re-confirmed it at this repo's pin, so no new upstream issue was filed.
-- Decision (the ruling, option a): the manifest's `6.digital` `not_applicable` entry is withdrawn.
-  With no entry cited, `6.digital` grades `unmet / no_evidence` at the pin, and `t1_met_count`
-  stays 11 with no row `not_applicable`. That is a tool limitation recorded as such, not a digital
-  Monte Carlo claim: every digital row of sections 1-7 remains deterministic (0006's row table).
-  2AMLogic/klayout-tools#6938 and #5486 are closed upstream as of 2026-11-23, but the pinned klt
-  0.9.2 predates both fixes, so restoring a per-partition `not_applicable` entry needs a pin bump and
-  a fresh probe at that pin. The alternative the ruling declined was keeping the entry and the
-  `unmet / not_applicable_statistical_row` grade.
+For that later decision, the probe taken while this record was proposed, at klt 0.9.2: on a
+disposable copy of the repository, adding `a6-rx-sampler-offset-sigma` to
+`manifests/spec-rows.json` and the statement, with hashes refreshed, flipped `6.digital` to `unmet`,
+reason `not_applicable_statistical_row`. It has not been repeated at a later pin.
 
-**Bound-record refresh.** `manifests/spec-rows.json` goes from 26 to 36 rows (the ten a-ids; source
-re-pinned to the amended spec commit). `manifests/item6-na-statement.json` is retired, not
-rewritten: its claim covers every spec row, and with a6 present it can no longer be honestly written
-in the form the `not_applicable` grade requires (see the probe), and nothing cites it once the entry
-is withdrawn. The verdict of record is regenerated after both.
+**Bound-record refresh.** `manifests/spec-rows.json` goes from 26 to 35 rows (a1-a5 and a7-a10; a6
+is not listed; source re-pinned to the amended spec commit). `manifests/item6-na-statement.json`
+gains the same nine rows with their class and reason. The block manifest's two content hashes and
+the verdict of record are refreshed after both.
 
-**Gap declarations at 0.9.2, probed.** Also on the disposable copy: a top-level `spec_rows` key
-carrying `{"id": ..., "gap": ...}` rows for `5.analog` and `6.analog`, with no citation, grades
-`unmet / partial_coverage` with the gaps listed under `detail.declared_gaps` — the klt 0.8.0
-behavior recorded in decisions 0006/0008 and the two gap files ("declaration ignored without a
-citation", 2AMLogic/klayout-tools#4190) is gone at this pin. The gap files' not-in-manifest
-rationale was corrected to the pin's actual behavior when this record was proposed; the declarations
-stay out of the manifest of record in the ratification PR, because the rows are ratified but no
-analog evidence is cited yet, and the verdict of record keeps grading items 5, 6 and 7 analog
-`unmet / no_evidence` until the evidence campaigns (#306) land.
+**Gap declarations.** `manifests/item5-analog-gap.json` and `manifests/item6-analog-gap.json` stay
+out of the manifest of record: no analog evidence is cited yet, and the verdict of record keeps
+grading items 5, 6 and 7 analog `unmet / no_evidence` until the evidence campaigns (#306) land.
 
 ## Recorded measurements
 
@@ -285,10 +270,10 @@ limit stands at 31.25 ps. The design iteration #297 (stage-1 select-path sizing 
 former misses, all 48 a3 measurements improved — with +0.41 ps of margin at SS, thin enough that a3
 at SS is to be re-checked after any `tx_cell` or lane-column change.
 
-**a6.** Not measurable at the repository pin. `klt sim` monte_carlo mismatch refuses the ASAP7
-request at validation (2AMLogic/klayout-tools#5486: closed upstream 2026-11-23; the pinned klt 0.9.2
-predates the fix, so the campaign needs a pin bump to a version that demonstrably supports the ASAP7
-mismatch campaign). No corner reading is substituted — a6 is statistical — and the assumed model M1,
+**a6 (proposed).** Not measured. At the klt 0.9.2 pin of the time, `klt sim` monte_carlo mismatch
+refused the ASAP7 request at validation (2AMLogic/klayout-tools#5486, closed upstream 2026-11-23).
+The repository pin has since moved to 0.10.0, and the request has not been re-probed there. No corner
+reading is substituted — a6 is statistical — and the assumed model M1,
 the declared seed and sample count are recorded in `sim/README.md` for when the campaign runs.
 
 **Fallback budget.** Unmeasured. Every run drives the target rate (250 ps forwarded-clock period,
@@ -308,16 +293,15 @@ cite them are assigned by #306 and follow this record.
 
 ## Consequences
 
-- The ratified spec now carries ten cell-level analog rows, one of them statistical, with limits set
-  before any of them was measured and unchanged since.
-- Decisions 0006 and 0008 are superseded; the manifest's `6.digital` `not_applicable` entry is
-  withdrawn and `manifests/item6-na-statement.json` retired. `6.digital` grades
-  `unmet / no_evidence` at the pin until a pin bump lets a per-partition form be probed again.
+- The ratified spec now carries nine cell-level analog rows, none statistical, with limits set
+  before any of them was measured and unchanged since. a6 is proposed only.
+- Decision 0008 is superseded. Decision 0006 and the manifest's `6.digital` `not_applicable` entry
+  stand.
 - The analog evidence campaigns are assigned by #306: item 5 analog cites the a1-a5 and a7-a10 runs
   at the ratified tuples, with the fallback-rate clock rows still to measure; item 6 analog runs a6
-  under M1 once a klt pin supports ASAP7 mismatch, with `target_yield`, the statistic shape and the
-  `negative_control` declared per the `klt yield` probe caveats in `sim/README.md`; item 7 analog
-  runs the four-cell `klt pex` campaign at the ratified tuples, carrying the probe's three recorded
-  limitations and the asap7 fidelity lower-bound caveat.
+  under M1 on a klt version shown to support ASAP7 mismatch, with `target_yield`, the statistic shape
+  and the `negative_control` declared per the `klt yield` probe caveats in `sim/README.md`, and a6 is
+  then proposed for ratification; item 7 analog runs the four-cell `klt pex` campaign at the ratified
+  tuples, carrying the probe's three recorded limitations and the asap7 fidelity lower-bound caveat.
 - A row that later misses its limit is committed as a failing measurement with a bounded
   design-iteration issue, as a3 at SS was (#297); the limit is not moved to fit.

@@ -924,3 +924,83 @@ and writes the adapter's UTF-8 bytes. The item-10 self-test converts a generated
 RX netlist to CRLF and also exercises an invalid UTF-8 byte. For each change it
 checks that the command reports drift and that regeneration restores the original
 SHA-256.
+
+## Item-1 inventory of record is now `attest/item1.r11.json` (appended 2026-12-07, issue #72)
+
+Documentation-only pointer; the tool runs behind it are recorded in
+`evidence/item1.r18.json`. Issue #72 (operator ruling 2026-12-06) adds
+`rtl/rx_cdc_empty_flag.v`, the CDC FIFO's registered `empty` flag in a module of
+its own, reached only with `FLAGMOD = 1` and measured, not adopted
+(`sta/slice.sta.r10.report.json`). A new RTL source is a new `sources` member,
+which mints a new inventory revision as the #145 convention describes:
+`attest/item1.r11.json` supersedes `attest/item1.r10.json` by adding that file;
+the `derived` list is unchanged. With `FLAGMOD = 0` the synthesized netlist is
+byte-identical to the one r9 and the routed layout were built from. The block
+manifest cites `evidence/item1.r18.json` (28/28 checks, klt 0.9.2); item 8 was
+re-pointed and re-attested, item 10 re-attested for this member edit, and the
+verdict regenerated.
+
+## Item-1 inventory of record is now `attest/item1.r12.json` (appended 2026-12-10, issue #72)
+
+Documentation-only pointer; the tool runs behind it are recorded in
+`evidence/item1.r19.json`. The r11 accept fan-out split adds `rtl/slice_accept.v`,
+a registered copy of the accept term reached only with `ACCEPT_COPIES > 0` and
+measured, not adopted (`sta/slice.sta.r11.report.json`). It is a new `sources`
+member and a new input of `design/synth/slice.synth.json`, so
+`attest/item1.r12.json` supersedes `attest/item1.r11.json` by adding that file;
+the `derived` list is unchanged. With `ACCEPT_COPIES = 0` the synthesized netlist
+is byte-identical to the one the routed layout was built from
+(`design/synth/regen.py --check` passes inside the attestation). The block
+manifest cites `evidence/item1.r19.json` (klt 0.10.0); item 8 was re-pointed and
+re-attested, item 10 re-attested for these member edits, and the verdict
+regenerated.
+
+## Routed-datapath LVS: the r21 residue attributed — OpenROAD `write_verilog` drops 64 port-to-net aliases (r22 analysis, appended 2026-12-13, issue #20)
+
+Predictive-model tool results only; nothing here implies fabrication or clean digital LVS today. Earlier sections and committed LVS reports (`r1`–`r21`) are left byte-untouched (decision 0005). `evidence/item4-lvs/slice_routed.r21.report.json` remains the committed report of record for `4.digital`, and T1 item 4 digital stays **`unmet` / `check_failed`**.
+
+- **Well-tap extraction (#7182 / PR #7213) is verified fixed at the `klt 0.10.0` pin.** Re-running `klt extract layout/slice_routed.gds --deck asap7 --top slice` at pinned `klt 0.10.0` / `klayout 0.30.12` produces **0** anonymous `\$I` well-island nets in top-level `slice` (`nets: 2712`, `pins: 269`, extracted netlist sha256 `79d9aec9...`), down from **80** in `slice_routed.r18.extract.v` (`klt 0.9.2`). All 14,392 PMOS bodies connect physically to `VDD` through the 316 drawn `TAPCELL_ASAP7_75t_R` N+ taps counted in the [placement report](../layout/pnr/slice.pnr.report.json) (`power.placed.tapcells`).
+- **Correction to the #273 / #287 / #394 attribution.** Despite #7213 clearing all 80 well islands in extraction, `r20` (`klt 0.9.2`) and `r21` (`klt 0.10.0`) record identical error counts (**6,020 errors**: `device.unmatched` 3,976, `net.merged` 1,022, `net.split` 958, `hints.rejected` 64; nets layout 15,398 vs reference 15,462, devices 28,784 vs 28,784). Because `options.finfet_bulk: {"nmos": "VSS", "pmos": "VDD"}` already joined each leaf circuit's well onto its leaf `VDD` rail before `flatten_layout`, the 6,020-error residue was never the well-tap cascade.
+- **Primary root cause (6,007 of 6,020 errors, measured; filed upstream as [`2AMLogic/klayout-tools#9892`](https://github.com/2AMLogic/klayout-tools/issues/9892)).** The committed census (`evidence/item4-lvs/slice_routed.r22.portalias.py` + `slice_routed.r22.portalias.json`, self-tested by `slice_routed.r22.portalias.selftest.py` and wired into item 10 as `portalias-r22-census-self-test`) cross-checks `layout/slice_routed.def` (`86e61cc4...`), `layout/slice_routed.v` (`cd4fe2e6...`), and `slice_routed.r21.report.json`:
+  - `layout/slice_routed.def` declares 268 `PINS` (266 signal + `VDD`/`VSS`). Exactly **64** bind a top-level port to a differently-named internal net: `rx_a[0..31]` -> `des_word[0,2,..,62]` and `rx_b[0..31]` -> `des_word[1,3,..,63]` (coming from `lane_rx_des`'s pass-through `assign dout = {rx_b[1], rx_a[1], rx_b[0], rx_a[0]};` in `design/netlist/slice_asap7.v`).
+  - `layout/slice_routed.v` (written by OpenROAD `26Q3-1510-g6cb3f2b704` `write_verilog` inside `klt place-and-route`) has **0 `assign` statements**: `rx_a[31:0]` and `rx_b[31:0]` appear only in the module port list and `input` declarations (0 instance connections), while `des_word[63:0]` drives 512 instance pins with no driver.
+  - In r17–r21, `hints.rejected` names all 64 `RX_A[0..31]` and `RX_B[0..31]` pins, `net.merged` includes all 64 `DES_WORD[0..63]` nets, and every `net.split` entry names the layout net `\$0`. In r17–r19, the reference has 122 fewer nets than the layout (15,482 versus 15,604), with 1,328 splits per report. In r20–r21, the reference has 64 more nets (15,462 versus 15,398), with 958 splits per report. Only r21 records the numeric layout ID, 2711.
+  - Item 10 checks the archived r22 census against the r17–r21 reports and exercises a repaired netlist in a fixture. To reproduce the census after a reroute, run the r22 script with `--repo` pointing to a checkout of `5bf1ce0c6717b53b69ea89be5ea76a48bfdc5b57`. The generator verifies the GDS and both reference hashes before including the measured probes.
+  - A minimal two-module OpenROAD reproducer confirms the drop occurs whenever a pure-`assign` feedthrough submodule aliases a top-level port to an internal wire (`write_def` preserves `- in_a[0] + NET bus_w[0]`, while `write_verilog` drops the binding); an equivalent top-level `assign` without a submodule collapses cleanly with 0 dropped ports.
+- **Secondary cause (remaining 13 errors, measured).** On a scratch-only reference generated by `slice_routed.r22.portalias.py --emit-scratch-reference` (appending the 64 DEF-recorded directional `assign`s; sha256 `509c1a96...`; **not** committed and **not** a signoff reference of record), errors drop from **6,020 -> 13** on both `klt 0.9.2` and `klt 0.10.0` (with or without `finfet_bulk.pmos`). All 13 errors (`6 device.unmatched` + `7 topology`) come from the 3 instances `r21`'s `topology.known_limitation` already names: `AO21x1_ASAP7_75t_R` (1: `\u_cdc/_2730_`) and `OAI31xp33_ASAP7_75t_R` (2: `\u_cdc/_2727_`, `\u_cdc/_4026_`), which are ASAP7 RVT series-order-port-swap cells outside decision 0014's 17-cell `constraints.dont_use` list.
+- **Scratch-only diagnostic matrix** (`layout/slice_routed.gds` `e1735f76...`, `klayout 0.30.12`, diagnostic only — not cited by the manifest):
+
+| Probe | `klt` | Reference | `finfet_bulk` | `normalize_stacks` | Status | Errors | Nets matched | Devices matched | `power_connectivity` |
+|---|---|---|---|---|---|---:|---:|---:|---|
+| `r21` (committed baseline) | 0.10.0 | `layout/slice_routed.v` (`cd4fe2e6...`) | `{nmos: VSS, pmos: VDD}` | `false` | `mismatch` | 6,020 | 14,368 / 15,398 vs 15,462 | 26,796 / 28,784 | `unchecked` |
+| unpatched + norm + nmos-only | 0.10.0 | `layout/slice_routed.v` (`cd4fe2e6...`) | `{nmos: VSS}` | `true` | `mismatch` | 6,008 | 14,376 / 15,398 vs 15,462 | 26,802 / 28,784 | `unchecked` |
+| scratch + `klt 0.9.2` | 0.9.2 | scratch +64 DEF assigns (`509c1a96...`) | `{nmos: VSS, pmos: VDD}` | n/a | `mismatch` | 13 | 15,390 / 15,398 | 28,778 / 28,784 | `unchecked` |
+| scratch + `klt 0.10.0` (nonorm) | 0.10.0 | scratch +64 DEF assigns (`509c1a96...`) | `{nmos: VSS, pmos: VDD}` | `false` | `mismatch` | 13 | 15,390 / 15,398 | 28,778 / 28,784 | `unchecked` |
+| scratch + nmos-only (nonorm) | 0.10.0 | scratch +64 DEF assigns (`509c1a96...`) | `{nmos: VSS}` | `false` | `mismatch` | 13 | 15,390 / 15,398 | 28,778 / 28,784 | `unchecked` |
+| scratch + norm + nmos+pmos | 0.10.0 | scratch +64 DEF assigns (`509c1a96...`) | `{nmos: VSS, pmos: VDD}` | `true` | `match` | 0 | 15,398 / 15,398 | 28,784 / 28,784 | `match` |
+| scratch + norm + nmos-only | 0.10.0 | scratch +64 DEF assigns (`509c1a96...`) | `{nmos: VSS}` | `true` | `match` | 0 | 15,398 / 15,398 | 28,784 / 28,784 | `match` |
+
+  In the final scratch probe (`finfet_bulk: {"nmos": "VSS"}` only, `normalize_stacks: true`), all 14,392 PMOS bodies match `VDD` through physical tap geometry alone (`device.finfet_bulk_tied`: 77 nmos-only, 0 pmos), `power_connectivity.status` upgrades to **`match`**, and `topology.stack_normalised` discloses the 2 reordered series chains (`AO21x1_ASAP7_75t_R` and `OAI31xp33_ASAP7_75t_R`).
+- **Remaining closure decisions (open — not decided here).** Reaching a committed, signoff-grade `match` on `4.digital` without hand-editing the reference netlist requires two choices outside this increment: (1) resolving the dropped port-to-net bindings in `layout/slice_routed.v` — either waiting for [`2AMLogic/klayout-tools#9892`](https://github.com/2AMLogic/klayout-tools/issues/9892) and re-running `layout/pnr/regen.py` on a fixed pin, or flattening/inlining `lane_rx_des` in synthesis (separate stream/attestation change); and (2) deciding for the 3 series-order instances whether to accept `options.normalize_stacks: true` (opt-in, disclosed via `topology.stack_normalised`) or extend decision 0014's `constraints.dont_use` list with `AO21x1_ASAP7_75t_R` and `OAI31xp33_ASAP7_75t_R` and re-route.
+- **Related observation (out of scope here).** `verification/functional-verification-sdf.json` simulates `layout/slice_routed.v`, so its 0/3 loopback result in #274 / PR #416 also exercised a netlist whose `rx_a[31:0]` and `rx_b[31:0]` inputs are disconnected from `des_word[63:0]`.
+- **Re-attestations.** `verification/characterization-report.md` (`s7-lvs` row) updated with the corrected r22 attribution; `manifests/t1-item10-inventory.json` adds `portalias-r22-census-self-test`; items 8 and 10 re-attested, item 10's inventory hash re-pinned in `manifests/asap7-ucie-phy.json`, and `manifests/asap7-ucie-phy.signoff.json` regenerated (`t1_met_count: 11` unchanged; `4.digital` remains `unmet` / `check_failed`).
+
+## Routed-datapath LVS: `status: match` at the `klt 0.10.0` pin without relaxing compare options (r23 closure, appended 2026-12-13, issue #20, decision 0016)
+
+Predictive-model tool results only; nothing here implies fabrication or a measured part. Earlier sections and committed LVS reports (`r1`–`r22`) stay byte-untouched (decision 0005).
+
+- **Decision 0016 resolves both r22 closure choices at the source/staging boundary without relaxing the LVS compare:**
+  1. `design/synth/slice.synth.json` extends `constraints.dont_use` from **27 to 38 masters**, appending the 11 `series-order-port-swap` masters added to `klt 0.10.0`'s `KNOWN_UNSUPPORTED_ASAP7_CELLS` table (`AND4x1`, `AO21x1`, `AO21x2`, `AOI32xp33`, `FAx1`, `OAI31xp33`, `OAI31xp67`, `OAI322xp33`, `OAI32xp33`, `OAI33xp33`, `XOR2x2`, all `_ASAP7_75t_R`), and `layout/pnr/regen.py` mirrors all 38 into OpenROAD's scratch Liberty (`mark_dont_use`). Re-synthesizing (`design/synth/regen.py`, verified by `--check` exit 0) produces `design/netlist/slice_asap7.v` (`7a1f4342...`, 2,507 instances) with **0** instances of all 38 excluded masters.
+  2. `layout/pnr/regen.py` adds `inline_feedthroughs` (composed with `tie_constants` as `prepare_netlist`) to expand instantiated pure-`assign` feedthrough submodules (`lane_rx_des` — 16 instances -> 16 top-level `assign des_word[...] = { rx_b[...], rx_a[...], rx_b[...], rx_a[...] };` statements) in the scratch staging netlist handed to OpenROAD, gated by a fail-closed Yosys formal equivalence proof (`prove_feedthrough_equivalence`: `equiv_make` / `equiv_simple -undef` / `equiv_status -assert`, verified live on the committed netlist and verified to reject a single-bit swap; unit-tested in `layout/pnr/test_check_input.py`). Neither `rtl/` (`rtl/lane_rx_des.v`, `rtl/slice.v`) nor `layout/slice_routed.v` is hand-edited: `layout/slice_routed.v` (`b8be98b7...`) is written verbatim by OpenROAD `write_verilog` inside `klt place-and-route` with **0** aliased (`pin != net`) DEF pins and **512** direct load connections on `rx_a[31:0]` / `rx_b[31:0]`. Upstream [`2AMLogic/klayout-tools#9892`](https://github.com/2AMLogic/klayout-tools/issues/9892) remains open so this staging step can be retired once a published `klt` release fixes post-route `write_verilog`.
+- **Committed LVS report of record (`evidence/item4-lvs/slice_routed.r23.report.json`, `klt 0.10.0` / `klayout 0.30.12`).** `slice_routed.r23.request.json` is **byte-identical** to `slice_routed.r21.request.json` (`flatten_layout: true`, `finfet_bulk: {"nmos": "VSS", "pmos": "VDD"}`, `normalize_stacks: false`, portable paths, pinned lambdapdk v0.2.17 CDL `3e3e2548...`):
+  - **`status: "match"`**, **`error_count: 0`**
+  - **15,419 / 15,419** nets matched, **28,826 / 28,826** devices matched, **268 / 268** pins matched (`266` top-level signal pins anchored by name + `VDD` + `VSS`)
+  - **`power_connectivity.status: "match"`** (`finding_count: 0`, pairing `VDD <-> VDD` and `VSS|vsubs <-> VSS` in `net_correspondence`), **`body_verification.status: "verified"`** (`28,826` devices inspected, `0` findings)
+  - **Warnings listed (decision 0005; 269 total, 0 errors):** `device.finfet_bulk_tied` 160 (caller bulk ties on leaf circuits), `net.supply_fragmented` 80 (expected pre-flatten leaf supply nets), `topology` 24 (ambiguous structural net pairings resolved by the comparer), `reference.gate_level_pin_case_folded` 2 (`DFFASRHQNx1_ASAP7_75t_R` `RESETN`/`SETN` -> `RESETn`/`SETn`), `topology.flattened` 2, `topology.top_level_pins_anchored` 1. **0** `topology.stack_normalised` and **0** `topology.known_limitation` warnings.
+  - **Physical PMOS well-tap control (scratch only, not cited):** running the same stream (`d6e2ca5b...` vs `b8be98b7...`) with `finfet_bulk: {"nmos": "VSS"}` alone (0 PMOS bulk assertions, `normalize_stacks: false`) also grades `status: "match"`, `error_count: 0`, `power_connectivity.status: "match"`, `body_verification.status: "verified"`, confirming all 14,413 PMOS bodies connect physically to `VDD` through the 316 drawn `TAPCELL_ASAP7_75t_R` taps (`power.placed.tapcells: 316`).
+- **Cascaded stream and signoff records (predictive-model results):**
+  - Routed slice `layout/slice_routed.gds` (`d6e2ca5b...`, `core_area_um2: 912.241`, 316 tapcells, power `complete`) and re-assembled column `layout/lane_column.gds` (`e2d89686...`, 34/34 pad check `pass`) attested as `attest/item2.r15.json` / `evidence/item2.r15.json`.
+  - Pre-route STA `sta/slice.sta.r12.report.json` (0.25 ns target clock, adopted in `sta/regen.py`): tt +0.04056 / ss −0.07696 / ff +0.09052 ns (0 / 157 / 0 setup violations; hold 0 everywhere; Fmax 4774.65 / 3058.47 / 6270.45 MHz; power 0.8452 / 0.6681 / 1.082 mW — ss still fails, rate row stays open). Post-route STA `sta/slice.sta.routed.r5.report.json` (0.5 ns P&R clock): 0 setup / 0 hold violations at tt/ss/ff (setup +0.23909 / +0.09814 / +0.30241 ns; hold +0.05195 / +0.07528 / +0.03478 ns; `annotation_complete: true` on 2,714/2,714 nets; `partially_unannotated_driver_count` 64 -> 0).
+  - DRC r15 (`verification/drc/lane_column.r15.drc.run-record.json`, pinned 272-category deck, unchanged r14 clean drawn cells): slice **406 violations across 4 rules** (`V1.M1.EN.1` 266, `M1.S.4` 105, `M1.S.3` 34, `M1.S.2` 1; `M1.S.5` cleared 1 -> 0; down from 422 / 5 rules in r14); column **6,496 violations across 4 rules** (exact 16× the slice; item 3 stays unmet).
+  - Item 1 re-attested on unchanged `attest/item1.r12.json` as `evidence/item1.r20.json`; items 2 (`item2.r15`), 8 (`manifests/evidence/item8.json`), and 10 (`manifests/t1-item10-inventory.json` adds decision `0016`, `manifests/t1-item10.envelope.json` re-attested) updated; `manifests/asap7-ucie-phy.json` re-pinned (`4.digital` -> `slice_routed.r23.report.json`); `manifests/asap7-ucie-phy.signoff.json` regenerated with **`4.analog: met` and `4.digital: met`** (**`t1_met_count: 12`** of 22).
+

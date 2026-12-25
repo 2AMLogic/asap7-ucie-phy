@@ -1,139 +1,174 @@
 # Roadmap
 
 A UCIe-class die-to-die PHY lane column at micro-bump pitch on ASAP7, a predictive PDK: layout, DRC,
-LVS and timing evidence only, never fabricated.
+LVS and timing evidence only, never fabricated. The ratified target is 16 lanes at 16 GT/s equivalent
+per lane ([`spec/ucie-phy.md`](spec/ucie-phy.md)). Tracker #3 stays open until `klt signoff` awards
+T1 (sim-validated) to the mixed-signal block. Each of the 22 rows needs recorded evidence for `met`
+or an accepted `not_applicable` disposition, as on `6.digital`. Declared gaps document outstanding
+work. The gaps on `5.analog` and `6.analog` both grade `unmet / no_evidence`. Tool limitations are
+filed against klayout-tools (README, "Built agent-native").
 
-Status as of 2026-11-13, `main` @ `f861ca2`. Every figure below is a tool result against a predictive
-model. `WORK_PLAN.md` is the generated label view of the tracker; this file says what comes next.
+Status as of 2026-12-21, `main` @ `2a1c914`. Every figure below is a tool result against a predictive
+model. `WORK_PLAN.md` is the generated label view of the tracker; this file says what comes next. The
+evidence of record is `manifests/asap7-ucie-phy.signoff.json` and the records it cites.
 
 ## Where it stands
 
-The verdict of record is `manifests/asap7-ucie-phy.signoff.json` (`klt signoff`, klayout-tools 0.9.2,
-the pin in `.github/klt-version`): **9 of 22 T1 rows met, 1 not applicable, tier `null`**. The block is
+The verdict of record is `manifests/asap7-ucie-phy.signoff.json` (`klt signoff`, klayout-tools 0.10.0,
+the pin in `.github/klt-version`): **14 of 22 T1 rows met, 1 not applicable, tier `null`**. The block is
 mixed-signal, so each of the 11 T1 items is graded twice (analog = the four drawn TX/RX cells,
 digital = `slice` and its submodules). Tracker: #3.
 
 | T1 item | Analog | Digital | Evidence or owner |
 |---|---|---|---|
-| 1 Design sources | met | met | `evidence/item1.r7.json` |
-| 2 Layout | met | met | `evidence/item2.r7.json` (17-lane column, pad check `pass`) |
-| 3 DRC clean | unmet | unmet | #19, #64; `verification/drc/README.md` |
-| 4 LVS clean | met | unmet (`check_failed`) | `evidence/item4-lvs/*.r2.report.json`; #20 |
-| 5 Corner verification | unmet | unmet (`check_failed`) | `sta/slice.sta.r5.report.json`; #72 |
-| 6 Monte Carlo | unmet (declared gap) | not applicable | decisions 0006, 0008 |
-| 7 Post-layout verification | unmet | unmet | #23 |
-| 8 Characterization report | unmet | unmet | #24 |
+| 1 Design sources | met | met | `evidence/item1.r20.json` |
+| 2 Layout | met | met | `evidence/item2.r16.json` |
+| 3 DRC clean | unmet | unmet | #19; `verification/drc/README.md` |
+| 4 LVS clean | met | met | `evidence/item4-lvs/tx_cell.r5.report.json`, `slice_routed.r23.report.json` |
+| 5 Corner verification | unmet | unmet (`check_failed`) | #306 (analog); `sta/README.md`, proposal #436 (digital) |
+| 6 Monte Carlo | unmet | not applicable | #306; decisions 0006, 0008, 0013 |
+| 7 Post-layout verification | unmet | unmet | #306 (analog); #417 (digital) |
+| 8 Characterization report | met | met | `manifests/evidence/item8.json` |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.r2.json` |
 | 10 Repo hygiene | met | met | `manifests/t1-item10.envelope.json` |
-| 11 Power delivery | unmet | unmet | #27, #66 |
+| 11 Power delivery | met | met | `verification/erc/*.r3.report.json` |
 
-What the unmet rows rest on today:
+The 2026-11-13 verdict at `f861ca2` had 9 of 22 rows met. By the 2026-12-08 pin update
+(`bf2b65f`), characterization on both partitions (#24) brought the count to 11. Digital LVS (#20)
+and structural power delivery on both partitions (#27) brought it to 14. Seven rows remain unmet.
 
-- **DRC (item 3).** The last recorded column run is 8,208 violations across 7 rules, all on slice
-  instances, each family attributed to a filed tool gap (PR #67, #68). That run used klt 0.8.0 on a
-  column stream that is no longer the committed one: the slice was re-routed (PR #115) and the column
-  regenerated (PR #118) afterwards, and no DRC run exists on the current `layout/lane_column.gds`.
-- **LVS (item 4, digital).** The four drawn cells match. The routed datapath is `mismatch` (klt 0.9.1
-  at the time; r10, r11; PR #116; not yet re-run at the 0.9.2 pin): device totals are within 80
-  (29436 layout / 29356 reference), but the
-  layout extracts 2 top-level pins against 266 in the reference and the cause is recorded as
-  undetermined (`spec/asap7-bringup.md`, last section).
-- **Timing (item 5, digital).** Pre-route `klt sta` at RVT TT/SS/FF: tt +0.030, ss -0.097, ff +0.085 ns
-  (r5, PR #98). The functional suite passes at 16 and 8 lanes. Two ruled levers (decisions 0007, 0009)
-  left ss negative.
-- **Circuit simulation.** `tx_cell` has one logic-level BSIM-CMG run, passing at TT/SS/FF on ngspice 47
-  (decision 0010, PR #129). `rx_cell` and the two clock cells have none.
-- **Post-layout (item 7).** `layout/slice_routed.v` and `layout/slice_routed.sdf` are committed with a
-  harness (PR #123); the SDF-annotated run refuses under klt 0.9.2 on exactly the four
-  `Could not find intermodpath!` diagnostics (safe-SDF lines 1679–1682) — the COND half of the old
-  refusal is gone (`verification/functional-verification-sdf.report.json` records it; re-taken
-  2026-11-20 on the currently committed netlist and SDF, byte-identical refusal).
-- **Power (item 11).** The M5/M6 straps were dropped to clear DRC families, so the slice's rows are tied
-  only by M1/M2 followpin rails (`verification/drc/README.md`, issue #66); LVS `power_connectivity` is
-  `unchecked`.
+- **DRC (item 3).** The four drawn cells are `clean` at r16 (klt 0.10.0, the full 272-category
+  packaged deck, nothing waived or filtered). The column is `violations`: 6,496 across 4 rules
+  (`V1.M1.EN.1` 4,256, `M1.S.4` 1,680, `M1.S.3` 544, `M1.S.2` 16), each exactly 16 times the routed
+  slice's count, so all of it is router output on the slice
+  ([`verification/drc/README.md`](verification/drc/README.md), r16). `PAD` (96/0) is unchecked by the
+  deck. No DRC record is cited by the manifest, so both partitions grade `no_evidence`.
+- **Timing (item 5, digital).** The verdict grades `5.digital` as `unmet / check_failed` and names
+  [pre-route r5](sta/slice.sta.r5.report.json) in `detail.failed_citations`. The current engineering
+  run, [pre-route r12](sta/slice.sta.r12.report.json), gives setup slack of +0.041 ns at TT,
+  −0.077 ns at SS (157 violations) and +0.091 ns at FF at the 0.25 ns target clock. Issue #72 closed
+  after two RTL trials (r10 and r11, both −0.069 ns at SS). Routed r5 had zero setup and hold
+  violations at all three corners at 0.5 ns, with clock uncertainty omitted (klayout-tools#4240).
+  The 16 GT/s rate claim requires post-route setup and hold closure at 0.25 ns across TT/SS/FF
+  with the specified clock uncertainty (spec §§2, 5–7). [Routed r5 report](sta/slice.sta.routed.r5.report.json)
+- **Analog rows (items 5, 6, 7 analog).** All four drawn cells have logic-level BSIM-CMG runs at
+  TT/SS/FF (decision 0010; `sim/*.batch.report.json`), which carry no delay or rate claim. The rows a
+  corner matrix would be graded against are decision 0013: a1-a5 and a7-a10 ratified, a6 proposed
+  until its Monte Carlo run (operator ruling of 2026-12-25 on #404). #404 carries that split and
+  takes effect when it merges.
+- **Post-layout (item 7, digital).** The 16-lane loopback reaches Icarus with the 1 ns routed SDF
+  through the per-instance timing wrappers of #417, and all 13,675 non-zero cell delays reach the
+  simulator ([`verification/README.md`](verification/README.md)). Four zero-delay interconnects on
+  one internal bus bit still fail to bind and the three loopback scenarios fail; klt 0.10.0 records
+  the refusal in `verification/functional-verification-sdf.report.json`.
 
 ## Now
 
-Can start today; one PR each. None of these changes the spec, waives a rule or needs a new tool release.
+Nothing in the tracker carries the ready label today. The wheel #417 waited for was published on
+2026-12-20, so its remaining work can start at the new pin; the issue still carries the blocked
+label. Proposals filed on 2026-12-21 are named below where they apply: #435 (DRC), #436 (timing),
+#437 (README) and #438 (a record-gate cleanup tied to the pin bump). They await promotion and are
+not approved work. Everything else is held on an operator decision or a missing repair (see
+"Blocked and waiting").
 
-1. **Record a DRC run on the current committed column.** Done when a new append-only run record under
-   `verification/drc/` reports `klt drc` at the pinned klt on the committed `layout/lane_column.gds` and
-   `layout/slice_routed.gds` (input hashes in the record), with per-rule counts and the `coverage` block,
-   and `verification/drc/README.md` gains a dated section comparing it with the 8,208 baseline. No issue
-   yet; feeds #64 and #19.
-2. **Find out why the routed slice extracts 2 top-level pins against 266.** Done when
-   `spec/asap7-bringup.md` gains a dated section stating whether `layout/slice_routed.gds` carries port
-   labels for the reference's top-level ports, on which layers, and what `klt lvs` reads as a pin; and
-   either a new LVS record under `evidence/item4-lvs/` from a stream or request that fixes it, or a tool
-   gap filed at klayout-tools and linked. Part of #20; no separate issue yet.
-3. **Logic-level BSIM-CMG runs for `rx_cell`, `tx_clk_cell` and `rx_clk_cell`.** Done when each has an
-   adapted netlist, testbench and `klt sim` request under `design/sim/` and a TT/SS/FF report under
-   `sim/`, within the limits of decision 0010 (logic levels only, no delay or rate claim). No issue yet.
-4. **Bring the README status in line with the verdict.** The Status paragraph, the maturity-ladder
-   position, the simulation paragraph and the T1 section predate the drawn cells, the column, the
-   analog LVS matches, STA r5 and decision 0010. Done when each of those statements matches
-   `manifests/asap7-ucie-phy.signoff.json` and the item-10 envelope and verdict are regenerated and pass
-   their `--check` commands (README is an inventoried file). No issue yet.
-5. **Point the tracker at the verdict of record (#3).** Its checklist still reads 0 of 11 met; its own
-   criterion says the body becomes a link to the committed `klt signoff` report. A tracker edit, not a PR.
+1. **Finish the SDF-annotated functional evidence (#417).** klt 0.10.9 was published on 2026-12-20
+   and contains the interconnect lookup fix
+   ([issue](https://github.com/2AMLogic/klayout-tools/issues/9888),
+   [fix](https://github.com/2AMLogic/klayout-tools/pull/9890),
+   [wheel](https://pypi.org/project/klayout-tools/0.10.9/#files)). A 2026-12-21 check recorded on
+   the issue ran the wheel's filter on this design's four affected zero-delay interconnect entries:
+   0.10.9 removed all four and kept a non-zero control, where 0.10.0 removed none. That checks the
+   filter, not the harness. Remaining at the new pin: bump `.github/klt-version`, re-run the
+   harness, pass the three annotated loopback scenarios, and repeat the
+   [per-class accounting](verification/README.md) per delay entry on the same inputs before citing
+   `7.digital`. A nominal pass that still omits non-zero delays is not citable evidence. Record
+   whether the three loopback failures and the Icarus `ifnone` warnings on the sequential models
+   persist at the new pin before attributing them. Proposal #438 (retiring a record-gate exception)
+   is timed to land with or after this pin bump.
+   [Wheel check](https://github.com/2AMLogic/asap7-ucie-phy/issues/417#issuecomment-7918440284)
+2. **Land the decision 0013 ratification (#404, part of #306).** a1-a5 and a7-a10 go forward; a6
+   stays proposed. Both reviews repeat on the new head, and the operator's approval of that head is
+   required before it merges.
+3. **Keep README status in line with the verdict (proposal #437).** The "Reproduce" comment on the
+   SDF harness still says the run omits 8,045 non-zero conditional delays, which the wrappers of
+   #417 resolved ([`verification/README.md`](verification/README.md)). Proposal #437 covers that
+   comment together with the status paragraph's and the maturity ladder's account of post-route
+   STA; it awaits promotion. README is an inventoried file: re-attest the item-10 envelope in the
+   same commit (`CLAUDE.md`).
+   [Proposal #437](https://github.com/2AMLogic/asap7-ucie-phy/issues/437)
 
 ## Next
 
 Unblocked by a named item above or by a tool release.
 
-- **Re-run routed-datapath LVS (#20)** once Now 2 identifies the pin cause. Done when a `klt lvs` report
-  with `status: match` and `power_connectivity.status` not `mismatch` is cited by the manifest, or the
-  failing report and its blocker are recorded.
-- **SDF-annotated functional re-run (#274).** The 0.9.2 bump has landed and cleared the COND half of
-  klayout-tools#5296; the run still refuses only on the four `intermodpath` diagnostics of the
-  one-modpath-per-bit-selected-net cap (klayout-tools#5705, re-measured 2026-11-20 on the
-  currently committed netlist and SDF). Done when
-  `verification/functional_verification_sdf.sh` writes a passing annotated report and the manifest
-  cites it under `7.digital`; the upstream fix for the residual shape (klayout-tools#6075) is
-  merged but unreleased, so this waits on a klt release carrying it (klayout-tools#6897).
-- **Deck-clean power grid on the slice (#66).** Its recorded blocker (#64's baseline) now exists on
-  `main`; re-scope it against the Now 1 record. Done when `layout/pnr/slice.pnr.report.json` reports
-  power delivery other than `partial` and the column DRC shows no new strap-related families.
-- **Clear the router-metal families and claim DRC (#64, then #19).** Waits on klayout-tools#4495
-  (router V1 landing pads, open). Done when the Now 1 command reports `status: clean` on the committed
-  column and the report is cited with its `coverage` fields quoted.
-- **Power-delivery evidence (#27).** After #20 and #66. Done when a `klt erc` supply spec and report for
-  the column are committed and `klt signoff` grades item 11 `met`.
-- **Characterization report (#24).** After #72 and #23. Done when one per-spec-row report with its
-  generic envelope is cited and item 8 is `met`.
+- **Analog evidence campaigns (#306), after #404 merges.** Item 5 analog: cite the a1-a5 and a7-a10
+  runs at the ratified tuples and measure the fallback-rate clock rows. Item 7 analog: the four-cell
+  `klt pex` campaign at the same tuples. Item 6 analog: the a6 Monte Carlo run, which needs tool
+  support for the assumed mismatch model (the recorded ASAP7 refusal is from klt 0.9.2 and has not
+  been re-probed at 0.10.0); a6 is proposed for ratification after it. [Probe record](sim/README.md)
+- **Claim DRC (#19).** Needs a routing fix for the remaining `V1.M1.EN.1` enclosure and `M1.S.*`
+  spacing violations, then a regenerated column. Proposal #435 (awaiting promotion) would first
+  measure the released V1 landing repair
+  ([klayout-tools#9345](https://github.com/2AMLogic/klayout-tools/pull/9345), in the 0.10.9 wheel)
+  on the routed slice in a scratch run. The remaining repair depends on that measurement, and
+  adopting a changed layout is a follow-up to it. #19 keeps the final column evidence: done when
+  `klt drc` at the pin reports `status: clean` on the final committed `layout/lane_column.gds`,
+  both `3.analog` and `3.digital` cite that report, and the DRC README quotes its coverage fields.
+  The clean r16 cell reports help localize the violations. Accepting cell-only evidence for
+  `3.analog` would change the scope of #19. If the rerun still finds violations, record the failing
+  report and file the remaining gap.
+  [Issue #19](https://github.com/2AMLogic/asap7-ucie-phy/issues/19)
+  · [Proposal #435](https://github.com/2AMLogic/asap7-ucie-phy/issues/435)
 
 ## Later
 
 Direction, each with the question to answer first.
 
-- **Post-route timing closure at 16 GT/s (spec section 7).** Can the open flow produce parasitics for
-  the routed ASAP7 slice at all? `klt place-and-route` refused post-route SPEF/SDF for this library
-  (klayout-tools#4468, closed as an early rejection, not support).
-- **Analog corner evidence (item 5 analog) and item 7 analog.** The rows are ratified: decision 0013
-  (a1-a10, accepted 2026-12-06, #306), with four-cell target-rate measurements taken against the
-  proposed limits (fallback unmeasured) and a single-cell PEX probe, none cited in the manifest yet.
-  The evidence campaigns this releases — item 5 analog, item 6 analog (a6, blocked at the pin until a
-  klt pin supports ASAP7 mismatch) and item 7 analog — are #306.
-- **Status of the declared analog gaps after decision 0010.** `manifests/item5-analog-gap.json` and
-  `manifests/item6-analog-gap.json` still give the ngspice 42 blocker as their reason; does one
-  functional run change their status? Decision 0010 leaves this to a follow-up.
+- **Timing closure at 16 GT/s (spec sections 2 and 7, item 5 digital).** The routed slice has
+  post-route SPEF and SDF. Proposal #436 (awaiting promotion) would run routed STA at the 0.25 ns
+  target clock across both clock domains, with the specified uncertainty, to identify the limiting
+  paths. Further RTL work can be decided from its results, and closure is verified against the rate
+  criterion above. Open question 1 concerns who owns closure after that measurement.
+  [Proposal #436](https://github.com/2AMLogic/asap7-ucie-phy/issues/436)
+- **The a3 design finding.** The TX mux-to-pad delay missed the 16 GT/s target at SS in the first
+  measurement (34.69 ps against 31.25 ps); #297 closed with an r2 report under the target. It stays a
+  design finding, not a waiver (#306); re-check it when the item 5 analog matrix is cited.
 - **The bump interface.** The packaged deck does not check `PAD` (96/0); the pad-centre checker covers
   placement only. What, beyond centres, can be checked at the bump layer with the tools as they are?
+  `CLAUDE.md` names this as the point of the block and where to expect and file friction.
 
 ## Blocked and waiting
 
-- **#72 (item 5 digital): needs a ruling.** The issue carries a ranked decision on a third lever after
-  r5 and r6 left ss at -0.097 ns: restructure the `empty` self-loop again, carry the result into
-  post-route STA, or change the spec by decision record.
-- **#19 / #64: needs a ruling as well as a tool fix.** 5,824 of the 8,208 recorded violations are
-  `SDT.ACTIVE.AUX.2` inside shipped standard cells; klayout-tools#4496 was closed without a deck change,
-  so under an unwaived deck the column is expected to stay `violations` even after #4495.
-- **#134, #136:** proposals (merge the two cocotb runners; trim four superseded 38 MB LVS reports)
-  awaiting approval. No open issue carries the ready label today; the Now items are the startable work.
+- **#19 (item 3): a routing repair that depends on a measurement.** The issue records that its
+  upstream blockers are closed (klayout-tools#9122 closed by documentation) and that, on
+  2026-12-13, no open repair tracker existed for the V1 landing-pad and M1 tip-spacing residue.
+  Proposal #435 would measure the released V1 landing repair on the routed slice. No tracker owns
+  the repair of whatever residue that leaves. Open question 2.
+- **#306 / #404 (items 5, 6, 7 analog): review and operator approval on the split head.** The
+  steps for #404 are listed under “Now.”
+- **#134 (two cocotb runners): an operator decision.** The operator chose to keep both runners and
+  fix the pin drift; a narrower follow-up question about refreshing item 9 evidence awaits
+  confirmation in an attended session.
+- **Item 5 digital: proposal #436, awaiting promotion.** It covers the 0.25 ns routed measurement,
+  not closure. See open question 1.
 
 ## Not planned
 
 - Fabrication, measurement, or any silicon rung: ASAP7 is predictive.
 - UCIe compliance or interoperability claims, the protocol and adapter layers, the clock source, the
   package, and analog link margin of a real channel (README, Scope).
-- Relaxing the ratified spec, or waiving or filtering deck rules, to make a row pass.
+- Relaxing the ratified spec, or waiving or filtering deck rules, to make a row pass (`CLAUDE.md`;
+  #19's ruling: fix the design, not the spec).
+- Any T2 or higher evidence (tracker #3, Out of Scope).
+- Letting the 32 GT/s stretch drive architecture before the 16 GT/s target closes (`CLAUDE.md`).
+
+## Open direction questions
+
+1. Pre-route r12 still misses setup at SS by 0.077 ns and #72 is closed. Proposal #436 would
+   measure routed timing at 0.25 ns across both clock domains, and further RTL work can be decided
+   from its results. Which issue should own timing closure for `5.digital` after that measurement:
+   #436 itself, or a new one opened from its results?
+2. #19's remaining 6,496 column violations are router output (`V1.M1.EN.1`, `M1.S.*`). Proposal
+   #435 would measure the released V1 landing repair on the routed slice, and #19 keeps the final
+   column evidence. For the residue that measurement leaves, is the repair a new klayout-tools
+   issue for the router, an in-repo routing or post-processing change, or something else?

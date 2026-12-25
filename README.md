@@ -12,7 +12,7 @@ FinFET node for research and teaching; no fab manufactures it. This block is
 this repo is a tool result against a predictive model — there is no silicon,
 no shuttle and no measurement at the end of the ladder.
 
-**Status: spec ratified, ASAP7 brought up, lane RTL and its testbench in place, the drawn TX/RX cells and the lane column committed as layout, pad-centre checker in place.** DRC is not done (T1 item 3, `unmet` / `no_evidence` on both partitions); LVS is `met` on the analog partition only (item 4 — the digital partition is `unmet` / `check_failed`); post-route STA is not done (item 7, `unmet` / `no_evidence` on both partitions). The committed T1 verdict reports each item as `met` or `unmet` (see "T1 evidence"); this is not a claim of any tier.
+**Status: spec ratified, ASAP7 brought up, lane RTL and its testbench in place, the drawn TX/RX cells and the lane column committed as layout, pad-centre checker in place, LVS clean on both partitions, and structural power delivery (T1 item 11) met on both partitions.** DRC is not done (T1 item 3, `unmet` / `no_evidence` on both partitions); LVS is `met` on both the analog and digital partitions (item 4, `power_connectivity.status: match`); post-route STA is recorded but not closed: the committed routed sweep ([`sta/slice.sta.routed.r5.report.json`](sta/slice.sta.routed.r5.report.json)) has 0 setup and 0 hold violations at tt/ss/ff, but at the P&R's 0.5 ns constraint and not the 0.25 ns target clock, with clock uncertainty unapplied ([`sta/README.md`](sta/README.md)), so target-rate closure is outstanding; post-layout verification is `unmet` / `no_evidence` on both partitions (item 7 — on the digital partition that is the SDF-annotated functional loopback, a separate record from the routed STA, whose committed run klt 0.10.0 refuses; see "Reproduce"); structural power delivery is `met` on both partitions (item 11, unified VDD/VSS grid, drawn taps, and `common_native_substrate` checked). The committed T1 verdict reports each item as `met` or `unmet` (see "T1 evidence"); this is not a claim of any tier.
 
 **Built agent-native.** Every specification, decision record, testbench, and
 line of documentation here is produced by AI agents working from a ratified
@@ -78,9 +78,9 @@ parameter as target, fallback and stretch, each with its rationale and the kind 
 tool run that settles it. Decisions are in [`spec/decisions/`](spec/decisions/) and the
 ASAP7 bring-up under `klt` is in [`spec/asap7-bringup.md`](spec/asap7-bringup.md).
 All figures are layout, DRC, LVS, timing-closure or cell-level circuit-simulation targets, not
-link-performance claims. The cell-level analog rows for the four drawn cells (a1-a10) are
+link-performance claims. The cell-level analog rows for the four drawn cells (a1-a5 and a7-a10) are
 [decision 0013](spec/decisions/0013-analog-spec-rows.md): simulated targets against the predictive
-model, never silicon.
+model, never silicon. Its sampler-offset row a6 is proposed, not ratified.
 
 Headline rows, all layout, DRC, LVS or timing-closure targets (the full table, with rationale and
 evidence type per row, is in [`spec/ucie-phy.md`](spec/ucie-phy.md)):
@@ -101,11 +101,9 @@ verified → lane cell DRC/LVS-clean → lane column placed against the bump map
 ASAP7 brought up, spec ratified, and the drawn cells and the lane column
 committed as layout (item 2 "Layout", `met` on both partitions).** No rung
 beyond that is claimed: "lane RTL verified" rests on item 5, `unmet` on both
-partitions (`no_evidence` analog, `check_failed` digital); the two
-DRC/LVS-clean rungs rest on item 3, `unmet` / `no_evidence` on both
-partitions, and item 4, `met` on the analog partition only with the digital
-partition `unmet` / `check_failed`; and post-route STA closure is item 7,
-`unmet` / `no_evidence` on both. There is no silicon rung.
+partitions (`no_evidence` analog, `check_failed` digital); the two DRC/LVS-clean rungs rest on item 3, `unmet` / `no_evidence` on both
+partitions, and item 4, `met` on both the analog and digital partitions;
+and "post-route STA closed" rests on item 5's timing half, not item 7: the committed post-route sweep ([`sta/slice.sta.routed.r5.report.json`](sta/slice.sta.routed.r5.report.json)) has 0 setup and 0 hold violations at tt/ss/ff, but at the P&R's 0.5 ns constraint and not the 0.25 ns target clock, so target-rate closure is outstanding ([`sta/README.md`](sta/README.md)). Item 7, post-layout verification, is a separate record from STA: on the digital partition it is the SDF-annotated functional loopback, and it is `unmet` / `no_evidence` on both partitions ([`verification/README.md`](verification/README.md)). There is no silicon rung.
 
 ## On UCIe, and what may be said
 
@@ -121,9 +119,9 @@ The block's T1 evidence state is machine-readable. The block manifest
 ([`manifests/asap7-ucie-phy.json`](manifests/asap7-ucie-phy.json)) cites the
 evidence; the verdict of record
 ([`manifests/asap7-ucie-phy.signoff.json`](manifests/asap7-ucie-phy.signoff.json))
-is the committed output of `klt signoff` against it. It grades 11 of the 22 T1 rows `met`
-(`t1_met_count: 11`), none `not_applicable`, and the tier is `null`. The per-item table comes from
-the tool: `klt signoff --manifest manifests/asap7-ucie-phy.json --format text` prints one
+is the committed output of `klt signoff` against it. It grades 14 of the 22 T1 rows `met`
+(`t1_met_count: 14`) and the tier is `null`. The per-item table comes from the tool:
+`klt signoff --manifest manifests/asap7-ucie-phy.json --format text` prints one
 graded line per row with its reason and citation (exit 3 is the grading status, not an error). CI
 re-checks the verdict against the manifest
 with the `klayout-tools` version pinned in `.github/klt-version`.
@@ -137,14 +135,11 @@ The evidence cited from that table: item 8's characterization evidence
 cited from the
 [`manifests/t1-item10.envelope.json`](manifests/t1-item10.envelope.json) attested below.
 
-Item 6's digital partition grades `unmet / no_evidence` with nothing cited: its former
-`not_applicable` entry was withdrawn when the statistical row a6 was ratified
-([decision 0013](spec/decisions/0013-analog-spec-rows.md)), because at the pinned klt the
-not-applicable scan refuses spec-wide once any row is statistical
-([`2AMLogic/klayout-tools#6938`](https://github.com/2AMLogic/klayout-tools/issues/6938)). Every
-digital spec row is still deterministic; the grade records the tool limit, not a digital Monte
-Carlo claim. The analog partitions of items 5, 6 and 7 stay `unmet / no_evidence` until their
-evidence campaigns (#306) are cited.
+Item 6's digital partition grades `not_applicable`: no ratified spec row is statistical
+([decision 0006](spec/decisions/0006-no-statistical-spec-rows.md)). The analog partitions of items
+5, 6 and 7 stay `unmet / no_evidence` until their evidence campaigns (#306) are cited; the one
+statistical row, a6, remains proposed until its Monte Carlo run
+([decision 0013](spec/decisions/0013-analog-spec-rows.md)).
 
 The item-10 attestation additionally needs the `klayout` Python module, which
 has its own pin file: `.github/klayout-version`. CI installs that version, and
@@ -154,8 +149,8 @@ independent —
 `klayout-tools` declares `klayout>=0.30`, so without the explicit pin the module
 floats to whatever is newest on PyPI.
 
-The two item-10 commands are therefore run with `uv run --with`, not the
-`uvx --from` used elsewhere here. Item 10's `pad-checker-self-test` check is a
+The two item-10 commands are run with `uv run --with`, not the `uvx --from` used
+elsewhere here. Item 10's `pad-checker-self-test` check is a
 `python3 layout/selftest.py` subprocess that klt spawns *outside* its own tool
 environment, so a module added to that environment is not importable from the
 check: under `uvx --with klayout==…` the self-test exits 1 with
@@ -165,9 +160,27 @@ envelope (measured, klt 0.9.1 and 0.9.2; tool gap filed as
 with the missing engine-version record as
 [`#5690`](https://github.com/2AMLogic/klayout-tools/issues/5690)). `uv run --with`
 puts its environment on the invoking shell's `PATH`, which the subprocess
-inherits, so the pinned module is the one the check imports. A host that already
-has `klayout` in the `python3` on `PATH` masks the difference; a clean host does
-not.
+inherits, so the pinned module is the one the check imports; at klt 0.10.0 it
+produces all 35 of item 10's checks and a byte-identical envelope. A host that
+already has `klayout` in the `python3` on `PATH` masks the difference between the
+two forms; a clean host does not.
+
+If `uv run --with` ever fails the self-test on a host (a `ModuleNotFoundError`
+from the check), the fallback is two environments: the modules in a venv whose
+`bin` is on `PATH`, and klt from a second one. klt 0.10.0 documents that a declared
+command runs with the attesting klt's own virtualenv `bin` removed from `PATH`
+([`2AMLogic/klayout-tools#8201`](https://github.com/2AMLogic/klayout-tools/issues/8201)).
+This form also produces 35/35 and a byte-identical envelope, but it is not required
+where `uv run --with` passes.
+
+```
+uv venv /tmp/klt-checkenv && uv pip install --python /tmp/klt-checkenv/bin/python \
+    "klayout==$(cat .github/klayout-version)" "klayout-tools==$(cat .github/klt-version)"
+uv venv .venv && uv pip install --python .venv/bin/python \
+    "klayout-tools==$(cat .github/klt-version)" "klayout==$(cat .github/klayout-version)"
+PATH="/tmp/klt-checkenv/bin:$PATH" .venv/bin/klt signoff --attest 10 \
+    --inventory manifests/t1-item10-inventory.json -o manifests/t1-item10.envelope.json
+```
 
 The item-10 envelope binds every file listed in
 [`manifests/t1-item10-inventory.json`](manifests/t1-item10-inventory.json) by
@@ -190,15 +203,17 @@ uvx --from "klayout-tools==$(cat .github/klt-version)" klt signoff --manifest ma
 uv run --no-project --with "klayout-tools==$(cat .github/klt-version)" --with "klayout==$(cat .github/klayout-version)" klt signoff --attest 10 --inventory manifests/t1-item10-inventory.json -o manifests/t1-item10.envelope.json
 ```
 
-### Item 11: supply ERC (ERC half, measured)
+### Item 11: power delivery (structural)
 
-[`verification/erc/`](verification/erc/README.md) holds a `klt erc` supply spec and reports for the four drawn
-cells and the lane column (klt 0.9.2 and KLayout 0.30.12, each replays `match`; `supply.r2.json` declares both the
-VDD well tie and the VSS substrate tie, `r1` is kept). Each cell resolves VDD and VSS to one island with three
-`erc.missing_tie` (one VDD well tap, two VSS substrate taps, none drawn) and `erc.floating_gate` findings that klt
-documents as not meaningful on ASAP7. The column resolves 50 islands each for VDD and VSS (the placed cells are not
-routed to the slice) and reports 2 `erc.unconnected_net`, 8,836 `erc.floating_gate` and 34 `erc.missing_tie` (all
-`nwell_tie`; none for `substrate_tie`). Item 11 stays `unmet` on both partitions; the reports are not cited in the manifest.
+[`verification/erc/`](verification/erc/README.md) holds the `klt erc` supply specs and reports for the four drawn
+cells and the assembled lane column (historical `r1`/`r2` preserved append-only; current `r3` at klt 0.10.0 and
+KLayout 0.30.12 with `--deck asap7`, each replaying `match`). `supply.r3.json` declares VDD and VSS `kind: "supply"`,
+stackup Gate/LISD/M1..M7 and V0..V6 (covering all P&R strap layers M1/M2/M5/M6 and the column M7 supply trunks),
+both `nwell_tie` (VDD) and `substrate_tie` (VSS), and `common_native_substrate: true` (physical basis documented in
+`verification/erc/README.md`). Every cited stream resolves VDD and VSS to 1 of 1 island with 0 `erc.unconnected_net`,
+0 `erc.supply_short` (metal and substrate, `erc.supply_short.substrate` in `erc_coverage.checked`), and 0
+`erc.missing_tie`. Both `11.digital` (column ERC + P&R response + digital LVS) and `11.analog` (four per-cell
+`[ERC, LVS]` citation groups) are cited in `manifests/asap7-ucie-phy.json` and grade **`met`**.
 
 ## Reproduce
 
@@ -217,12 +232,14 @@ verification/functional_verification.sh --negative-control   # exit 0 iff the br
 # Pre-route STA report (T1 item 5; needs openroad on PATH)
 KLT="uvx --from klayout-tools==$(cat .github/klt-version) klt" python3 -I sta/regen.py
 
-# Post-route SDF-annotated cocotb loopback (T1 item 7, digital). Today this is a
-# recorded refusal, not a pass: klt declines a verdict because the back-annotation of
-# layout/slice_routed.sdf "did not fully apply: 4 diagnostic(s)", so the run "would have
-# been a zero-delay one reported as if it were annotated"
-# (verification/functional-verification-sdf.report.json carries that error and no verdict).
-# Item 7 stays `unmet` / `no_evidence` on both partitions.
+# Post-route 16-lane SDF loopback (T1 item 7, digital). With the 1 ns routed SDF
+# and the per-instance timing wrappers, klt 0.10.0 still exits 1: Icarus rejects
+# four zero-delay interconnects on one internal bus bit, and all three loopback
+# scenarios fail. The wrappers and the annotated paths carry all 13,675 non-zero
+# cell delays to the simulator, so no non-zero cell delay is omitted; the binding
+# refusal is what the committed run records. Item 7 digital stays unmet (no_evidence).
+# See verification/functional-verification-sdf.report.json for the refusal and
+# verification/README.md for the delay account.
 verification/functional_verification_sdf.sh
 
 # Circuit sim of all four drawn cells against the ASAP7 BSIM-CMG cards at TT/SS/FF
