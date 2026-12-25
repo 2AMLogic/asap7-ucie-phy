@@ -4,12 +4,12 @@ The Guide generates this backlog snapshot from GitHub labels. See the [roadmap](
 Edit only outside the markers.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T13:30:53Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T17:49:45Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#404**: docs(spec): ratify decision 0013 rows a1-a5 and a7-a10; a6 stays proposed *(held)*
 
 ## Very Important
 
@@ -23,13 +23,12 @@ _None._
 
 - **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(held)*
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7
-- **#456**: Declare the forwarded clock in place-and-route and measure the slice again at the target rate
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#456**: Declare the forwarded clock in place-and-route and measure the slice again at the target rate
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -53,7 +52,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#404**: docs(spec): ratify decision 0013 rows a1-a5 and a7-a10; a6 stays proposed *(held)*
 
 ## Proposed
 
@@ -63,7 +62,6 @@ Issues carrying `loom:curated`.
 - **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(curated)* *(held)*
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7 *(curated)*
 - **#417**: Deliver delay-complete T1 item 7 digital SDF evidence *(curated)* *(held)*
-- **#456**: Declare the forwarded clock in place-and-route and measure the slice again at the target rate *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -78,15 +76,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 1 |
-| Important | 3 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| Important | 2 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 5 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 4 |
 | Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

@@ -11,6 +11,8 @@ triage role; entries are newest first.
 
 ### 2026-12-25
 
+- **PR #460**: sta: declare rx_clk to place-and-route in scratch and measure the slice again (#456)
+- **Issue #456** (closed): Declare the forwarded clock in place-and-route and measure the slice again at the target rate
 - **PR #458**: drc: measure klt route_pin_access controls on the routed slice (#455)
 - **Issue #455** (closed): Measure klt's new route_pin_access controls on the routed slice's 406 M1/V1 violations, in scratch
 
