@@ -31,14 +31,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:6256522e70d0b64ce3808954879c88a1471c62b560554e528392987907e6dec1"
+        "content_hash": "sha256:3c4bce4181789ccfb8e67ef72b31661ae4c66c1569ff77b290fa62e35eb5d5e6"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/README.md",
         "passed": true,
-        "content_hash": "sha256:a5ba65ee2f3bb7bd956cadb7e978006b62f61dad2930ebbe72001a4e5edfbfe9"
+        "content_hash": "sha256:160baf448432e058658c5107d304d46e7a43c911a17509a9bfc1761deb596100"
       },
       {
         "check": "present",
@@ -87,7 +87,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0006-no-statistical-spec-rows.md",
         "passed": true,
-        "content_hash": "sha256:05e9e9607b868f70fb768a7b1e787033a1502d04eb03eff4e39f7c90e74757d0"
+        "content_hash": "sha256:b40bd6e45fb139a92cb539972f0c95321bf7f949a8cfc2629b51437a928a0964"
       },
       {
         "check": "present",
@@ -101,7 +101,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0008-item6-analog-declared-gap.md",
         "passed": true,
-        "content_hash": "sha256:2ad7ce117ccfd24b862b8c0961d36133b92ee84bd5c498e9fa560e5911d5e147"
+        "content_hash": "sha256:c96737531b0aa54584b0cca8a8f9b78cbb94f544371f43c8ee69abe04120c2e5"
       },
       {
         "check": "present",
@@ -136,7 +136,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0013-analog-spec-rows.md",
         "passed": true,
-        "content_hash": "sha256:895fe81fd4c5641a7052164b4edf87bdeba3bc1f7a3ca1ba7094d0088542c073"
+        "content_hash": "sha256:c47bef396275b286cbf05cf744cf41e898f0dfc078dbf35d284e5031a05c1cdb"
       },
       {
         "check": "present",
@@ -164,7 +164,7 @@
         "role": "hygiene",
         "path": "spec/ucie-phy.md",
         "passed": true,
-        "content_hash": "sha256:7def0f98bc22c4acf0c47762151e9435aec88c4d182cc04fc30ba017ebc479c5"
+        "content_hash": "sha256:cbe0df1ac9a2ec3ddb923b6c0410292c674e3a6a36727e9e788836b56b700c86"
       },
       {
         "check": "present",

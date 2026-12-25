@@ -1,6 +1,6 @@
 {
   "status": "ratified",
-  "source": "spec/ucie-phy.md and spec/decisions/0013-analog-spec-rows.md at commit PIN (the last commit to touch either file); sections 1-7, one id per table row, section 5 bullet and section 6 corner, plus the nine ratified cell-level analog rows of decision 0013 (a1-a5, a7-a10, #306); a6 is proposed and not listed",
+  "source": "spec/ucie-phy.md and spec/decisions/0013-analog-spec-rows.md at commit c54dd80 (the last commit to touch either file); sections 1-7, one id per table row, section 5 bullet and section 6 corner, plus the nine ratified cell-level analog rows of decision 0013 (a1-a5, a7-a10, #306); a6 is proposed and not listed",
   "rows": [
     {
       "id": "s1-data-lanes"
