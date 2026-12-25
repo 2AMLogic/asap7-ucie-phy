@@ -9,6 +9,7 @@ order regen.main() runs them, and leaves the request, the klt report and the rou
 DEF and netlist in a directory the caller keeps. Nothing in the repository is written.
 
     pnr_at_pin.py --out DIR [--pdk-archive ARCHIVE] [--drop-post-route-extraction]
+                  [--route-pin-access JSON]
 
 $KLT names the klt command (default `klt`), split the way regen.py splits it, so a
 throwaway pin works: KLT='uvx --from klayout-tools==0.10.9 klt'. On success the report
@@ -30,6 +31,13 @@ and route checks apply to that pad. The DEF->GDS merge draws VIA_VIA12 from the 
 file, so both edits reach the merged GDS. Nothing else in the LEF changes, and the edits
 and the staged file's hash are printed with the output hashes.
 
+--route-pin-access '{"via_access_layer": "M1"}' adds that object to the request copy as
+route_pin_access (klt 2AMLogic/klayout-tools#10349; a klt without the field ignores or
+refuses it, so name one that has it in $KLT). Only the five field names that klt
+documents are accepted; values are left to klt to validate. The object is printed with
+the output hashes (null when the option is omitted, and the request is then unchanged).
+It is also printed on stderr when klt fails.
+
 Exit 0 on a completed run, 3 if the netlist drifted since the committed stream was
 routed (regen.py --check-input), 4 if klt failed, 2 on bad input.
 """
@@ -47,6 +55,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 POST_ROUTE_EXTRACTION = ("post_route_spef", "post_route_sdf", "post_route_sdf_time_unit")
+ROUTE_PIN_ACCESS_KEYS = ("via_access_layer", "via_in_pin_bottom_layer", "via_in_pin_top_layer",
+                         "min_access_points", "no_pin_access")
 VIA12_BLOCK = re.compile(r"^VIA VIA12 Default\n.*?^END VIA12\n", re.M | re.S)
 M1_BLOCK = re.compile(r"^LAYER M1\n.*?^END M1\n", re.M | re.S)
 
@@ -102,11 +112,38 @@ def request_without_post_route_extraction(request):
     return {k: v for k, v in request.items() if k not in POST_ROUTE_EXTRACTION}
 
 
+def parse_route_pin_access(text):
+    """The --route-pin-access JSON object, or None when the option is omitted.
+
+    Refuses anything but a non-empty object of the documented keys, so a misspelt key
+    cannot silently measure the control run again."""
+    if text is None:
+        return None
+    value = json.loads(text)
+    if not isinstance(value, dict) or not value:
+        raise ValueError("--route-pin-access must be a non-empty JSON object")
+    unknown = sorted(set(value) - set(ROUTE_PIN_ACCESS_KEYS))
+    if unknown:
+        raise ValueError(f"--route-pin-access has unknown key(s): {', '.join(unknown)}")
+    return value
+
+
+def request_with_route_pin_access(request, route_pin_access):
+    """The request plus route_pin_access; unchanged when it is None, and never overwritten."""
+    if route_pin_access is None:
+        return request
+    if "route_pin_access" in request:
+        raise ValueError("request already declares route_pin_access")
+    return {**request, "route_pin_access": route_pin_access}
+
+
 def sha256(path):
     return "sha256:" + hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
-def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_spacing_um=None):
+def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_spacing_um=None,
+        route_pin_access=None):
+    route_pin_access = parse_route_pin_access(route_pin_access)
     regen = _load_regen()
     drift = regen.check_input()
     if drift != 0:
@@ -138,6 +175,7 @@ def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_
     run_dir.mkdir()
     committed = json.loads(regen.REQUEST.read_text())
     req = request_without_post_route_extraction(committed) if drop_post_route_extraction else dict(committed)
+    req = request_with_route_pin_access(req, route_pin_access)
     raw_netlist = (regen.HERE / committed["netlist"]).read_text()
     tied_netlist = regen.tie_constants(raw_netlist)
     prepared_netlist = regen.inline_feedthroughs(tied_netlist)
@@ -157,6 +195,7 @@ def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_
     (out / "klt.stderr.log").write_text(cp.stderr)
     if cp.returncode != 0:
         sys.stderr.write(f"klt place-and-route exited {cp.returncode}:\n{cp.stdout}{cp.stderr}")
+        sys.stderr.write(f"route_pin_access: {json.dumps(route_pin_access)}\n")
         return 4
     report = json.loads(cp.stdout)
     text = json.dumps(report, indent=2, sort_keys=True).replace(str(out), "<scratch>")
@@ -175,6 +214,7 @@ def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_
     print(json.dumps({
         "feedthrough_equivalence": proof,
         "request_dropped": list(POST_ROUTE_EXTRACTION) if drop_post_route_extraction else [],
+        "route_pin_access": route_pin_access,
         "klt_version": provenance["klt_version"],
         "klt_git_commit": provenance["klt_git_commit"],
         "engine_version": report["engine_version"],
@@ -197,10 +237,12 @@ def main():
                     help="widen VIA12's M1 landing pad by these many microns on each axis")
     ap.add_argument("--m1-spacing-um", type=float,
                     help="replace LAYER M1's two SPACING values by this many microns")
+    ap.add_argument("--route-pin-access", metavar="JSON",
+                    help="add this object to the request copy as route_pin_access")
     args = ap.parse_args()
     try:
         return run(pathlib.Path(args.out), args.pdk_archive, args.drop_post_route_extraction,
-                   args.v1_pad_enclosure_um, args.m1_spacing_um)
+                   args.v1_pad_enclosure_um, args.m1_spacing_um, args.route_pin_access)
     except (OSError, ValueError, KeyError, TypeError) as e:
         sys.stderr.write(f"pnr_at_pin: {e!r}\n")
         return 2

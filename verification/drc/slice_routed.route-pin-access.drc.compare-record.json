@@ -1,0 +1,2583 @@
+{
+ "schema_version": 1,
+ "kind": "drc-compare-record",
+ "issue": 455,
+ "t1_item": 3,
+ "run_date": "2026-12-25",
+ "status": "violations",
+ "comparison": "one-variant-better-none-clean",
+ "claim": "Scratch measurement for issue #455 of klt's route_pin_access controls (2AMLogic/klayout-tools#10349, PR #10368) on the routed slice, with a control run without the field at the same klt build. The control reproduces the committed GDS, DEF and post-route netlist byte for byte and its 406 violations. Via-in-pin limited to M1-M2 routes and grades 85 violations, all M1.S.3 (34 in the control), and passes LVS against the committed netlist. via_access_layer M1 changes nothing; min_access_points 1 and 8 grade worse. No variant is clean. Layout results against a predictive PDK; nothing is adopted and nothing here is T1 item 3 evidence.",
+ "tool": {
+  "klt_version": "0.10.11.dev390+g9606caf27b4a",
+  "klt_git_commit": "9606caf27b4af155e9e76a45335cb7c899a3ac49",
+  "klt_install": "throwaway venv: uv pip install git+https://github.com/2AMLogic/klayout-tools@9606caf27b4af155e9e76a45335cb7c899a3ac49 klayout==0.30.12",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "yosys": "0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159), feedthrough equivalence proof only",
+  "klayout_module": "0.30.12",
+  "klayout_binary": "0.30.12 (.github/klayout-version pin); the build was tested against 0.30.14, so reports carry klayout_version_mismatch true",
+  "pdk_archive": "lambdapdk v0.2.17, sha256:ac7e950c4d0394a829658b6e219fea4a4b0c61a998183d5520f8b9e38c6efff2",
+  "deck": {
+   "name": "asap7.drc",
+   "content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f"
+  },
+  "expectation_file": "272 names from klt drc --list-rule-categories at this build, sorted, one per line; sha256:efc329ab65cc5cbd731cee332bdd94c6a1f81753299108b179d9f8ee4fea8e93"
+ },
+ "commands": {
+  "route": "KLT=<venv>/bin/klt python3 -I verification/drc/pnr_at_pin.py --out <scratch>/<variant> --pdk-archive <lambdapdk-0.2.17.tar.gz> [--route-pin-access '<json>']",
+  "grade": "klt drc <variant>.gds --engine klayout --deck-file <klayout_tools>/decks/asap7.drc --expect-rule-categories-file <272 names> --min-klayout-version 0.30.12 --format json --timeout-s 1500 (no --rules, --waivers or --max-violations)",
+  "lvs": "klt lvs with evidence/item4-lvs/slice_routed.r23.request.json, layout and reference pointed at the variant's GDS and netlist"
+ },
+ "request": {
+  "dropped_fields": [],
+  "added_fields": "route_pin_access only (none in the control)",
+  "note": "the committed request runs unchanged at this build, post_route_spef and post_route_sdf included"
+ },
+ "inputs": {
+  "design/netlist/slice_asap7.v": "sha256:7a1f4342bb608264f972c4d165f5e17baa3ca978b350eb2e0da3eb9b954dba43",
+  "layout/pnr/slice.pnr.json": "sha256:e0688d2dba3f3d00440fadc4f5aee42d72f04e515fcfc6985fcc058de579168a",
+  "design/synth/slice.synth.json": "sha256:90c1b5d8ce7b602ed0dbcd8d8cd610290e80a809eaf2b1b34b18d7b61cc7ef79",
+  "layout/pnr/regen.py": "sha256:c3d5df241b76cb3e22e0a4b7185b3832c79f377ecc120f8e3bbd4651ec771a8b",
+  "design/lambdapdk.py": "sha256:b5d7ce7f58a106563acc55c4347fd020cb0dc92483cbe087416c3c8f209e388d",
+  "verification/drc/pnr_at_pin.py": "sha256:a1ca3cc035e32566baaced6fed91b5f65c874fe59a5162b9ee85daa462ed46ff",
+  "layout/slice_routed.gds": "sha256:d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7",
+  "layout/slice_routed.v": "sha256:b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496",
+  "evidence/item4-lvs/slice_routed.r23.request.json": "sha256:5d461db8470e45c42035d75cc9895a482fdb284b8b57431e91735fdc10cde91b"
+ },
+ "control_vs_committed": {
+  "gds_def_verilog_identical": true,
+  "sdf_identical_after_DATE_normalization": true,
+  "spef_identical": false,
+  "spef": {
+   "committed": "sha256:97fe837467597c4d7b7f001cb402523eb084c5a867c62771961272c1e4564ae0",
+   "control": "sha256:41c6215a4b3e273490d44080bd0e51ef658753d8cae18470329840a5432da0d2"
+  },
+  "spef_difference_cause": "not investigated"
+ },
+ "variants": {
+  "control": {
+   "route_pin_access": null,
+   "detailed_route_extra_arguments": "",
+   "outcome": "routed: ok, stage_reached route, route_drc_violation_count 0",
+   "detailed_route_violations_per_iteration": [
+    1286,
+    166,
+    170,
+    3,
+    1,
+    1,
+    0,
+    0
+   ],
+   "run_window_utc": [
+    "2026-12-25T09:47:31Z",
+    "2026-12-25T09:59:23Z"
+   ],
+   "outputs": {
+    "gds": "sha256:d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7",
+    "prepared_netlist": "sha256:e19a63cbbdbd42128bd5e9223d8f9f2e8427fa72e7810ad114230e566d62fe97",
+    "routed_def": "sha256:f9e5ad113302715854f891f961790eab813d90157ece2189aac9089744eade9a",
+    "sdf_without_date": "sha256:c5c08bce800b634972895b5e233465c55b233019174107a4c0b8aaf89bbd6ed0",
+    "verilog": "sha256:b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496",
+    "spef": "sha256:41c6215a4b3e273490d44080bd0e51ef658753d8cae18470329840a5432da0d2"
+   },
+   "identical_to_committed_gds": true,
+   "rule_counts_nonzero": {
+    "M1.S.2": 1,
+    "M1.S.3": 34,
+    "M1.S.4": 105,
+    "V1.M1.EN.1": 266
+   },
+   "total": 406,
+   "rules_violated": 4,
+   "new_rule_families": [],
+   "coverage_assertion": {
+    "satisfied": true,
+    "expected_names": 272,
+    "missing_names": [],
+    "unexpected_names": []
+   },
+   "verdict": "same as control",
+   "tip_check_violations": 140,
+   "m1_v1_enclosures_repaired": 6857,
+   "m1_v1_enclosures_remaining": 266,
+   "wirelength_um": 12955,
+   "router_via_count": 27872,
+   "envelope_sha256": "sha256:39f742ae4bfa9b2daf6584512ae635dfbbfb6bc30a7c80249b5758cc4586e0d1"
+  },
+  "vip_m1_m2": {
+   "route_pin_access": {
+    "via_in_pin_bottom_layer": "M1",
+    "via_in_pin_top_layer": "M2"
+   },
+   "detailed_route_extra_arguments": "-via_in_pin_bottom_layer M1 -via_in_pin_top_layer M2",
+   "outcome": "routed: ok, stage_reached route, route_drc_violation_count 0",
+   "detailed_route_violations_per_iteration": [
+    1839,
+    418,
+    372,
+    66,
+    2,
+    2,
+    0,
+    0
+   ],
+   "run_window_utc": [
+    "2026-12-25T09:47:32Z",
+    "2026-12-25T09:59:23Z"
+   ],
+   "outputs": {
+    "gds": "sha256:07ce439ef64908cbd982f5888529ecf3601067b372fb57d70a195ea9f63f3304",
+    "prepared_netlist": "sha256:e19a63cbbdbd42128bd5e9223d8f9f2e8427fa72e7810ad114230e566d62fe97",
+    "routed_def": "sha256:566593e4deba63896e18c12d804cf2fa5b495a1ca77be7abb0482ba68cf3d8b0",
+    "sdf_without_date": "sha256:c960f20fc13080566a0baa0f86c422fbd08d8cd74fc3d0971128374d44162f2d",
+    "verilog": "sha256:b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496",
+    "spef": "sha256:b70f4cb883aec8515c42776bc9d5f1c682cb561e25b4a56272899805c360ac51"
+   },
+   "identical_to_committed_gds": false,
+   "rule_counts_nonzero": {
+    "M1.S.3": 85
+   },
+   "total": 85,
+   "rules_violated": 1,
+   "new_rule_families": [],
+   "coverage_assertion": {
+    "satisfied": true,
+    "expected_names": 272,
+    "missing_names": [],
+    "unexpected_names": []
+   },
+   "verdict": "better",
+   "tip_check_violations": 85,
+   "m1_v1_enclosures_repaired": 0,
+   "m1_v1_enclosures_remaining": 0,
+   "wirelength_um": 12997,
+   "router_via_count": 27910,
+   "envelope_sha256": "sha256:f39f09e2e7d592f1124c4b7fdd66fcc6e042e05858a58dc97781261ab1b9f18e",
+   "lvs": {
+    "status": "match",
+    "error_count": 0,
+    "mismatch_count": 269,
+    "counts": {
+     "nets": {
+      "layout": 15419,
+      "reference": 15419,
+      "matched": 15419
+     },
+     "devices": {
+      "layout": 28826,
+      "reference": 28826,
+      "matched": 28826
+     },
+     "pins": {
+      "layout": 268,
+      "reference": 266,
+      "matched": 268
+     }
+    },
+    "power_connectivity": "match",
+    "body_verification": "verified"
+   }
+  },
+  "via_access_m1": {
+   "route_pin_access": {
+    "via_access_layer": "M1"
+   },
+   "detailed_route_extra_arguments": "-via_access_layer M1",
+   "outcome": "routed: ok, stage_reached route, route_drc_violation_count 0",
+   "detailed_route_violations_per_iteration": [
+    1286,
+    166,
+    170,
+    3,
+    1,
+    1,
+    0,
+    0
+   ],
+   "run_window_utc": [
+    "2026-12-25T10:02:34Z",
+    "2026-12-25T10:17:07Z"
+   ],
+   "outputs": {
+    "gds": "sha256:d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7",
+    "prepared_netlist": "sha256:e19a63cbbdbd42128bd5e9223d8f9f2e8427fa72e7810ad114230e566d62fe97",
+    "routed_def": "sha256:f9e5ad113302715854f891f961790eab813d90157ece2189aac9089744eade9a",
+    "sdf_without_date": "sha256:c5c08bce800b634972895b5e233465c55b233019174107a4c0b8aaf89bbd6ed0",
+    "verilog": "sha256:b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496",
+    "spef": "sha256:41c6215a4b3e273490d44080bd0e51ef658753d8cae18470329840a5432da0d2"
+   },
+   "identical_to_committed_gds": true,
+   "rule_counts_nonzero": {
+    "M1.S.2": 1,
+    "M1.S.3": 34,
+    "M1.S.4": 105,
+    "V1.M1.EN.1": 266
+   },
+   "total": 406,
+   "rules_violated": 4,
+   "new_rule_families": [],
+   "coverage_assertion": {
+    "satisfied": true,
+    "expected_names": 272,
+    "missing_names": [],
+    "unexpected_names": []
+   },
+   "verdict": "same as control",
+   "tip_check_violations": 140,
+   "m1_v1_enclosures_repaired": 6857,
+   "m1_v1_enclosures_remaining": 266,
+   "wirelength_um": 12955,
+   "router_via_count": 27872,
+   "envelope_sha256": "sha256:39f742ae4bfa9b2daf6584512ae635dfbbfb6bc30a7c80249b5758cc4586e0d1"
+  },
+  "min_ap_1": {
+   "route_pin_access": {
+    "min_access_points": 1
+   },
+   "detailed_route_extra_arguments": "-min_access_points 1",
+   "outcome": "routed: ok, stage_reached route, route_drc_violation_count 0",
+   "detailed_route_violations_per_iteration": [
+    1313,
+    183,
+    189,
+    17,
+    0,
+    0
+   ],
+   "run_window_utc": [
+    "2026-12-25T10:02:35Z",
+    "2026-12-25T10:16:41Z"
+   ],
+   "outputs": {
+    "gds": "sha256:2380e696261cb0c98bc302d2459122ed9ba5a34c5222ad164d6fdbd21523e125",
+    "prepared_netlist": "sha256:e19a63cbbdbd42128bd5e9223d8f9f2e8427fa72e7810ad114230e566d62fe97",
+    "routed_def": "sha256:e90537f1846c553ddd53e98e472e739caa602a75d51701f84a7e58347d3ac0a3",
+    "sdf_without_date": "sha256:6936894b209e83e8dcdf3efeece8ff8aaab9b38b2e6e8e5ccf29e435400a7823",
+    "verilog": "sha256:b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496",
+    "spef": "sha256:6dece33f11b5c7b7dc5ec399635a4bc4cf1c57664d52176ffc4dac8b355f9e00"
+   },
+   "identical_to_committed_gds": false,
+   "rule_counts_nonzero": {
+    "M1.S.2": 1,
+    "M1.S.3": 34,
+    "M1.S.4": 112,
+    "V1.M1.EN.1": 297
+   },
+   "total": 444,
+   "rules_violated": 4,
+   "new_rule_families": [],
+   "coverage_assertion": {
+    "satisfied": true,
+    "expected_names": 272,
+    "missing_names": [],
+    "unexpected_names": []
+   },
+   "verdict": "not better",
+   "tip_check_violations": 147,
+   "m1_v1_enclosures_repaired": 7062,
+   "m1_v1_enclosures_remaining": 297,
+   "wirelength_um": 12970,
+   "router_via_count": 27916,
+   "envelope_sha256": "sha256:f83058bd11fd236fa231e5793fbc58472821b5c10f937907c46dc550c2e032a2",
+   "lvs": {
+    "status": "match",
+    "error_count": 0,
+    "mismatch_count": 269,
+    "counts": {
+     "nets": {
+      "layout": 15419,
+      "reference": 15419,
+      "matched": 15419
+     },
+     "devices": {
+      "layout": 28826,
+      "reference": 28826,
+      "matched": 28826
+     },
+     "pins": {
+      "layout": 268,
+      "reference": 266,
+      "matched": 268
+     }
+    },
+    "power_connectivity": "match",
+    "body_verification": "verified"
+   }
+  },
+  "min_ap_8": {
+   "route_pin_access": {
+    "min_access_points": 8
+   },
+   "detailed_route_extra_arguments": "-min_access_points 8",
+   "outcome": "routed: ok, stage_reached route, route_drc_violation_count 0",
+   "detailed_route_violations_per_iteration": [
+    1279,
+    170,
+    161,
+    8,
+    0,
+    0
+   ],
+   "run_window_utc": [
+    "2026-12-25T10:20:16Z",
+    "2026-12-25T10:32:19Z"
+   ],
+   "outputs": {
+    "gds": "sha256:c232a5612de595fd7edefbb9cf1ad3fd01d3c4bbb28b4b3c9529a49bfba4a154",
+    "prepared_netlist": "sha256:e19a63cbbdbd42128bd5e9223d8f9f2e8427fa72e7810ad114230e566d62fe97",
+    "routed_def": "sha256:e5e86c944d11ba5f41544129b6d2daf0105a6a6906009c0b1b7ab35936038f13",
+    "sdf_without_date": "sha256:4b35a0525e5700e52fc006b73e3f5d4ddf7afa00cfb3f8f4d9b493c5ed228ee9",
+    "verilog": "sha256:b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496",
+    "spef": "sha256:12b1fd793f67d82dd6ca57e5c3aa845559b803babd4de7e2fd876178c42b4506"
+   },
+   "identical_to_committed_gds": false,
+   "rule_counts_nonzero": {
+    "M1.S.2": 1,
+    "M1.S.3": 36,
+    "M1.S.4": 106,
+    "M1.S.5": 1,
+    "V1.M1.EN.1": 284
+   },
+   "total": 428,
+   "rules_violated": 5,
+   "new_rule_families": [
+    "M1.S.5"
+   ],
+   "coverage_assertion": {
+    "satisfied": true,
+    "expected_names": 272,
+    "missing_names": [],
+    "unexpected_names": []
+   },
+   "verdict": "not better",
+   "tip_check_violations": 144,
+   "m1_v1_enclosures_repaired": 6771,
+   "m1_v1_enclosures_remaining": 284,
+   "wirelength_um": 12948,
+   "router_via_count": 27676,
+   "envelope_sha256": "sha256:37e873738c060f1384618cdde5fc0eecbc2f8662740d25499608ef603e851d72",
+   "lvs": {
+    "status": "match",
+    "error_count": 0,
+    "mismatch_count": 269,
+    "counts": {
+     "nets": {
+      "layout": 15419,
+      "reference": 15419,
+      "matched": 15419
+     },
+     "devices": {
+      "layout": 28826,
+      "reference": 28826,
+      "matched": 28826
+     },
+     "pins": {
+      "layout": 268,
+      "reference": 266,
+      "matched": 268
+     }
+    },
+    "power_connectivity": "match",
+    "body_verification": "verified"
+   }
+  }
+ },
+ "variants_note": "detailed_route_violations_per_iteration concatenates both detailed_route passes of the route script; the last entry is the second pass. LVS was run on the three variants whose GDS differs from the committed one; the control and via_access_m1 streams are the committed bytes, bound by evidence/item4-lvs/slice_routed.r23.report.json.",
+ "vip_m1_m2_m1_s_3": {
+  "markers": 85,
+  "shared_with_control": 33,
+  "new": 52,
+  "new_markers_touch_only": "M1 of TIEHIx1 instances (no via or top-level wire M1 touches the marker box)",
+  "tiehix1_cell_alone": "both TIEHIx1 variant cells exported from the graded stream and graded alone show 0 violations; why the markers appear in context was not determined"
+ },
+ "envelope_committed": {
+  "file": "verification/drc/slice_routed.route-pin-access-vip-m1-m2.envelope.json",
+  "sha256": "sha256:f39f09e2e7d592f1124c4b7fdd66fcc6e042e05858a58dc97781261ab1b9f18e",
+  "others": "not committed; hashes above"
+ },
+ "rule_counts_all_272": {
+  "ACTIVE.A.1A": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.A.1B": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.FIN.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.S.2A": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.S.2B": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.W.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.WELL.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "ACTIVE.WELL.S.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "FIN.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "FIN.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "FIN.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "FIN.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.ACTIVE.AUX.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.ACTIVE.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.ACTIVE.EX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.ACTIVE.S.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GATE.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GCUT.ACTIVE.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GCUT.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GCUT.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GCUT.AUX.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GCUT.GATE.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GCUT.GATE.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GCUT.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GCUT.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "GEOMETRY.NONORTHOGONAL": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.A.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.GATE.A.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.GATE.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.GATE.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.GATE.S.10": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.GATE.S.9A": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.GATE.S.9B": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.GCUT.S.11": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.LISD.A.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.LISD.OV.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.LISD.S.6": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.LISD.S.7": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.S.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.S.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.SDT.S.8": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LIG.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LISD.A.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LISD.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LISD.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LISD.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LISD.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LVT.ACTIVE.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LVT.ACTIVE.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LVT.GATE.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LVT.GATE.EX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LVT.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "LVT.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M1.A.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M1.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M1.S.2": {
+   "control": 1,
+   "vip_m1_m2": 0,
+   "via_access_m1": 1,
+   "min_ap_1": 1,
+   "min_ap_8": 1,
+   "committed": 1
+  },
+  "M1.S.3": {
+   "control": 34,
+   "vip_m1_m2": 85,
+   "via_access_m1": 34,
+   "min_ap_1": 34,
+   "min_ap_8": 36,
+   "committed": 34
+  },
+  "M1.S.4": {
+   "control": 105,
+   "vip_m1_m2": 0,
+   "via_access_m1": 105,
+   "min_ap_1": 112,
+   "min_ap_8": 106,
+   "committed": 105
+  },
+  "M1.S.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 1,
+   "committed": 0
+  },
+  "M1.S.6": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M1.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M2.A.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M2.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M2.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M2.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M2.S.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M2.S.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M2.S.6": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M2.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M3.A.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M3.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M3.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M3.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M3.S.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M3.S.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M3.S.6": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M3.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M4.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M4.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M4.AUX.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M4.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M4.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M4.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M4.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M4.W.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M4.W.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M5.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M5.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M5.AUX.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M5.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M5.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M5.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M5.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M5.W.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M5.W.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M6.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M6.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M6.AUX.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M6.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M6.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M6.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M6.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M6.W.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M6.W.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M7.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M7.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M7.AUX.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M7.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M7.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M7.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M7.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M7.W.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M7.W.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.A.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.L.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.W.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.W.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M8.W.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.A.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.L.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.W.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.W.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "M9.W.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "NSELECT.ACTIVE.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "NSELECT.ACTIVE.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "NSELECT.GATE.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "NSELECT.GATE.EX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "NSELECT.PSELECT.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "NSELECT.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "NSELECT.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "PSELECT.ACTIVE.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "PSELECT.ACTIVE.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "PSELECT.GATE.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "PSELECT.GATE.EX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "PSELECT.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "PSELECT.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.ACTIVE.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.ACTIVE.AUX.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.ACTIVE.OV.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.GATE.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.GATE.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.LISD.AUX.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.LISD.OV.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SDT.W.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SLVT.ACTIVE.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SLVT.ACTIVE.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SLVT.GATE.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SLVT.GATE.EX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SLVT.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SLVT.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.ACTIVE.A.2A": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.ACTIVE.A.2B": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.ACTIVE.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.ACTIVE.WELL.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.ACTIVE.WELL.S.5": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.LIG.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.LIG.GATE.A.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.LIG.GATE.OV.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.LISD.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.LISD.S.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.LVT.ACTIVE.EN.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.LVT.ACTIVE.EN.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.NSELECT.ACTIVE.EN.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.NSELECT.ACTIVE.EN.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.PSELECT.ACTIVE.EN.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.PSELECT.ACTIVE.EN.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.SDT.ACTIVE.OV.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.SDT.LISD.OV.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.SDT.W.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.SLVT.ACTIVE.EN.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.SLVT.ACTIVE.EN.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.SRAMVT.ACTIVE.EN.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAM.SRAMVT.ACTIVE.EN.4": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAMVT.ACTIVE.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAMVT.ACTIVE.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAMVT.GATE.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAMVT.GATE.EX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAMVT.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "SRAMVT.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "THICKOX.ACTIVE.EN": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "THICKOX.ACTIVE.W": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "THICKOX.GATE.L": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "THICKOX.S": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V0.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V0.LIG.A.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V0.M1.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V0.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V1.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V1.M1.EN.1": {
+   "control": 266,
+   "vip_m1_m2": 0,
+   "via_access_m1": 266,
+   "min_ap_1": 297,
+   "min_ap_8": 284,
+   "committed": 266
+  },
+  "V1.M2.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V1.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V2.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V2.M2.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V2.M3.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V2.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V3.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V3.M3.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V3.M4.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V3.M4.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V3.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V4.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V4.M4.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V4.M5.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V4.M5.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V4.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V4.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V4.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V5.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V5.M5.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V5.M6.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V5.M6.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V5.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V5.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V5.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V6.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V6.M6.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V6.M7.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V6.M7.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V6.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V6.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V6.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V7.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V7.M7.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V7.M8.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V7.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V7.S.3": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V8.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V8.M8.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V8.M9.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V8.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V8.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V8.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V9.AUX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V9.M9.EN.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V9.PAD.EN.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V9.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V9.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "V9.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "VT.AUX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "WELL.A.1A": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "WELL.A.1B": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "WELL.GATE.EX.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "WELL.GATE.EX.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "WELL.S.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "WELL.S.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "WELL.W.1": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  },
+  "WELL.W.2": {
+   "control": 0,
+   "vip_m1_m2": 0,
+   "via_access_m1": 0,
+   "min_ap_1": 0,
+   "min_ap_8": 0,
+   "committed": 0
+  }
+ },
+ "not_done_here": [
+  "adopting a klt pin or a changed stream",
+  "the lane column (not assembled or graded from any variant)",
+  "STA on any variant",
+  "combinations of the controls, or other values",
+  "PAD and bump rules, which the deck does not check"
+ ]
+}

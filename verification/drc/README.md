@@ -1272,3 +1272,50 @@ in the placed neighbourhood is router work, filed upstream as
 [`2AMLogic/klayout-tools#10349`](https://github.com/2AMLogic/klayout-tools/issues/10349) with the fixture as the reproducer. For #19
 the next eligible step is that upstream outcome, or a post-route pass of our own that re-picks access points; neither is measured here.
 
+
+## Issue #455: klt's `route_pin_access` controls measured on the routed slice (scratch, 2026-12-25)
+
+Record: `slice_routed.route-pin-access.drc.compare-record.json`, with the markers of the one better variant in
+`slice_routed.route-pin-access-vip-m1-m2.envelope.json`. A **scratch comparison, not a run on a changed stream**: no committed GDS, pin,
+manifest or signoff citation changed, and nothing here is T1 item 3 evidence. Earlier records stay untouched. Layout results against a
+predictive PDK, not measurements.
+
+**What was run.** [`2AMLogic/klayout-tools#10349`](https://github.com/2AMLogic/klayout-tools/issues/10349) (the #444 request) added a
+`route_pin_access` request field. No release carries it yet, so klt was built from commit `9606caf2` in a throwaway environment and
+`pnr_at_pin.py` gained `--route-pin-access JSON`. OpenROAD `26Q3-1510-g6cb3f2b704`, KLayout 0.30.12 (module and binary), the pinned
+lambdapdk v0.2.17 archive. The committed request ran unchanged apart from the added field, with no field dropped (the 0.10.9
+`post_route_spef` failure of #435 does not occur at this build). Every variant routed to 0 router violations and was graded with the
+packaged `asap7.drc` (`sha256:82a03bff...`, the deck behind the committed 406) and the 272-name assertion, satisfied on all five.
+
+**Control (no field).** The GDS, DEF and post-route netlist are byte-identical to the committed stream, the SDF matches after
+normalizing `DATE`, and the count is 406 / 4. The SPEF differs from the committed one; the cause was not investigated. So every GDS
+difference below is the field's.
+
+| Rule (the other 267 are 0 in every run) | Committed | Control | via-in-pin M1-M2 | `via_access_layer` M1 | `min_access_points` 1 | `min_access_points` 8 |
+|---|---:|---:|---:|---:|---:|---:|
+| `V1.M1.EN.1` | 266 | 266 | **0** | 266 | 297 | 284 |
+| `M1.S.4` | 105 | 105 | **0** | 105 | 112 | 106 |
+| `M1.S.3` | 34 | 34 | **85** | 34 | 34 | 36 |
+| `M1.S.2` | 1 | 1 | **0** | 1 | 1 | 1 |
+| `M1.S.5` (new family) | 0 | 0 | 0 | 0 | 0 | 1 |
+| **Total** | **406 / 4** | **406 / 4** | **85 / 1** | **406 / 4** | **444 / 4** | **428 / 5** |
+| Against 406 | | same | **better** | same stream | worse | worse |
+
+Field values, in column order: `{"via_in_pin_bottom_layer": "M1", "via_in_pin_top_layer": "M2"}`, `{"via_access_layer": "M1"}`,
+`{"min_access_points": 1}`, `{"min_access_points": 8}`.
+
+- **Via-in-pin limited to M1-M2** clears `V1.M1.EN.1`, `M1.S.4` and `M1.S.2`; total violations fall from 406 to 85 and no rule family
+  appears. `M1.S.3` rises from 34 to 85 (33 markers shared with the control, 52 new). All 52 new markers touch only the M1 of
+  `TIEHIx1` instances, with no via or top-level wire M1 in the marker box. Both `TIEHIx1` variant cells graded alone show 0 violations;
+  why the markers appear in context was not determined.
+- **`via_access_layer` M1** reaches `detailed_route` (checked in the generated script) and produces the control's GDS byte for byte.
+- **`min_access_points`** changes the route and makes the count worse at both values.
+
+**LVS and supply connectivity.** `klt lvs` at the same build, the `evidence/item4-lvs/slice_routed.r23.request.json` request pointed at
+each changed scratch stream (via-in-pin and both `min_access_points` runs): `status: match`, 0 errors, nets 15,419 / 15,419 / 15,419,
+devices 28,826 / 28,826 / 28,826, `power_connectivity: match`, `body_verification: verified`.
+
+**Consequences.** Nothing is adopted. The pin stays at `.github/klt-version`, the committed stream stays at 406 per slice, and `klt signoff`
+item 3 stays **unmet**: the best variant is not clean. Unlike the tech-LEF experiments of #444, the via-in-pin control is a usable lever
+for #19; adopting it needs a klt release that carries the field, and the `M1.S.3` residue needs its own explanation. Not done here: the
+lane column (no variant was assembled or graded at column level), STA on any variant, and combinations of the controls.

@@ -5,10 +5,12 @@
 Covers the two scratch-copy edits of issue #444 -- the VIA12 M1 landing pad widened east and
 west, and LAYER M1's two SPACING values replaced -- against a minimal LEF fixture: the edited
 text, that nothing else in the file moves, that an edit whose text is not found exactly once is
-refused, and the request-copy helper --drop-post-route-extraction."""
+refused, the request-copy helper --drop-post-route-extraction, and --route-pin-access (#455)."""
 import importlib.util
 import pathlib
+import subprocess
 import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("pnr_at_pin", HERE / "pnr_at_pin.py")
@@ -132,6 +134,35 @@ try:
     fails.append("missing post-route option: expected a ValueError")
 except ValueError:
     pass
+
+# --route-pin-access (issue #455): omitted leaves the request unchanged; given, it adds only
+# that field; an unknown key or a non-object is refused.
+base = {"seed": 1}
+expect("omitted option parses to None", harness.parse_route_pin_access(None), None)
+expect("omitted option leaves request", harness.request_with_route_pin_access(base, None), {"seed": 1})
+field = harness.parse_route_pin_access('{"via_access_layer": "M1", "min_access_points": 1}')
+expect("field added", harness.request_with_route_pin_access(base, field),
+       {"seed": 1, "route_pin_access": {"via_access_layer": "M1", "min_access_points": 1}})
+expect("request not mutated", base, {"seed": 1})
+for bad in ('{"via_acess_layer": "M1"}', '{"via_access_layer": "M1", "extra": 1}', "{}", "[]", "M1"):
+    try:
+        harness.parse_route_pin_access(bad)
+        fails.append(f"route_pin_access {bad!r}: expected a ValueError")
+    except ValueError:
+        pass
+try:
+    harness.request_with_route_pin_access({"route_pin_access": {}}, field)
+    fails.append("existing route_pin_access: expected a ValueError")
+except ValueError:
+    pass
+# The command itself refuses an unknown key before it stages or writes anything.
+with tempfile.TemporaryDirectory() as tmp:
+    out = pathlib.Path(tmp) / "out"
+    cp = subprocess.run([sys.executable, "-I", str(HERE / "pnr_at_pin.py"), "--out", str(out),
+                         "--route-pin-access", '{"nope": 1}'], capture_output=True, text=True)
+    expect("unknown key exit", cp.returncode, 2)
+    expect("unknown key named", "nope" in cp.stderr, True)
+    expect("nothing written", out.exists(), False)
 
 print("test_pnr_at_pin: %s" % ("FAIL" if fails else "PASS"))
 for f in fails:
