@@ -4,7 +4,7 @@ The Guide generates this backlog snapshot from GitHub labels. See the [roadmap](
 Edit only outside the markers.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T04:45:56Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T13:30:53Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -23,14 +23,12 @@ _None._
 
 - **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(held)*
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7
-- **#455**: Measure klt's new route_pin_access controls on the routed slice's 406 M1/V1 violations, in scratch
 - **#456**: Declare the forwarded clock in place-and-route and measure the slice again at the target rate
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#455**: Measure klt's new route_pin_access controls on the routed slice's 406 M1/V1 violations, in scratch
 - **#456**: Declare the forwarded clock in place-and-route and measure the slice again at the target rate
 
 ## Issues with Open PRs (Not Dispatchable)
@@ -65,7 +63,6 @@ Issues carrying `loom:curated`.
 - **#19**: T1 item 3 (DRC clean): klt drc report on the assembled lane-column GDS with ASAP7 deck coverage gaps disclosed *(curated)* *(held)*
 - **#306**: Operator ratification of proposed decision 0013 (analog spec rows) and the contingent analog evidence for T1 items 5, 6, 7 *(curated)*
 - **#417**: Deliver delay-complete T1 item 7 digital SDF evidence *(curated)* *(held)*
-- **#455**: Measure klt's new route_pin_access controls on the routed slice's 406 M1/V1 violations, in scratch *(curated)*
 - **#456**: Declare the forwarded clock in place-and-route and measure the slice again at the target rate *(curated)*
 
 ## Proposed (Architect / Hermit)
@@ -83,13 +80,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 4 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
+| Important | 3 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 6 |
+| Curated | 5 |
 | Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

@@ -9,6 +9,11 @@ triage role; entries are newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-25
+
+- **PR #458**: drc: measure klt route_pin_access controls on the routed slice (#455)
+- **Issue #455** (closed): Measure klt's new route_pin_access controls on the routed slice's 406 M1/V1 violations, in scratch
+
 ### 2026-12-24
 
 - **PR #453**: chore(loom): resync installed Loom to v0.20.176
