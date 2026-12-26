@@ -129,6 +129,51 @@
       "id": "s7-bump-map",
       "class": "layout-geometry",
       "reason": "Drawn pad centres are compared to the committed bump map within one database unit."
+    },
+    {
+      "id": "a1-tx-pad-levels",
+      "class": "corner-simulation",
+      "reason": "Steady-state pad levels read at three bound PVT tuples; each tuple is one deterministic circuit simulation, not a distribution."
+    },
+    {
+      "id": "a2-tx-pad-transition",
+      "class": "corner-simulation",
+      "reason": "Pad 20-80% transition time read at three bound PVT tuples; each tuple is one deterministic circuit simulation, not a distribution."
+    },
+    {
+      "id": "a3-tx-mux-to-pad-delay",
+      "class": "corner-simulation",
+      "reason": "Mux-to-pad delay read at three bound PVT tuples; each tuple is one deterministic circuit simulation, not a distribution."
+    },
+    {
+      "id": "a4-rx-sampler-levels",
+      "class": "corner-simulation",
+      "reason": "Sampler output levels read at a fixed instant at three bound PVT tuples; each tuple is one deterministic circuit simulation, not a distribution."
+    },
+    {
+      "id": "a5-rx-input-threshold",
+      "class": "corner-simulation",
+      "reason": "Mismatch-free DC trip point read at three bound PVT tuples; each tuple is one deterministic circuit simulation, not a distribution."
+    },
+    {
+      "id": "a7-txclk-duty",
+      "class": "corner-simulation",
+      "reason": "Clock pad duty error, a time average over periods, at three bound PVT tuples; each tuple is one deterministic circuit simulation, not a distribution."
+    },
+    {
+      "id": "a8-txclk-delay",
+      "class": "corner-simulation",
+      "reason": "Clock-to-pad delay read at three bound PVT tuples; each tuple is one deterministic circuit simulation, not a distribution."
+    },
+    {
+      "id": "a9-rxclk-duty",
+      "class": "corner-simulation",
+      "reason": "Forwarded duty error, a time average over periods, at three bound PVT tuples; each tuple is one deterministic circuit simulation, not a distribution."
+    },
+    {
+      "id": "a10-rxclk-delay",
+      "class": "corner-simulation",
+      "reason": "Pad-to-rx_clk delay read at three bound PVT tuples; each tuple is one deterministic circuit simulation, not a distribution."
     }
   ]
 }

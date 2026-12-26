@@ -18,11 +18,11 @@
       "not_applicable": {
         "spec": {
           "file": "manifests/spec-rows.json",
-          "content_hash": "sha256:7d2adcd4cb1ccc18632b45fc290ce3de5dcae0e0bbd11f2a49d8d87cbbc60b9b"
+          "content_hash": "sha256:6aca1768b07bfa00b97ecc2ac9b8b6bf04206684c39c21dbb088431262c2acaf"
         },
         "statement": {
           "file": "manifests/item6-na-statement.json",
-          "content_hash": "sha256:754b1ef494b47b4ff0747f87f136c7824adf82c82e4e6ac460de452fb4a54d7e"
+          "content_hash": "sha256:da431707c1fc2ba7360283f76bd235d7c03b202edf7dfdcefa576424b4700ef6"
         }
       }
     },
