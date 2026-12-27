@@ -130,37 +130,43 @@ class Bench:
         while True:
             await RisingEdge(dut.clk)
             # sample pre-edge values
-            if int(dut.rst_n.value) == 0:
+            in_reset = int(dut.rst_n.value) == 0
+            if in_reset:
                 if any(v.value.is_resolvable and int(v.value) for v in (dut.tx_ready, dut.rx_valid)):
                     self.err("tx_ready/rx_valid high during reset")
-                dut.tx_valid.value = 0
-                dut.link_ready.value = 0
                 self.cur = None
                 self.lr_p1 = self.lr_p2 = 0
+            else:
+                ready = int(dut.tx_ready.value)
+                if ready != self.lr_p2:
+                    self.err("tx_ready is not the registered link_ready")
+                valid = int(dut.tx_valid.value)
+                if valid and ready:
+                    self.expected.append(self.cur)
+                    self.accepted += 1
+                    self.cur = None
+                if int(dut.rx_valid.value):
+                    got = int(dut.rx_data.value)
+                    if not self.expected:
+                        self.err("RX valid with nothing outstanding (spurious/duplicate)")
+                    else:
+                        want = self.expected.popleft()
+                        if NEG:
+                            want ^= 1  # deliberately broken check
+                        if got != want:
+                            self.err(f"negative control: word mismatch {got:#x} != {want:#x}"
+                                     if NEG else f"word mismatch {got:#x} != {want:#x}")
+                        self.received += 1
+                if int(dut.rx_overflow.value):
+                    self.err("rx_overflow set")
+            # next drive, on the falling edge: an input changed at the rising edge is
+            # captured one cycle early under SDF, where the flops are clocked behind
+            # the port by the clock tree; the zero-delay RTL netlist hides it
+            await FallingEdge(dut.clk)
+            if in_reset:
+                dut.tx_valid.value = 0
+                dut.link_ready.value = 0
                 continue
-            ready = int(dut.tx_ready.value)
-            if ready != self.lr_p2:
-                self.err("tx_ready is not the registered link_ready")
-            valid = int(dut.tx_valid.value)
-            if valid and ready:
-                self.expected.append(self.cur)
-                self.accepted += 1
-                self.cur = None
-            if int(dut.rx_valid.value):
-                got = int(dut.rx_data.value)
-                if not self.expected:
-                    self.err("RX valid with nothing outstanding (spurious/duplicate)")
-                else:
-                    want = self.expected.popleft()
-                    if NEG:
-                        want ^= 1  # deliberately broken check
-                    if got != want:
-                        self.err(f"negative control: word mismatch {got:#x} != {want:#x}"
-                                 if NEG else f"word mismatch {got:#x} != {want:#x}")
-                    self.received += 1
-            if int(dut.rx_overflow.value):
-                self.err("rx_overflow set")
-            # next drive
             if self.cur is None and self.rng.random() < self.p_valid:
                 self.cur = self.rng.getrandbits(4 * LANES)
             if self.cur is not None:

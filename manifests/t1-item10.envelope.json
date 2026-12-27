@@ -31,7 +31,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:6256522e70d0b64ce3808954879c88a1471c62b560554e528392987907e6dec1"
+        "content_hash": "sha256:7ab26ad9d6528e5f90c837eb0370dca56a620e69e4605a46215edbcef8ba4ad2"
       },
       {
         "check": "present",
@@ -344,9 +344,9 @@
     "description": "Repo hygiene: README, license, the ratified spec and decision records, and the signoff workflow, audited by the commands declared in the checks array below."
   },
   "provenance": {
-    "klt_version": "0.10.0",
-    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
-    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.12",
+    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+    "klt_reinstall_spec": "klayout-tools==0.10.12",
     "klayout_version": "0.30.12",
     "pdk": null,
     "deck": null,

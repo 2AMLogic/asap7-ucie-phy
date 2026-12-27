@@ -247,3 +247,19 @@ stream as `evidence/item4-lvs/slice_routed.r15.report.json` (the path-gate-clean
 8,043 errors, still `mismatch`), and the PDK provenance that the portable-path form drops is
 reconstructed in the r15 addendum of `verification/drc/README.md`. Layout geometry only; ASAP7 is
 predictive.
+
+**Record r17 (issue #417, klt 0.10.12).** The pin moved to klt 0.10.12, which withholds item 2 unless every layout
+stream the cited LVS and ERC reports ran on is attested ([klayout-tools#9884](https://github.com/2AMLogic/klayout-tools/issues/9884)):
+the r16 single-stream envelope over `layout/lane_column.gds` conflicted with the per-cell and routed-slice reports.
+`evidence/item2.r17.json` therefore attests the set of six streams — `lane_column.gds`, `slice_routed.gds` and the
+four drawn cells, the same six `attest/item2.r16.json` lists — each with the three built-in checks (18/18 at
+klt 0.10.12 and KLayout 0.30.12), and `attest/item2.r17.json` is its companion inventory. No stream changed (the six
+hashes are r16's). A set attestation carries no regeneration claim, so r16's `assemble_column.py` claim is not
+repeated; `assemble_column.py --check` still exits 0 and remains the column's reproduction gate. r16 is kept as
+history. `layout/pnr/regen.py` completes at 0.10.12, `post_route_spef` included: the routed GDS, DEF and post-route netlist
+reproduce byte for byte, and the post-route SPEF but for its `*VERSION` header line (`0.10.0` → `0.10.12`). The post-route
+SDF klt 0.10.12 writes differs from the committed one, so `regen.py --check` exits 3 at this pin: 4,183 `IOPATH` lines
+differ (96% of them by under 1 ps at typ, the largest by about 9 ps) and every `TIMINGCHECK` line differs (min, typ and
+max are now distinct where 0.10.0 wrote them equal), from the same netlist, DEF and parasitics. The committed
+`slice_routed.sdf` and `slice_routed.spef` therefore stay the 0.10.0 artifacts that the routed STA records and the item 7
+loopback were taken on; regenerating them at the pin is #467.

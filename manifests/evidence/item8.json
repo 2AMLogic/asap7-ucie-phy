@@ -17,7 +17,7 @@
         "role": "report",
         "path": "verification/characterization-report.md",
         "passed": true,
-        "content_hash": "sha256:68e002e5cd007a053735d31387f737f3976083a566681fb5f11e0ffa6812874f"
+        "content_hash": "sha256:9a75ff61f5ab7c86d0cca03f13bb73ceaae5ca790a33511a651d9d82aacfb8e2"
       },
       {
         "check": "present",
@@ -29,9 +29,9 @@
       {
         "check": "present",
         "role": "evidence",
-        "path": "evidence/item2.r16.json",
+        "path": "evidence/item2.r17.json",
         "passed": true,
-        "content_hash": "sha256:95c44c48d5627d13fe15bb0939127d6fc62a5200cb178a9671e55c7f048f9dab"
+        "content_hash": "sha256:ed2b98af163371deb8294ed00382c6d3dc7093b036697e4fb6bf6e34802524e5"
       },
       {
         "check": "present",
@@ -134,7 +134,7 @@
       {
         "check": "envelope",
         "role": "evidence",
-        "path": "evidence/item2.r16.json",
+        "path": "evidence/item2.r17.json",
         "kind": "generic",
         "passed": true
       },
@@ -235,7 +235,7 @@
         "row": "s1-clock-lanes",
         "envelopes": [
           "evidence/item1.r20.json",
-          "evidence/item2.r16.json"
+          "evidence/item2.r17.json"
         ],
         "passed": true
       },
@@ -245,7 +245,7 @@
         "row": "s1-data-lanes",
         "envelopes": [
           "evidence/item1.r20.json",
-          "evidence/item2.r16.json"
+          "evidence/item2.r17.json"
         ],
         "passed": true
       },
@@ -255,7 +255,7 @@
         "row": "s1-spare-lanes",
         "envelopes": [
           "evidence/item1.r20.json",
-          "evidence/item2.r16.json"
+          "evidence/item2.r17.json"
         ],
         "passed": true
       },
@@ -294,7 +294,7 @@
         "role": "spec_row",
         "row": "s3-bump-assignment",
         "envelopes": [
-          "evidence/item2.r16.json",
+          "evidence/item2.r17.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -304,7 +304,7 @@
         "role": "spec_row",
         "row": "s3-bump-pitch",
         "envelopes": [
-          "evidence/item2.r16.json",
+          "evidence/item2.r17.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -314,7 +314,7 @@
         "role": "spec_row",
         "row": "s3-bump-representation",
         "envelopes": [
-          "evidence/item2.r16.json",
+          "evidence/item2.r17.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -324,7 +324,7 @@
         "role": "spec_row",
         "row": "s3-bumps-per-lane",
         "envelopes": [
-          "evidence/item2.r16.json",
+          "evidence/item2.r17.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -334,7 +334,7 @@
         "role": "spec_row",
         "row": "s4-area-budget",
         "envelopes": [
-          "evidence/item2.r16.json",
+          "evidence/item2.r17.json",
           "layout/pnr/slice.pnr.report.json"
         ],
         "passed": true
@@ -344,7 +344,7 @@
         "role": "spec_row",
         "row": "s4-cell-height",
         "envelopes": [
-          "evidence/item2.r16.json",
+          "evidence/item2.r17.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -354,7 +354,7 @@
         "role": "spec_row",
         "row": "s4-cell-width",
         "envelopes": [
-          "evidence/item2.r16.json",
+          "evidence/item2.r17.json",
           "layout/pad_check_record.json"
         ],
         "passed": true
@@ -365,7 +365,7 @@
         "row": "s4-drawn-cells",
         "envelopes": [
           "evidence/item1.r20.json",
-          "evidence/item2.r16.json",
+          "evidence/item2.r17.json",
           "evidence/item4-lvs/tx_cell.r5.report.json",
           "verification/drc/rx_cell.r16.envelope.json",
           "verification/drc/rx_clk_cell.r16.envelope.json",
@@ -400,7 +400,7 @@
         "role": "spec_row",
         "row": "s7-drc-clean",
         "envelopes": [
-          "evidence/item2.r16.json",
+          "evidence/item2.r17.json",
           "verification/drc/lane_column.r16.drc.run-record.json",
           "verification/drc/lane_column.r16.envelope.json",
           "verification/drc/rx_cell.r16.envelope.json",
@@ -453,7 +453,7 @@
       {
         "check": "command",
         "role": "freshness",
-        "target": "evidence/item2.r16.json",
+        "target": "evidence/item2.r17.json",
         "argv": [
           "klt",
           "signoff",
@@ -461,12 +461,18 @@
           "2",
           "--input",
           "layout/lane_column.gds",
-          "--generator",
-          "python3 layout/assemble_column.py",
-          "--regenerated-hash",
-          "sha256:51a33909036b678cfab02da1f701df3039e32bd7c3d6d7294534cda9b99dfddc",
+          "--input",
+          "layout/slice_routed.gds",
+          "--input",
+          "layout/cells/tx_cell.gds",
+          "--input",
+          "layout/cells/rx_cell.gds",
+          "--input",
+          "layout/cells/tx_clk_cell.gds",
+          "--input",
+          "layout/cells/rx_clk_cell.gds",
           "--check",
-          "evidence/item2.r16.json"
+          "evidence/item2.r17.json"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -747,12 +753,12 @@
         "passed": true
       }
     ],
-    "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18. Issue #72 (r11 accept fan-out split, measured and not adopted) moves the design-source inventory to item1.r12, which binds rtl/slice_accept.v, and the design-source envelope to item1.r19. Issue #394 adds 2 nm M1 end-cap extensions past every drawn V1 cut (all four cells DRC-clean on klt 0.10.0) and re-routes the slice at the klt 0.10.0 pin (with post_route_sdf_time_unit: 1ns): the layout envelope advances to item2.r14, drawn-cell LVS to tx_cell.r4 / rx_cell.r3 / tx_clk_cell.r3 / rx_clk_cell.r3, routed-slice LVS to r21 (external pin_order_sources check wrapped for klayout-tools#9886), and post-route STA to r4. Issue #20 (decision 0016: constraints.dont_use extended to all 28 klt 0.10.0 KNOWN_UNSUPPORTED_ASAP7_CELLS masters = 38 total, and pure-assign feedthrough lane_rx_des inlined in layout/pnr/regen.py's scratch staging netlist under a Yosys formal equivalence gate) advances item 1 to item1.r20, item 2 to item2.r15, pre-route STA to r12, post-route STA to r5, slice/column DRC to r15 (unchanged drawn cells stay at r14), and routed-slice LVS to r23 (status: match, 0 errors, power_connectivity: match, identical request options to r21). Issue #27 (T1 item 11 power delivery: drawn N+ well-to-VDD and P+ substrate-to-VSS taps in layout/gen_cells_gds.py, M1-M7 column supply routing in layout/assemble_column.py, and r3 ERC evidence with common_native_substrate) advances item 2 to item2.r16, drawn-cell LVS to tx_cell.r5 / rx_cell.r4 / tx_clk_cell.r4 / rx_clk_cell.r4 (PMOS bulk verified from drawn n-well tap geometry; finfet_bulk reduced to nmos only), and drawn-cell and column DRC to r16 (all four cells 0 violations clean; column unchanged at 6,496 = 16 x unchanged r15 slice)."
+    "description": "Characterization report: the aggregated per-row record (verification/characterization-report.md) for the 19 ratified rows of spec sections 1-4 and 7, with a freshness command per cited envelope and the per-corner Fmax/power/area bindings for the digital partition. Every verdict in the report that fails is recorded as failing; the attest checks currency and completeness of the citations, not design success. Re-pointed with issue #287 (decision 0014: constraints.dont_use extended with the 17 klt KNOWN_UNSUPPORTED_ASAP7_CELLS masters, netlist re-synthesized, slice re-routed, column re-assembled): the pre-route STA record moved r8 -> r9, the layout attestation item2.r11 -> item2.r12, the design-sources envelope item1.r12 -> item1.r13, and the routed-slice LVS r19 -> r20 (device.unmerged_fingers 0 and a zero device surplus; the klayout-tools#7182 well-tap residue keeps it an honest mismatch). Issue #297 advances the design-source envelope to item1.r14, the layout envelope to item2.r13, and the resized tx_cell LVS report to r3. Issue #359 advances the design-source envelope to item1.r15 after the synthesis staging refactor. Issue #289 moves the design-source inventory to item1.r10, binding all four adapted netlists to the shared adapter, and the design-source envelope to item1.r16. The byte-drift fix advances the envelope to item1.r17. Issue #72 moves the design-source inventory to item1.r11, which binds rtl/rx_cdc_empty_flag.v (the `empty` flag in its own module, measured as sta/slice.sta.r10.report.json and not adopted), and the design-source envelope to item1.r18. Issue #72 (r11 accept fan-out split, measured and not adopted) moves the design-source inventory to item1.r12, which binds rtl/slice_accept.v, and the design-source envelope to item1.r19. Issue #394 adds 2 nm M1 end-cap extensions past every drawn V1 cut (all four cells DRC-clean on klt 0.10.0) and re-routes the slice at the klt 0.10.0 pin (with post_route_sdf_time_unit: 1ns): the layout envelope advances to item2.r14, drawn-cell LVS to tx_cell.r4 / rx_cell.r3 / tx_clk_cell.r3 / rx_clk_cell.r3, routed-slice LVS to r21 (external pin_order_sources check wrapped for klayout-tools#9886), and post-route STA to r4. Issue #20 (decision 0016: constraints.dont_use extended to all 28 klt 0.10.0 KNOWN_UNSUPPORTED_ASAP7_CELLS masters = 38 total, and pure-assign feedthrough lane_rx_des inlined in layout/pnr/regen.py's scratch staging netlist under a Yosys formal equivalence gate) advances item 1 to item1.r20, item 2 to item2.r15, pre-route STA to r12, post-route STA to r5, slice/column DRC to r15 (unchanged drawn cells stay at r14), and routed-slice LVS to r23 (status: match, 0 errors, power_connectivity: match, identical request options to r21). Issue #27 (T1 item 11 power delivery: drawn N+ well-to-VDD and P+ substrate-to-VSS taps in layout/gen_cells_gds.py, M1-M7 column supply routing in layout/assemble_column.py, and r3 ERC evidence with common_native_substrate) advances item 2 to item2.r16, drawn-cell LVS to tx_cell.r5 / rx_cell.r4 / tx_clk_cell.r4 / rx_clk_cell.r4 (PMOS bulk verified from drawn n-well tap geometry; finfet_bulk reduced to nmos only), and drawn-cell and column DRC to r16 (all four cells 0 violations clean; column unchanged at 6,496 = 16 x unchanged r15 slice). Issue #417 (klt 0.10.12 pin bump) advances item 2 to item2.r17, a set attestation of the six layout streams that klt 0.10.12's layout-stream check requires, and re-attests this envelope at that pin."
   },
   "provenance": {
-    "klt_version": "0.10.0",
-    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
-    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.12",
+    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+    "klt_reinstall_spec": "klayout-tools==0.10.12",
     "klayout_version": "0.30.12",
     "pdk": null,
     "deck": null,
@@ -761,7 +767,7 @@
         "path": "manifests/attest/item8.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:362b27136e33cdf103238d8a6308a4ef34352198d317d1d2edc73213b8433215"
+      "content_hash": "sha256:59e93d2e29a77aa06677a0fdd8ee69f7b57f82b13d77a764fcafb450512ac520"
     }
   }
 }
