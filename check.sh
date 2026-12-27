@@ -107,6 +107,14 @@ run_check "sta/test_target_record.py" \
 run_check "sta/test_two_clock_record.py" \
     python3 -I sta/test_two_clock_record.py
 
+# The post-route SDF's clock-mode attribution (issue #467): the committed
+# evidence/sdf-clock-mode.r1.json agrees with the eight committed `klt sta`
+# records it summarizes, names the committed layout/slice_routed.sdf, and that
+# SDF's clock-to-Q and timing-check statistics are the propagated-clock run's.
+# stdlib-only python3.
+run_check "layout/pnr/sdf_clock_mode.py check" \
+    python3 -I layout/pnr/sdf_clock_mode.py check
+
 # Self-test of the SDF normalization-chain accounting tool behind the
 # drop-class counts quoted in verification/README.md (issue #274): class
 # counts, the non-zero-delay accounting, deferred entries, and fail-closed on

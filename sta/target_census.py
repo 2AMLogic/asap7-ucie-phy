@@ -2,7 +2,7 @@
 """Census of the post-route target-clock STA record and the netlist it times (stdlib only; run as
 `python3 -I`).
 
-Reads sta/slice.sta.target.report.json (or --report) and layout/slice_routed.v (or --netlist), and prints what
+Reads sta/slice.sta.target.r2.report.json (or --report) and layout/slice_routed.v (or --netlist), and prints what
 sta/README.md's target-clock section cites: per corner and per path group the violating endpoints,
 their startpoints and endpoint classes, the register census by clock domain and class, the logic
 depth of the worst paths, and the endpoints the record leaves unconstrained. Path group, slack and
@@ -11,7 +11,7 @@ pin names come from the record; cell type, clock net and register class come fro
 value is one flop of the other domain or of its own, a `pointer` bit when its next value feeds
 back on itself, and `input_only` when no flop launches its next value.
 
-    python3 -I sta/target_census.py [--report slice.sta.target.report.json] [--netlist routed.v]
+    python3 -I sta/target_census.py [--report slice.sta.target.r2.report.json] [--netlist routed.v]
 """
 import argparse
 import json
@@ -22,7 +22,7 @@ from collections import Counter, defaultdict
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
-REPORT = HERE / "slice.sta.target.report.json"
+REPORT = HERE / "slice.sta.target.r2.report.json"
 NETLIST = REPO / "layout" / "slice_routed.v"
 INSTANCE = re.compile(r"^\s*([A-Za-z0-9_]+)_ASAP7_75t_R\s+(\\?[^\s(]+)\s*\((.*?)\);", re.M | re.S)
 OUTPUTS = ("QN", "Q", "Y", "X")

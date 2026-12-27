@@ -10,12 +10,14 @@ sta/slice.sta.target.json over the pinned RVT Liberty staged by sta/regen.py. No
 layout/ is written.
 
     two_clock.py route  --work DIR [--pdk-archive A]   both place-and-route runs into a new DIR
-    two_clock.py record --work DIR [--pdk-archive A]   time both and write the record
-                                                       (refuses an existing path)
+    two_clock.py record --work DIR [--pdk-archive A] [--record R]   time both and write R
+                                                       (default: a new revision; refuses an existing path)
     two_clock.py check  [--record R]                   pure-python check of a record's entries
 
 `route` needs `openroad` and `yosys`; `record` needs `openroad`. $KLT names the klt command
-(default: `uvx --from klayout-tools==0.10.0 klt`, the pin in .github/klt-version).
+(default: `uvx --from klayout-tools==<KLT_PIN> klt`). RECORD is r2, the issue #467 re-run of both
+routes at the klt 0.10.12 pin over the regenerated SPEF; r1 (klt 0.10.0) stays as history and
+`--record sta/slice.two_clock.r3.record.json` names a new measurement.
 """
 import argparse
 import importlib.util
@@ -30,10 +32,10 @@ from collections import Counter
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
-RECORD = HERE / "slice.two_clock.record.json"
+RECORD = HERE / "slice.two_clock.r2.record.json"
 TARGET_REQUEST = HERE / "slice.sta.target.json"
 SCHEMA = "asap7-ucie-phy.sta.two-clock-route/1"
-KLT_PIN = "klayout-tools==0.10.0"
+KLT_PIN = "klayout-tools==0.10.12"
 TARGET_NS = 0.25
 ROUTES = ("control", "two_clock")
 ROLES = {"control": "control", "two_clock": "treatment"}

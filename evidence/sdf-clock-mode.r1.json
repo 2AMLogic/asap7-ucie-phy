@@ -1,0 +1,538 @@
+{
+ "attribution": {
+  "ff_liberty_identical_in_both_modes": true,
+  "ideal_tt_pnr_vs_earlier_sdf": {
+   "changed_by_celltype_and_kind": {},
+   "differing": 0,
+   "earlier_sdf": "sha256:4d468af8f5ecc16791d5ee27da14e2de10faf407e809e638f4fa043e0f5747f8",
+   "entries_a": 23012,
+   "entries_b": 23012,
+   "iopath_differing": 0,
+   "iopath_typ_difference_ps_histogram": {},
+   "only_a": 0,
+   "only_b": 0,
+   "timingcheck_differing": 0,
+   "timingcheck_typ_difference_ps_histogram": {}
+  },
+  "prop_tt_pnr_vs_committed_sdf": {
+   "changed_by_celltype_and_kind": {},
+   "committed_sdf": "sha256:7721bef885b0546d8316a873790562a1356764979c803833c961bae2661b27f9",
+   "differing": 0,
+   "entries_a": 23012,
+   "entries_b": 23012,
+   "iopath_differing": 0,
+   "iopath_typ_difference_ps_histogram": {},
+   "only_a": 0,
+   "only_b": 0,
+   "timingcheck_differing": 0,
+   "timingcheck_typ_difference_ps_histogram": {}
+  },
+  "prop_tt_pnr_vs_ideal_tt_pnr": {
+   "changed_by_celltype_and_kind": {
+    "AND2x2_ASAP7_75t_R IOPATH": 1,
+    "AOI21xp33_ASAP7_75t_R IOPATH": 30,
+    "AOI21xp5_ASAP7_75t_R IOPATH": 5,
+    "AOI31xp33_ASAP7_75t_R IOPATH": 10,
+    "BUFx5_ASAP7_75t_R IOPATH": 17,
+    "DFFASRHQNx1_ASAP7_75t_R HOLD": 668,
+    "DFFASRHQNx1_ASAP7_75t_R IOPATH": 163,
+    "DFFASRHQNx1_ASAP7_75t_R RECOVERY": 652,
+    "DFFASRHQNx1_ASAP7_75t_R REMOVAL": 652,
+    "DFFASRHQNx1_ASAP7_75t_R SETUP": 668,
+    "INVx1_ASAP7_75t_R IOPATH": 14,
+    "INVxp33_ASAP7_75t_R IOPATH": 5,
+    "INVxp67_ASAP7_75t_R IOPATH": 132,
+    "NAND2xp33_ASAP7_75t_R IOPATH": 31,
+    "NOR2xp33_ASAP7_75t_R IOPATH": 25,
+    "NOR3xp33_ASAP7_75t_R IOPATH": 6,
+    "NOR4xp25_ASAP7_75t_R IOPATH": 3,
+    "O2A1O1Ixp33_ASAP7_75t_R IOPATH": 23,
+    "OA21x2_ASAP7_75t_R IOPATH": 6,
+    "OA222x2_ASAP7_75t_R IOPATH": 116,
+    "OAI211xp5_ASAP7_75t_R IOPATH": 22,
+    "OAI21xp33_ASAP7_75t_R IOPATH": 18,
+    "OAI21xp5_ASAP7_75t_R IOPATH": 52,
+    "OAI222xp33_ASAP7_75t_R IOPATH": 2462,
+    "OAI22xp5_ASAP7_75t_R IOPATH": 861,
+    "OR3x1_ASAP7_75t_R IOPATH": 109,
+    "OR4x1_ASAP7_75t_R IOPATH": 44,
+    "XNOR2xp5_ASAP7_75t_R IOPATH": 16,
+    "XOR2xp5_ASAP7_75t_R IOPATH": 12
+   },
+   "differing": 6823,
+   "entries_a": 23012,
+   "entries_b": 23012,
+   "iopath_differing": 4183,
+   "iopath_typ_difference_ps_histogram": {
+    "<0.5": 4020,
+    ">=8": 163
+   },
+   "only_a": 0,
+   "only_b": 0,
+   "timingcheck_differing": 2640,
+   "timingcheck_typ_difference_ps_histogram": {
+    "<0.5": 32,
+    "<5": 318,
+    "<8": 640,
+    ">=8": 1650
+   }
+  },
+  "ss_liberty_identical_in_both_modes": true,
+  "tt_liberty_identical_in_both_modes": true,
+  "unclocked_flop_unchanged": {
+   "ff": true,
+   "ss": true,
+   "tt": true,
+   "tt_pnr": true
+  }
+ },
+ "claim": "The post-route SDF klt 0.10.12 writes differs from the 0.10.0 one only because its clocks are propagated (klayout-tools#10681): with klt 0.10.12 over one DEF, SPEF and Liberty per corner, the ideal-clock SDF reproduces every IOPATH and TIMINGCHECK entry of the 0.10.0 file and the propagated-clock SDF reproduces every entry of the regenerated 0.10.12 file. Only the flops on the routed clk tree move; the 512 unclocked flops' entries are identical in both modes.",
+ "inputs": {
+  "constraint": "clk at 0.5 ns (the P&R constraint); propagated_clock is the only request difference",
+  "def": "sha256:f9e5ad113302715854f891f961790eab813d90157ece2189aac9089744eade9a",
+  "spef": "sha256:ed0d55709bc58efa1024d6287ba5e0dc03d4db731194b48028cf9c5fcf9900af"
+ },
+ "issue": 467,
+ "reproduce": "stage the Liberty (sta/regen.py stage_pdk; layout/pnr/regen.py mark_dont_use + merged_liberty for tt_pnr), then per run: KLT=<pinned klt> klt sta <request from requests()> --pdk-root <root> --work-dir DIR/<run>.work --format json > DIR/<run>.report.json; python3 -I layout/pnr/sdf_clock_mode.py record DIR --previous <earlier SDF>",
+ "runs": {
+  "ideal.ff": {
+   "clock_mode": "ideal",
+   "clock_sinks": null,
+   "clock_to_q_and_checks": {
+    "DFFASRHQNx1_ASAP7_75t_R": {
+     "CLK->QN fall typ": {
+      "max_ps": 74.156,
+      "median_ps": 34.245,
+      "min_ps": 32.793,
+      "n": 179
+     },
+     "CLK->QN rise typ": {
+      "max_ps": 69.867,
+      "median_ps": 34.462,
+      "min_ps": 33.284,
+      "n": 179
+     },
+     "HOLD (negedge) typ": {
+      "max_ps": 9.972,
+      "median_ps": 8.896,
+      "min_ps": 0.703,
+      "n": 358
+     },
+     "HOLD (posedge) typ": {
+      "max_ps": -5.561,
+      "median_ps": -6.467,
+      "min_ps": -12.437,
+      "n": 358
+     },
+     "SETUP (negedge) typ": {
+      "max_ps": 18.886,
+      "median_ps": 6.041,
+      "min_ps": 3.671,
+      "n": 358
+     },
+     "SETUP (posedge) typ": {
+      "max_ps": 23.162,
+      "median_ps": 14.941,
+      "min_ps": 14.089,
+      "n": 358
+     }
+    }
+   },
+   "deck": "sha256:9939d79e8a5b889d5c632f1d39764886388b5654d8b08ba85c29966009bfa0c0",
+   "estimated_power_mw": 0.8403,
+   "fmax_mhz": 5061.0,
+   "hold_violation_count": 0,
+   "max_clock_network_latency_ns": null,
+   "report": "evidence/sdf-clock-mode/ideal.ff.report.json",
+   "sdf": "sha256:478f9000c78a13ca4dd38c7ec6d61e5d094a0092ff42193f09a975cc84e945e2",
+   "setup_violation_count": 0,
+   "worst_hold_slack_ns": 0.03478,
+   "worst_setup_slack_ns": 0.30241
+  },
+  "ideal.ss": {
+   "clock_mode": "ideal",
+   "clock_sinks": null,
+   "clock_to_q_and_checks": {
+    "DFFASRHQNx1_ASAP7_75t_R": {
+     "CLK->QN fall typ": {
+      "max_ps": 152.238,
+      "median_ps": 75.825,
+      "min_ps": 72.817,
+      "n": 179
+     },
+     "CLK->QN rise typ": {
+      "max_ps": 142.284,
+      "median_ps": 70.604,
+      "min_ps": 68.259,
+      "n": 179
+     },
+     "HOLD (negedge) typ": {
+      "max_ps": 18.857,
+      "median_ps": 14.251,
+      "min_ps": 6.659,
+      "n": 358
+     },
+     "HOLD (posedge) typ": {
+      "max_ps": -5.994,
+      "median_ps": -11.327,
+      "min_ps": -40.581,
+      "n": 358
+     },
+     "SETUP (negedge) typ": {
+      "max_ps": 33.676,
+      "median_ps": 13.119,
+      "min_ps": 8.199,
+      "n": 358
+     },
+     "SETUP (posedge) typ": {
+      "max_ps": 63.407,
+      "median_ps": 35.702,
+      "min_ps": 29.983,
+      "n": 358
+     }
+    }
+   },
+   "deck": "sha256:f7f40a8783c61fbea352e0b77206cda1c65a1770f1e987685a46d4e50f682e23",
+   "estimated_power_mw": 0.5131,
+   "fmax_mhz": 2488.45,
+   "hold_violation_count": 0,
+   "max_clock_network_latency_ns": null,
+   "report": "evidence/sdf-clock-mode/ideal.ss.report.json",
+   "sdf": "sha256:d85ffb1bee443f574ed43b430d2d2e448aed18ecf9370525ee1dcb882a99d7cc",
+   "setup_violation_count": 0,
+   "worst_hold_slack_ns": 0.07528,
+   "worst_setup_slack_ns": 0.09814
+  },
+  "ideal.tt": {
+   "clock_mode": "ideal",
+   "clock_sinks": null,
+   "clock_to_q_and_checks": {
+    "DFFASRHQNx1_ASAP7_75t_R": {
+     "CLK->QN fall typ": {
+      "max_ps": 101.49,
+      "median_ps": 49.156,
+      "min_ps": 47.175,
+      "n": 179
+     },
+     "CLK->QN rise typ": {
+      "max_ps": 95.801,
+      "median_ps": 47.849,
+      "min_ps": 46.259,
+      "n": 179
+     },
+     "HOLD (negedge) typ": {
+      "max_ps": 10.376,
+      "median_ps": 8.831,
+      "min_ps": -0.408,
+      "n": 358
+     },
+     "HOLD (posedge) typ": {
+      "max_ps": -2.509,
+      "median_ps": -5.113,
+      "min_ps": -21.778,
+      "n": 358
+     },
+     "SETUP (negedge) typ": {
+      "max_ps": 26.848,
+      "median_ps": 8.662,
+      "min_ps": 5.894,
+      "n": 358
+     },
+     "SETUP (posedge) typ": {
+      "max_ps": 37.886,
+      "median_ps": 20.607,
+      "min_ps": 17.339,
+      "n": 358
+     }
+    }
+   },
+   "deck": "sha256:910057db3b7a926cb2b22d8f54664a2130a28bce2f01d22c6c034226830a3b5c",
+   "estimated_power_mw": 0.6522,
+   "fmax_mhz": 3832.79,
+   "hold_violation_count": 0,
+   "max_clock_network_latency_ns": null,
+   "report": "evidence/sdf-clock-mode/ideal.tt.report.json",
+   "sdf": "sha256:c1bc8a75a65183a4f61d267a09540a997eda3c6bd500ac17637a1997c649f49b",
+   "setup_violation_count": 0,
+   "worst_hold_slack_ns": 0.05195,
+   "worst_setup_slack_ns": 0.23909
+  },
+  "ideal.tt_pnr": {
+   "clock_mode": "ideal",
+   "clock_sinks": null,
+   "clock_to_q_and_checks": {
+    "DFFASRHQNx1_ASAP7_75t_R": {
+     "CLK->QN fall typ": {
+      "max_ps": 101.49,
+      "median_ps": 49.156,
+      "min_ps": 47.175,
+      "n": 179
+     },
+     "CLK->QN rise typ": {
+      "max_ps": 95.801,
+      "median_ps": 47.849,
+      "min_ps": 46.259,
+      "n": 179
+     },
+     "HOLD (negedge) typ": {
+      "max_ps": 10.376,
+      "median_ps": 8.831,
+      "min_ps": -0.408,
+      "n": 358
+     },
+     "HOLD (posedge) typ": {
+      "max_ps": -2.509,
+      "median_ps": -5.113,
+      "min_ps": -21.778,
+      "n": 358
+     },
+     "SETUP (negedge) typ": {
+      "max_ps": 26.848,
+      "median_ps": 8.662,
+      "min_ps": 5.894,
+      "n": 358
+     },
+     "SETUP (posedge) typ": {
+      "max_ps": 37.886,
+      "median_ps": 20.607,
+      "min_ps": 17.339,
+      "n": 358
+     }
+    }
+   },
+   "deck": "sha256:91affa5351ec179ef11fdcf7db0bbd9450ce7a572d0bdf40daff15b0281a0e8c",
+   "estimated_power_mw": 0.6522,
+   "fmax_mhz": 3832.79,
+   "hold_violation_count": 0,
+   "max_clock_network_latency_ns": null,
+   "report": "evidence/sdf-clock-mode/ideal.tt_pnr.report.json",
+   "sdf": "sha256:aae62ecb3aa2eccb1d738e11fbc294c7c59b70b1b21270c38d0f2a2543fe86c1",
+   "setup_violation_count": 0,
+   "worst_hold_slack_ns": 0.05195,
+   "worst_setup_slack_ns": 0.23909
+  },
+  "prop.ff": {
+   "clock_mode": "propagated",
+   "clock_sinks": 163,
+   "clock_to_q_and_checks": {
+    "DFFASRHQNx1_ASAP7_75t_R": {
+     "CLK->QN fall typ": {
+      "max_ps": 80.534,
+      "median_ps": 40.591,
+      "min_ps": 33.838,
+      "n": 179
+     },
+     "CLK->QN rise typ": {
+      "max_ps": 75.594,
+      "median_ps": 40.086,
+      "min_ps": 34.097,
+      "n": 179
+     },
+     "HOLD (negedge) typ": {
+      "max_ps": 14.445,
+      "median_ps": 13.215,
+      "min_ps": 5.939,
+      "n": 358
+     },
+     "HOLD (posedge) typ": {
+      "max_ps": 1.079,
+      "median_ps": -1.613,
+      "min_ps": -9.39,
+      "n": 358
+     },
+     "SETUP (negedge) typ": {
+      "max_ps": 14.146,
+      "median_ps": 1.381,
+      "min_ps": -1.145,
+      "n": 358
+     },
+     "SETUP (posedge) typ": {
+      "max_ps": 18.625,
+      "median_ps": 10.404,
+      "min_ps": 9.479,
+      "n": 358
+     }
+    }
+   },
+   "deck": "sha256:9939d79e8a5b889d5c632f1d39764886388b5654d8b08ba85c29966009bfa0c0",
+   "estimated_power_mw": 0.8228,
+   "fmax_mhz": 5049.09,
+   "hold_violation_count": 0,
+   "max_clock_network_latency_ns": 0.046177,
+   "report": "evidence/sdf-clock-mode/prop.ff.report.json",
+   "sdf": "sha256:1ab9dacb455587c9f7c7c131a44f1f464797c1718348c106a3768ecf0830de3b",
+   "setup_violation_count": 0,
+   "worst_hold_slack_ns": 0.03447,
+   "worst_setup_slack_ns": 0.30194
+  },
+  "prop.ss": {
+   "clock_mode": "propagated",
+   "clock_sinks": 163,
+   "clock_to_q_and_checks": {
+    "DFFASRHQNx1_ASAP7_75t_R": {
+     "CLK->QN fall typ": {
+      "max_ps": 168.063,
+      "median_ps": 91.502,
+      "min_ps": 74.854,
+      "n": 179
+     },
+     "CLK->QN rise typ": {
+      "max_ps": 156.363,
+      "median_ps": 84.622,
+      "min_ps": 69.76,
+      "n": 179
+     },
+     "HOLD (negedge) typ": {
+      "max_ps": 32.587,
+      "median_ps": 25.153,
+      "min_ps": 11.899,
+      "n": 358
+     },
+     "HOLD (posedge) typ": {
+      "max_ps": -0.209,
+      "median_ps": -5.343,
+      "min_ps": -29.117,
+      "n": 358
+     },
+     "SETUP (negedge) typ": {
+      "max_ps": 19.787,
+      "median_ps": -0.685,
+      "min_ps": -10.031,
+      "n": 358
+     },
+     "SETUP (posedge) typ": {
+      "max_ps": 49.92,
+      "median_ps": 21.341,
+      "min_ps": 14.643,
+      "n": 358
+     }
+    }
+   },
+   "deck": "sha256:f7f40a8783c61fbea352e0b77206cda1c65a1770f1e987685a46d4e50f682e23",
+   "estimated_power_mw": 0.4998,
+   "fmax_mhz": 2476.32,
+   "hold_violation_count": 0,
+   "max_clock_network_latency_ns": 0.095229,
+   "report": "evidence/sdf-clock-mode/prop.ss.report.json",
+   "sdf": "sha256:fa990435bc073cb88beec8901ce26a1815e2506ef155122250a54c657a31212f",
+   "setup_violation_count": 0,
+   "worst_hold_slack_ns": 0.07324,
+   "worst_setup_slack_ns": 0.09618
+  },
+  "prop.tt": {
+   "clock_mode": "propagated",
+   "clock_sinks": 163,
+   "clock_to_q_and_checks": {
+    "DFFASRHQNx1_ASAP7_75t_R": {
+     "CLK->QN fall typ": {
+      "max_ps": 111.183,
+      "median_ps": 58.719,
+      "min_ps": 48.553,
+      "n": 179
+     },
+     "CLK->QN rise typ": {
+      "max_ps": 104.439,
+      "median_ps": 56.432,
+      "min_ps": 47.31,
+      "n": 179
+     },
+     "HOLD (negedge) typ": {
+      "max_ps": 18.434,
+      "median_ps": 16.132,
+      "min_ps": 7.011,
+      "n": 358
+     },
+     "HOLD (posedge) typ": {
+      "max_ps": 0.488,
+      "median_ps": -2.56,
+      "min_ps": -17.296,
+      "n": 358
+     },
+     "SETUP (negedge) typ": {
+      "max_ps": 18.396,
+      "median_ps": 0.886,
+      "min_ps": -3.678,
+      "n": 358
+     },
+     "SETUP (posedge) typ": {
+      "max_ps": 30.808,
+      "median_ps": 13.062,
+      "min_ps": 11.297,
+      "n": 358
+     }
+    }
+   },
+   "deck": "sha256:910057db3b7a926cb2b22d8f54664a2130a28bce2f01d22c6c034226830a3b5c",
+   "estimated_power_mw": 0.635,
+   "fmax_mhz": 3758.0,
+   "hold_violation_count": 0,
+   "max_clock_network_latency_ns": 0.063716,
+   "report": "evidence/sdf-clock-mode/prop.tt.report.json",
+   "sdf": "sha256:8f33f78856bcf4b734c897a8c9926746b708b7206d0770695ea2b56ac570b6e4",
+   "setup_violation_count": 0,
+   "worst_hold_slack_ns": 0.05005,
+   "worst_setup_slack_ns": 0.2339
+  },
+  "prop.tt_pnr": {
+   "clock_mode": "propagated",
+   "clock_sinks": 163,
+   "clock_to_q_and_checks": {
+    "DFFASRHQNx1_ASAP7_75t_R": {
+     "CLK->QN fall typ": {
+      "max_ps": 111.183,
+      "median_ps": 58.719,
+      "min_ps": 48.553,
+      "n": 179
+     },
+     "CLK->QN rise typ": {
+      "max_ps": 104.439,
+      "median_ps": 56.432,
+      "min_ps": 47.31,
+      "n": 179
+     },
+     "HOLD (negedge) typ": {
+      "max_ps": 18.434,
+      "median_ps": 16.132,
+      "min_ps": 7.011,
+      "n": 358
+     },
+     "HOLD (posedge) typ": {
+      "max_ps": 0.488,
+      "median_ps": -2.56,
+      "min_ps": -17.296,
+      "n": 358
+     },
+     "SETUP (negedge) typ": {
+      "max_ps": 18.396,
+      "median_ps": 0.886,
+      "min_ps": -3.678,
+      "n": 358
+     },
+     "SETUP (posedge) typ": {
+      "max_ps": 30.808,
+      "median_ps": 13.062,
+      "min_ps": 11.297,
+      "n": 358
+     }
+    }
+   },
+   "deck": "sha256:91affa5351ec179ef11fdcf7db0bbd9450ce7a572d0bdf40daff15b0281a0e8c",
+   "estimated_power_mw": 0.635,
+   "fmax_mhz": 3758.0,
+   "hold_violation_count": 0,
+   "max_clock_network_latency_ns": 0.063716,
+   "report": "evidence/sdf-clock-mode/prop.tt_pnr.report.json",
+   "sdf": "sha256:38d66d20f487891a4a529667f53c5c79a4bc3d8026adf954e47ca83e3c6adc6a",
+   "setup_violation_count": 0,
+   "worst_hold_slack_ns": 0.05005,
+   "worst_setup_slack_ns": 0.2339
+  }
+ },
+ "schema": "asap7-ucie-phy.pnr.sdf-clock-mode/1",
+ "tools": {
+  "klayout_module": "0.30.14",
+  "klt": "0.10.12",
+  "klt_reinstall_spec": "klayout-tools==0.10.12",
+  "openroad": "26Q3-1510-g6cb3f2b704"
+ }
+}

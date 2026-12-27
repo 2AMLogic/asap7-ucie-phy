@@ -30,19 +30,17 @@ Lint and synthesis checks from the issue:
 
 ### Post-route 16-lane loopback (T1 item 7, digital)
 
-**Result (2026-12-27).** At klt 0.10.12, Icarus 13.0 and cocotb 2.1.0 the routed 16-lane netlist
-with the 1 ns routed SDF and the pinned lambdapdk v0.2.17 cell models passes all three loopback
-scenarios, `loopback_rx_faster`, `loopback_rx_slower` and `loopback_rx_close` (866, 807 and 798
-words checked; 13,870 ns of simulated time each), with the SDF annotated
-(`environment.sdf.annotated: true`). The report is the evidence cited under `7.digital`.
-[Harness output](functional-verification-sdf.report.json)
+**Result (2026-12-27, re-taken on the regenerated SDF by #467).** At klt 0.10.12, Icarus 13.0 and cocotb 2.1.0
+the routed 16-lane netlist with the 1 ns routed SDF and the pinned lambdapdk v0.2.17 cell models passes all three
+loopback scenarios, `loopback_rx_faster`, `loopback_rx_slower` and `loopback_rx_close` (866, 807 and 798 words
+checked; 13,870 ns of simulated time each), with the SDF annotated (`environment.sdf.annotated: true`). The report
+is the evidence cited under `7.digital`. [Harness output](functional-verification-sdf.report.json)
 
-The run's input is the committed `layout/slice_routed.sdf`, the klt 0.10.0 OpenSTA output that the
-routed STA records were taken on. At 0.10.12 `layout/pnr/regen.py` reproduces the routed netlist, DEF
-and GDS byte for byte but writes a different SDF ([`layout/README.md`](../layout/README.md), #467), so
-the committed file stays. As a cross-check, the same harness steps on the netlist and SDF regenerated
-at 0.10.12 (in scratch; not committed) also pass 3 of 3 with the same annotation picture and the same
-account.
+The run's input is the committed `layout/slice_routed.sdf`, regenerated at klt 0.10.12 by #467. The same harness
+passed 3 of 3 on the klt 0.10.0 SDF the #417 run used, with the same account: the difference between the two
+files is the propagated clock the 0.10.12 P&R sessions declare ([`layout/README.md`](../layout/README.md),
+[`sta/README.md`](../sta/README.md)), which moves the `clk`-domain flops' `CLK -> QN` arcs by about 9 ps at typ
+and the timing checks Icarus does not annotate, and changes no entry's classification in the account below.
 
 Two independent faults kept this run failing at klt 0.10.0, one in the tool and one in this
 bench; the earlier records below describe that state.
@@ -71,8 +69,11 @@ flop `_07_` (`.D(link_ready)`) is clocked by `clknet_4_0_0_clk`, the port `clk` 
 edge, 59 ps in all). A value driven at the port edge therefore arrives before the flop's own
 edge and is captured in the same cycle, one cycle early: `tx_ready` then reads as the
 `link_ready` of the previous cycle instead of the one before it, and the bench's acceptance
-model runs one word ahead of the design. Measured on the annotated image at 50 ns:
-the bench drives `link_ready` 0 → 1 after the edge, and `tx_ready` has settled to 1 by 52 ns. The
+model runs one word ahead of the design. Measured on the #417 run's annotated image (the klt
+0.10.0 SDF) at 50 ns: the bench drives `link_ready` 0 → 1 after the edge, and `tx_ready` has
+settled to 1 by 52 ns. On the regenerated SDF that flop's own `CLK -> QN` arc reads typ 57.2 ps
+(48.4 ps before, the propagated clock of #467); the tree's two buffers are unchanged, so it
+settles about 0.12 ns after the edge on either file. The
 zero-delay RTL netlist hides this because its flops edge exactly at the port. The bench now
 drives on the falling edge (`FallingEdge(clk)`), half a cycle after the capture edge. Sampling is
 unchanged (pre-edge values at the rising edge, which an annotated netlist has settled since the

@@ -8,7 +8,8 @@ or an accepted `not_applicable` disposition, as on `6.digital`. Declared gaps do
 work. The gaps on `5.analog` and `6.analog` both grade `unmet / no_evidence`. Tool limitations are
 filed against klayout-tools (README, "Built agent-native").
 
-Status as of 2026-12-27, `main` @ `6bfcf8d` with the klt 0.10.12 pin bump of #417. Every figure below
+Status as of 2026-12-27, `main` @ `a859adc` with the klt 0.10.12 pin bump of #417 and its regeneration
+follow-up #467. Every figure below
 is a tool result against a predictive model. `WORK_PLAN.md` is the generated label view of the tracker; this file says what comes next. The
 evidence of record is `manifests/asap7-ucie-phy.signoff.json` and the records it cites.
 
@@ -22,7 +23,7 @@ digital = `slice` and its submodules). Tracker: #3.
 | T1 item | Analog | Digital | Evidence or owner |
 |---|---|---|---|
 | 1 Design sources | met | met | `evidence/item1.r20.json` |
-| 2 Layout | met | met | `evidence/item2.r16.json` |
+| 2 Layout | met | met | `evidence/item2.r17.json` |
 | 3 DRC clean | unmet | unmet | #19; `verification/drc/README.md` |
 | 4 LVS clean | met | met | `evidence/item4-lvs/tx_cell.r5.report.json`, `slice_routed.r23.report.json` |
 | 5 Corner verification | unmet | unmet (`check_failed`) | #306 (analog); `sta/README.md`, proposal #436 (digital) |
@@ -48,10 +49,10 @@ the passing SDF-annotated loopback (#417) brought it to 15. Six rows remain unme
   [pre-route r5](sta/slice.sta.r5.report.json) in `detail.failed_citations`. The current engineering
   run, [pre-route r12](sta/slice.sta.r12.report.json), gives setup slack of +0.041 ns at TT,
   −0.077 ns at SS (157 violations) and +0.091 ns at FF at the 0.25 ns target clock. Issue #72 closed
-  after two RTL trials (r10 and r11, both −0.069 ns at SS). Routed r5 had zero setup and hold
-  violations at all three corners at 0.5 ns, with clock uncertainty omitted (klayout-tools#4240).
-  The 16 GT/s rate claim requires post-route setup and hold closure at 0.25 ns across TT/SS/FF
-  with the specified clock uncertainty (spec §§2, 5–7). [Routed r5 report](sta/slice.sta.routed.r5.report.json)
+  after two RTL trials (r10 and r11, both −0.069 ns at SS). Routed r6 had zero setup and hold
+  violations at all three corners at 0.5 ns (r5's figures, re-taken at the pin by #467), with clock uncertainty
+  omitted (klayout-tools#4240). The 16 GT/s rate claim requires post-route setup and hold closure at 0.25 ns
+  across TT/SS/FF with the specified clock uncertainty (spec §§2, 5–7). [Routed r6 report](sta/slice.sta.routed.r6.report.json)
 - **Analog rows (items 5, 6, 7 analog).** All four drawn cells have logic-level BSIM-CMG runs at
   TT/SS/FF (decision 0010; `sim/*.batch.report.json`), which carry no delay or rate claim. The rows a
   corner matrix would be graded against are decision 0013 (a1-a10), still `proposed` on `main`. The
@@ -65,17 +66,21 @@ the passing SDF-annotated loopback (#417) brought it to 15. Six rows remain unme
   klayout-tools#9890) and a bench that drove inputs on the capture edge, which the clock tree's
   insertion delay turned into a one-cycle-early capture (`verification/test_slice.py` now drives on
   the falling edge). Item 7 analog is unchanged (#306).
-- **Routed SDF at the new pin.** `layout/pnr/regen.py` completes at klt 0.10.12 and reproduces the routed
-  GDS, DEF and netlist byte for byte (the SPEF but for its `*VERSION` header), but the post-route SDF it
-  writes differs from the committed `layout/slice_routed.sdf` (4,183 `IOPATH` lines, 96% by under 1 ps at
-  typ, and every `TIMINGCHECK` line), so `regen.py --check` exits 3 at the pin. The committed SDF stays the
-  0.10.0 artifact the routed STA records and the item 7 loopback were taken on. Regenerating the routed
-  SDF, SPEF and P&R report together at the pin, with the routed STA re-taken, is #467.
+- **Routed artifacts at the pin (#467, done).** The routed SDF, SPEF and P&R report are regenerated at
+  klt 0.10.12 and `layout/pnr/regen.py --check` exits 0; the routed DEF, netlist and GDS are byte-identical to
+  the 0.10.0 stream's. The SDF change is the propagated clock (klayout-tools#10681), measured with one
+  engine and one DEF, SPEF and Liberty per corner ([`sta/README.md`](sta/README.md),
+  [`evidence/sdf-clock-mode.r1.json`](evidence/sdf-clock-mode.r1.json)): 163 `CLK -> QN` arcs of the
+  `clk`-domain flops move by 8.5 to 9.1 ps at typ and their timing checks by up to 13.2 ps; the standalone
+  `klt sta` records (ideal clocks) are unchanged, so routed STA r6 and the target-clock record r2 equal their
+  predecessors at every digit. The item 7 loopback is re-taken on the new SDF and passes with every non-zero
+  cell delay reaching the simulator; the verdict stays 15 of 22.
 
 ## Now
 
 Nothing in the tracker carries the ready label today. The SDF-annotated functional evidence
-(#417) landed at klt 0.10.12. Proposals filed on 2026-12-21 are named below where they apply:
+(#417) landed at klt 0.10.12, and #467 regenerated the routed SDF, SPEF and P&R report at the pin and
+re-took the records that bind them. Proposals filed on 2026-12-21 are named below where they apply:
 #435 (DRC), #436 (timing), #437 (README) and #438 (a record-gate cleanup timed to land with or
 after this pin bump). They await promotion and are not approved work. Everything else is held on an
 operator decision or a missing repair (see "Blocked and waiting").
@@ -101,11 +106,12 @@ operator decision or a missing repair (see "Blocked and waiting").
 
 Unblocked by a named item above or by a tool release.
 
-- **Regenerate the routed SDF, SPEF and P&R report at the pin (#467).** `layout/pnr/regen.py --check`
-  exits 3 at klt 0.10.12 because the post-route SDF and the SPEF header differ from the committed
-  0.10.0 artifacts; the routed STA, the item 8 citations and the item 7 loopback are re-taken on the
-  regenerated files. It starts by identifying which klt change produces the SDF difference.
-  [Issue #467](https://github.com/2AMLogic/asap7-ucie-phy/issues/467)
+- **Propagated-clock timing at the target clock.** `klt sta` declares ideal clocks in both committed
+  post-route records, as it did at 0.10.0, while the P&R report's in-flow sessions and the routed SDF now
+  time propagated clocks (#467). At 0.5 ns the two modes differ by at most 5.2 ps of setup slack with no
+  violation ([`sta/README.md`](sta/README.md)); a propagated-clock timing of the 0.25 ns target record is
+  not measured. Decide whether the target-clock record should carry it before the 0.25 ns measurement is
+  cited for anything.
 - **Analog evidence campaigns (#306), after #404 merges.** Item 5 analog: cite the a1-a5 and a7-a10
   runs at the ratified tuples and measure the fallback-rate clock rows. Item 7 analog: the four-cell
   `klt pex` campaign at the same tuples. The a6 Monte Carlo campaign for item 6 analog depends on

@@ -1,5 +1,11 @@
 # sta
 
+> **Update (#467):** the post-route records were re-taken at the klt 0.10.12 pin over the regenerated
+> SPEF: routed **r6**, target **r2** and the two-clock record **r2** equal r5, r1 and r1 in every figure.
+> The change in the post-route SDF at the pin is attributed to propagated clocks by measurement
+> ([`evidence/sdf-clock-mode.r1.json`](../evidence/sdf-clock-mode.r1.json)). `regen_target.py` and
+> `target_census.py` default to target r2. See the #467 section at the end.
+>
 > **Update (#456):** `slice.two_clock.record.json` routes the slice in scratch with `clk` and `rx_clk` both
 > declared to place-and-route at 0.25 ns, beside a control of the committed request. With `rx_clk`
 > constrained the route still **fails** setup at every corner, by less. Not adopted; see the #456 section at
@@ -372,6 +378,11 @@ by 0.02616 ns at tt (1 endpoint) and 0.16326 ns at ss (156 endpoints), and passe
 
 ## Issue #456: the forwarded clock declared to place-and-route (2026-12-25)
 
+> **Addendum (#467):** both routes were re-run at the klt 0.10.12 pin as `slice.two_clock.r2.record.json`.
+> The control reproduces the committed route and the figures below row for row; the `two_clock` route came
+> out slightly different (wirelength 13371 um, worst forwarded-clock setup -0.093 / -0.27193 / -0.01166 ns),
+> with the same conclusion. The #467 section carries r2's tables; everything below is r1's (klt 0.10.0).
+
 The #436 record could not say whether the design misses the target or the router was never asked to meet
 it. This record routes the slice twice in scratch and times both routes the same way. **Both still fail
 setup at every corner.** Nothing under `layout/`, the manifests or the spec changed, neither route is
@@ -450,3 +461,139 @@ declaration alone.
   and `rx_clk` carries no uncertainty or transition. The `rx_clk` slacks above include none of these.
 - The `two_clock` SPEF annotates 2,907 of 2,907 design nets, with 57 floating clock-load drivers reported
   (15 in the control).
+
+## Issue #467: the routed records re-taken at the klt 0.10.12 pin, and the post-route SDF's clock mode (2026-12-27)
+
+`layout/pnr/regen.py` was re-run at the pinned klt 0.10.12 (#417): the routed DEF, netlist and GDS
+reproduce byte for byte, the SPEF but for its `*VERSION` header (`0.10.0` -> `0.10.12`,
+`97fe8374...` -> `ed0d5570...`), and the post-route SDF changed. The three records that bind the
+committed SPEF or SDF were therefore re-taken; nothing in the design, the P&R request or the spec
+changed, and **every timing figure below equals its predecessor's at every reported digit.**
+
+| File | Role |
+|---|---|
+| `slice.sta.routed.r6.report.json` | The 0.5 ns corner sweep (r5's successor) over the regenerated SPEF, klt 0.10.12 |
+| `slice.sta.target.r2.report.json` | The #436 target-clock record (r1's successor) over the regenerated SPEF, klt 0.10.12 |
+| `slice.two_clock.r2.record.json` | The #456 two-route record (r1's successor), both routes re-run at the pin |
+| `evidence/sdf-clock-mode.r1.json`, `evidence/sdf-clock-mode/` | The clock-mode comparison behind the SDF change, with its eight `klt sta` reports |
+| `../layout/pnr/sdf_clock_mode.py` | Writes that record from a run directory; `check` is the `check.sh` gate |
+
+    KLT=<pinned klt> python3 -I sta/regen_target.py --report slice.sta.target.r3.report.json   # a new measurement; needs openroad
+    python3 -I sta/regen_target.py --check                                                   # klt's own drift check against r2
+    python3 -I layout/pnr/sdf_clock_mode.py check
+
+- **`slice.sta.routed.r6.report.json`** (`klt sta slice.sta.routed.json`, ideal clock, 0.5 ns P&R
+  constraint, tt/ss/ff): setup slack +0.23909 / +0.09814 / +0.30241 ns, hold +0.05195 / +0.07528 /
+  +0.03478 ns, **0 / 0 violations** at every corner, Fmax 3832.79 / 2488.45 / 5061.0 MHz, power
+  0.6522 / 0.5131 / 0.8403 mW -- equal to r5. `spef_annotation.annotation_complete: true` (2,714 of
+  2,714 design nets, 0 partially unannotated driver pins, 15 floating clock-load drivers). The
+  per-corner Liberty deck hashes equal r5's, so `klt sta` times this DEF and these parasitics the
+  same at 0.10.12 as at 0.10.0; the record differs from r5 in its SPEF hash, its provenance (klt
+  0.10.12, KLayout module 0.30.14) and two additive `*_register_net` fields on each reported path.
+  The 0.5 ns constraint is still the P&R constraint, not the section 2 clock, and clock uncertainty
+  remains unapplied (klayout-tools#4240); the rate row stays open.
+- **`slice.sta.target.r2.report.json`** (`regen_target.py`, same request as #436): 521 / 676 / 520
+  setup violators at tt / ss / ff (520 of them `rx_clk` at every corner; 1 / 156 / 0 `clk`), worst setup
+  slack -0.36202 / -0.68361 / -0.21882 ns, hold 0 violators with +0.04707 / +0.06799 / +0.03057 ns
+  on `rx_clk`, TNS -128.347 / -273.41 / -70.0447 ns, Fmax 3621.09 / 2419.8 / 4774.36 MHz, power
+  3.9272 / 3.0883 / 5.0339 mW -- every violating row (slack, startpoint, endpoint), worst path and
+  per-stage delay equal to r1's. `regen_target.py` and `target_census.py` now default to r2;
+  `test_target_record.py` checks r2 against routed r6. r1 stays as history.
+- **`slice.two_clock.r2.record.json`** (the #456 record, both routes re-run at the pin; `two_clock.py`
+  defaults to r2 and r1 stays as history). The control reproduces the committed route (DEF, netlist and
+  SPEF hashes equal the committed files') and times identically to r1 and to target r2: 1 / 156 / 0 `clk`
+  and 520 `rx_clk` setup violators at tt / ss / ff, worst -0.36202 / -0.68361 / -0.21882 ns. Its
+  place-and-route in-flow figures moved with the propagated clock (setup 0.24328 -> 0.23863 ns), as the
+  committed report's did. The `two_clock` route is a different route from r1's -- same trees (17 `clk`
+  buffers two deep, 74 `BUFx3` for `rx_clk` three deep; 163 / 528 registers), wirelength 13375 -> 13371 um,
+  utilization 42.8702 -> 42.9181 %, in-flow setup -0.09141 -> -0.09262 ns (520 violators), hold 0.0467 ->
+  0.04249 ns, power 5.0969 -> 4.9548 mW -- and its target-clock timing moved with it:
+
+  | Route `two_clock`, r2 | Corner | Setup violators `clk` / `rx_clk` | Worst setup slack (ns) `clk` / `rx_clk` | Worst hold slack (ns) `clk` / `rx_clk` | TNS (ns) | Fmax (MHz) | Power (mW) |
+  |---|---|---|---|---|---|---|---|
+  | | tt | 0 / 520 | +0.02746 / -0.093 | +0.04691 / +0.04684 | -45.5405 | 4493.5 | 5.1067 |
+  | | ss | 156 / 520 | -0.08649 / -0.27193 | +0.07052 / +0.06761 | -135.297 | 2971.84 | 3.9942 |
+  | | ff | 0 / 504 | +0.08025 / -0.01166 | +0.03034 / +0.03109 | -3.44813 | 5891.01 | 6.5869 |
+
+  Worst forwarded-clock paths (arrival, logic stages of which buffers): tt `u_cdc/_4419_/QN ->
+  u_cdc/_4421_/D` (pointer), 0.2374 ns, 9 (3); ss the same path, 0.3628 ns, 9 (3); ff
+  `u_cdc/_4419_/QN -> u_cdc/_4515_/D` (`mem`), 0.1903 ns, 8 (2). Each has 6 gates. The SPEF annotates
+  2,910 of 2,910 design nets (r1: 2,907), 57 floating clock-load drivers. **The #456 conclusion stands: the
+  forwarded clock still fails setup at every corner when it is constrained, by less than the control, and
+  core-clock ss still fails.** Timing used ideal clocks, as r1 did.
+
+### Why the post-route SDF changed: propagated clocks, measured
+
+The SDF klt 0.10.12 writes for this stream differs from the 0.10.0 one in 6,823 of its 23,012
+`IOPATH` and `TIMINGCHECK` entries: 4,183 `IOPATH` entries (163 of them the `clk`-domain flops'
+`CLK -> QN` arcs, typ +8.46 to +9.07 ps; the other 4,020 by under 0.5 ps) and 2,640 `TIMINGCHECK`
+entries (every `SETUP`, `HOLD`, `REMOVAL` and `RECOVERY` of those flops, by up to 13.19 ps at typ).
+The cause is klayout-tools#10681 (first in v0.10.11): after `cts` builds a tree, klt declares the
+later sessions' clocks propagated (`set_propagated_clock`), and `write_sdf` runs in the
+`post_route_spef` session. 0.10.0 left that session's clocks ideal.
+
+That attribution is a measurement, not a reading of the changelog (`evidence/sdf-clock-mode.r1.json`).
+One engine (OpenROAD `26Q3-1510-g6cb3f2b704`), one DEF, one SPEF and one Liberty per corner were
+timed by `klt sta` 0.10.12 in def mode with `sdf: true`, twice per corner, differing only in
+`constraints.propagated_clock`:
+
+- **Ideal clock -> the 0.10.0 file.** The ideal-clock SDF at tt reproduces every one of the 23,012
+  `IOPATH` and `TIMINGCHECK` entries of the 0.10.0 SDF (`4d468af8...`), with the Liberty the P&R
+  session itself loaded (`tt_pnr`: `regen.py`'s staged merge).
+- **Propagated clock -> the 0.10.12 file.** The propagated-clock SDF at tt reproduces every entry of
+  the regenerated, committed `layout/slice_routed.sdf` (`7721bef8...`).
+- **The toggle moves only what the tree touches.** Of the 691 flops, the 163 on the routed `clk`
+  tree move; the 512 `DFFHQNx1` (`rx_clk` domain, no tree behind them in this DEF) are identical in
+  both modes at every corner, and so is every `WIDTH`. The 4,020 sub-0.5 ps `IOPATH` entries are the
+  cells those flops' outputs feed: their input slews move by fractions of a picosecond (the
+  `u_cdc/_4687_` QN slew below: 0.0698 -> 0.0699 ns).
+
+The mechanism, from OpenSTA's own path report on `u_cdc/_4687_` at tt (`report_checks -format
+full_clock_expanded`): with an ideal clock the CLK pin carries a **0.0000 ns** transition and a
+0.0856 ns clock-to-Q delay against a 0.0222 ns library setup time; propagated, the pin sees the
+routed tree (`clkbuf_0_clk` -> `clkbuf_4_14_0_clk`, two `BUFx3`): a 0.0310 ns late transition and
+0.0634 ns of insertion on the launching edge, a 0.0237 ns early transition and 0.0545 ns on the
+capturing one (0.0089 ns of clock reconvergence pessimism between them), a 0.0955 ns clock-to-Q
+delay and a 0.0174 ns setup time. So the clock-to-Q arcs lengthen, the
+CLK-referenced checks take the values the Liberty constraint tables give at the tree's transition
+(setup shorter, hold longer, here), and their min/typ/max members stop being equal: 2,854 of the
+6,652 `TIMINGCHECK` triplets had three equal members at 0.10.0 and 1,542 do at 0.10.12, because the
+early and late slews through the tree differ where the ideal clock gave one.
+
+Clock-to-Q and timing checks across corners, typ, median [min .. max] in ps, for the 179
+`DFFASRHQNx1` instances (163 on `clk`, 16 on `rx_clk`; the latter do not move), ideal -> propagated:
+
+| Corner | `CLK -> QN` rise | `CLK -> QN` fall | `SETUP` posedge | `SETUP` negedge | `HOLD` posedge | `HOLD` negedge | Max tree latency (ns) |
+|---|---|---|---|---|---|---|---|
+| tt | 47.85 -> 56.43 [46.26..95.80 -> 47.31..104.44] | 49.16 -> 58.72 | 20.61 -> 13.06 | 8.66 -> 0.89 | -5.11 -> -2.56 | 8.83 -> 16.13 | 0.0637 |
+| ss | 70.60 -> 84.62 [68.26..142.28 -> 69.76..156.36] | 75.83 -> 91.50 | 35.70 -> 21.34 | 13.12 -> -0.69 | -11.33 -> -5.34 | 14.25 -> 25.15 | 0.0952 |
+| ff | 34.46 -> 40.09 [33.28..69.87 -> 34.10..75.59] | 34.25 -> 40.59 | 14.94 -> 10.40 | 6.04 -> 1.38 | -6.47 -> -1.61 | 8.90 -> 13.22 | 0.0462 |
+
+The same runs as STA, at the 0.5 ns constraint (0 setup and 0 hold violations in every mode and
+corner):
+
+| Corner | Worst setup slack, ideal -> propagated (ns) | Worst hold slack (ns) | Fmax (MHz) | Power (mW) |
+|---|---|---|---|---|
+| tt | +0.23909 -> +0.23390 | +0.05195 -> +0.05005 | 3832.79 -> 3758.0 | 0.6522 -> 0.635 |
+| ss | +0.09814 -> +0.09618 | +0.07528 -> +0.07324 | 2488.45 -> 2476.32 | 0.5131 -> 0.4998 |
+| ff | +0.30241 -> +0.30194 | +0.03478 -> +0.03447 | 5061.0 -> 5049.09 | 0.8403 -> 0.8228 |
+
+What this does and does not settle:
+
+- **The committed SDF is accepted as the pin's output.** Every value in it is reproduced by the
+  engine from the committed inputs, and the difference from the 0.10.0 file is fully accounted for
+  by the clock mode. The propagated-clock SDF is the more faithful simulator input of the two: it
+  carries the tree's insertion delay and slews, which the ideal one zeroes.
+- **The committed STA records are unchanged in substance.** `klt sta` declares ideal clocks in both
+  its records and the comparison above (`clock_mode: ideal`), as it did at 0.10.0, so routed r6 and
+  target r2 equal r5 and r1. Propagated clocks would move the 0.5 ns sweep's worst setup slack by
+  -5.2 / -2.0 / -0.5 ps and hold by -1.9 / -2.0 / -0.3 ps at tt / ss / ff, without creating a
+  violation. The P&R report's own in-flow figures did move, because its `route`, corner-sweep and
+  `spef_sta` sessions now time propagated clocks: setup 0.24328 -> 0.23863 ns, hold 0.05125 ->
+  0.04949 ns, Fmax 3895.33 -> 3826.02 MHz, power 0.645 -> 0.6279 mW, clock skew 0.00948 -> 0.00597 ns
+  (`layout/README.md`). None of these closes or opens the rate row: 0.5 ns is not the section 2
+  clock and the target-clock record still fails.
+- **Not measured here:** a propagated-clock timing of the 0.25 ns target record, and what the
+  `min` and `max` members of a single-corner `IOPATH` triplet mean to OpenSTA's writer (the 0.10.0
+  and 0.10.12 files carry the same small early/late spread on them; klayout-tools#11545 asks the
+  tool for that statement).
