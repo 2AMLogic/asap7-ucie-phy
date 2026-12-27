@@ -2,6 +2,32 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-27
+
+- **PR #48**: fix: load pinned lambdapdk module directly in PnR regen script
+- **Issue #47** (closed): Remove duplicate Liberty merge in layout/pnr/regen.py; it still calls names db763e1 moved
+- **PR #46**: chore: ignore negative-control functional-verification reports
+- **Issue #38** (closed): Gitignore verification/*.negative-control.report.json written by functional_verification.sh
+- **PR #44**: refactor: share lambdapdk pin, fetch and Liberty merge between synth and STA regen
+- **Issue #40** (closed): Consolidate duplicated lambdapdk fetch and Liberty merge in the two regen scripts
+- **PR #43**: feat: add committed place-and-route flow and routed GDS for the synthesized slice
+- **Issue #33** (closed): T1 item 2a: P&R flow and routed GDS of the slice datapath
+- **PR #42**: docs: analyse pre-route setup failure and propose CDC FIFO read-enable decision
+- **Issue #39** (closed): Diagnose pre-route setup violations in the CDC FIFO (negative slack at tt/ss/ff) and propose a closure path
+- **PR #41**: docs(manifest): record analog half of item 5 as a declared gap
+- **PR #37**: feat(evidence): record pre-route STA and functional-verification reports for item 5 digital
+- **Issue #21** (closed): T1 item 5 (corner verification): klt sta at RVT TT/SS/FF plus a klt functional-verification report for the lane datapath
+- **PR #36**: feat: add generator and GDS for drawn TX/RX cell footprints
+- **Issue #34** (closed): T1 item 2b: drawn TX/RX cell GDS generator within the lane-cell budget
+- **PR #31**: docs: add item-10 hygiene inventory, attestation envelope and README reproduce section
+- **Issue #26** (closed): T1 item 10 (repo hygiene): hygiene inventory and klt signoff --attest 10 envelope
+- **PR #30**: feat(signoff): attest T1 item 9 testbenches and gate drift in CI
+- **Issue #25** (closed): T1 item 9 (testbenches shipped): testbench inventory and klt signoff --attest 9 envelope
+- **PR #29**: feat(design): attest T1 item 1 with synthesized slice netlist and drawn-cell SPICE
+- **Issue #17** (closed): T1 item 1 (design sources): synthesized ASAP7 gate-level netlist for rtl/slice.v plus TX-driver/RX-front-end schematic netlists
+- **PR #28**: docs(spec): record that no ratified spec row is statistical (T1 item 6)
+- **Issue #22** (closed): T1 item 6 (Monte Carlo): record that no ratified spec row is statistical
+
 ### 2026-10-23
 
 - **PR #15**: feat(rtl): add lane serializer/deserializer slice with cocotb loopback testbench
