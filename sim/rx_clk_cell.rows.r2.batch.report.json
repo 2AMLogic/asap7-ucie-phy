@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 3,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "rx_clk_cell.rows.tt.sim.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-e7eff0f4c015",
+      "job_ids": [
+        "klt-sim-e7eff0f4c015"
+      ],
+      "report": "sim/rx_clk_cell.rows.r2.tt.batch.report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-e7eff0f4c015",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "rx_clk_cell.rows.ss.sim.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1b3825d12d7c",
+      "job_ids": [
+        "klt-sim-1b3825d12d7c"
+      ],
+      "report": "sim/rx_clk_cell.rows.r2.ss.batch.report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1b3825d12d7c",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "rx_clk_cell.rows.ff.sim.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-329a17a0e8ef",
+      "job_ids": [
+        "klt-sim-329a17a0e8ef"
+      ],
+      "report": "sim/rx_clk_cell.rows.r2.ff.batch.report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-329a17a0e8ef",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

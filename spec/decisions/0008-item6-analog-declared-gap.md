@@ -2,6 +2,8 @@
 
 Status: accepted. Date: 2026-10-28. Issue: #71. Refines: decision 0006 (digital partition only).
 
+> Superseded, 2026-12-06 (decision 0013, #306): the ratified decision this record anticipates below has landed, with nine analog performance rows for the drawn cells (a1-a5, a7-a10), so the route-B declaration retires. The statistical row `a6-rx-sampler-offset-sigma` is proposed, not ratified (split ruling of 2026-12-25), and no Monte Carlo evidence exists: the analog partition's item 6 still grades `unmet / no_evidence` (`manifests/item6-analog-gap.json`).
+
 ## Context
 
 Decision 0006 records that no ratified spec row is statistical, and the manifest cited it under

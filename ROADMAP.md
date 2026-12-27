@@ -53,9 +53,9 @@ and structural power delivery on both partitions (#27) brought it to 14. Seven r
   with the specified clock uncertainty (spec §§2, 5–7). [Routed r5 report](sta/slice.sta.routed.r5.report.json)
 - **Analog rows (items 5, 6, 7 analog).** All four drawn cells have logic-level BSIM-CMG runs at
   TT/SS/FF (decision 0010; `sim/*.batch.report.json`), which carry no delay or rate claim. The rows a
-  corner matrix would be graded against are decision 0013 (a1-a10), still `proposed` on `main`. The
-  operator ruled on 2026-12-06 to ratify it (#306, option a); the ratification PR #404 is open,
-  conflicting with `main`, and awaits the approvals described below.
+  corner matrix would be graded against are decision 0013: a1-a5 and a7-a10 ratified, a6 proposed
+  until its Monte Carlo run (operator ruling of 2026-12-25 on #404). #404 carries that split and
+  takes effect when it merges.
 - **Post-layout (item 7, digital).** The 16-lane loopback reaches Icarus with the 1 ns routed SDF
   through the per-instance timing wrappers of #417, and all 13,675 non-zero cell delays reach the
   simulator ([`verification/README.md`](verification/README.md)). Four zero-delay interconnects on
@@ -86,16 +86,9 @@ not approved work. Everything else is held on an operator decision or a missing 
    persist at the new pin before attributing them. Proposal #438 (retiring a record-gate exception)
    is timed to land with or after this pin bump.
    [Wheel check](https://github.com/2AMLogic/asap7-ucie-phy/issues/417#issuecomment-7918440284)
-2. **Land the decision 0013 ratification (#404, part of #306).** On `9ab8d4e`, the EE key
-   requested changes and the market key recorded `adequate-for-catalog`. Rebase onto the current
-   verdict (14 met), implement the operator’s disposition of a6 (open question 2), resolve the
-   applicable EE findings, and re-attest the item-10 envelope. The EE review calls for rechecking
-   the a6 mismatch request and the grader’s handling of `6.digital` at klt 0.10.0, and for
-   accounting for skew and duty error in the clock budgets. Before landing, obtain EE-key approval
-   and, where required, market-key approval on the resulting head, as the December 6 ruling requires.
-   [Operator ruling](https://github.com/2AMLogic/asap7-ucie-phy/issues/306#issuecomment-7473365183)
-   · [EE review](https://github.com/2AMLogic/asap7-ucie-phy/pull/404#issuecomment-7491320967)
-   · [Market review](https://github.com/2AMLogic/asap7-ucie-phy/pull/404#issuecomment-7491321822)
+2. **Land the decision 0013 ratification (#404, part of #306).** a1-a5 and a7-a10 go forward; a6
+   stays proposed. Both reviews repeat on the new head, and the operator's approval of that head is
+   required before it merges.
 3. **Keep README status in line with the verdict (proposal #437).** The "Reproduce" comment on the
    SDF harness still says the run omits 8,045 non-zero conditional delays, which the wrappers of
    #417 resolved ([`verification/README.md`](verification/README.md)). Proposal #437 covers that
@@ -110,9 +103,9 @@ Unblocked by a named item above or by a tool release.
 
 - **Analog evidence campaigns (#306), after #404 merges.** Item 5 analog: cite the a1-a5 and a7-a10
   runs at the ratified tuples and measure the fallback-rate clock rows. Item 7 analog: the four-cell
-  `klt pex` campaign at the same tuples. The a6 Monte Carlo campaign for item 6 analog depends on
-  the a6 ruling and tool support for the assumed mismatch model. The recorded ASAP7 mismatch
-  refusal is from klt 0.9.2. The 0.10.0 recheck belongs to #404. [Probe record](sim/README.md)
+  `klt pex` campaign at the same tuples. Item 6 analog: the a6 Monte Carlo run, which needs tool
+  support for the assumed mismatch model (the recorded ASAP7 refusal is from klt 0.9.2 and has not
+  been re-probed at 0.10.0); a6 is proposed for ratification after it. [Probe record](sim/README.md)
 - **Claim DRC (#19).** Needs a routing fix for the remaining `V1.M1.EN.1` enclosure and `M1.S.*`
   spacing violations, then a regenerated column. Proposal #435 (awaiting promotion) would first
   measure the released V1 landing repair
@@ -150,9 +143,9 @@ Direction, each with the question to answer first.
   upstream blockers are closed (klayout-tools#9122 closed by documentation) and that, on
   2026-12-13, no open repair tracker existed for the V1 landing-pad and M1 tip-spacing residue.
   Proposal #435 would measure the released V1 landing repair on the routed slice. No tracker owns
-  the repair of whatever residue that leaves. Open question 3.
-- **#306 / #404 (items 5, 6, 7 analog): review on the ratification head.** The operator owns
-  the disposition of a6. The review and approval steps for #404 are listed under “Now.”
+  the repair of whatever residue that leaves. Open question 2.
+- **#306 / #404 (items 5, 6, 7 analog): review and operator approval on the split head.** The
+  steps for #404 are listed under “Now.”
 - **#134 (two cocotb runners): an operator decision.** The operator chose to keep both runners and
   fix the pin drift; a narrower follow-up question about refreshing item 9 evidence awaits
   confirmation in an attended session.
@@ -175,10 +168,7 @@ Direction, each with the question to answer first.
    measure routed timing at 0.25 ns across both clock domains, and further RTL work can be decided
    from its results. Which issue should own timing closure for `5.digital` after that measurement:
    #436 itself, or a new one opened from its results?
-2. The EE-key review of #404 requested changes on row a6 (its limit against the record's own
-   mismatch model, and ratification without Monte Carlo evidence). Does the 2026-12-06 ruling stand
-   for a6 as proposed, is a6 amended, or is a6 held out of the status flip?
-3. #19's remaining 6,496 column violations are router output (`V1.M1.EN.1`, `M1.S.*`). Proposal
+2. #19's remaining 6,496 column violations are router output (`V1.M1.EN.1`, `M1.S.*`). Proposal
    #435 would measure the released V1 landing repair on the routed slice, and #19 keeps the final
    column evidence. For the residue that measurement leaves, is the repair a new klayout-tools
    issue for the router, an in-repo routing or post-processing change, or something else?

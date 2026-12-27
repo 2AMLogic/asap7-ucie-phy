@@ -77,7 +77,10 @@ The ratified target specification is [`spec/ucie-phy.md`](spec/ucie-phy.md): eve
 parameter as target, fallback and stretch, each with its rationale and the kind of
 tool run that settles it. Decisions are in [`spec/decisions/`](spec/decisions/) and the
 ASAP7 bring-up under `klt` is in [`spec/asap7-bringup.md`](spec/asap7-bringup.md).
-All figures are layout, DRC, LVS or timing-closure targets, not link-performance claims.
+All figures are layout, DRC, LVS, timing-closure or cell-level circuit-simulation targets, not
+link-performance claims. The cell-level analog rows for the four drawn cells (a1-a5 and a7-a10) are
+[decision 0013](spec/decisions/0013-analog-spec-rows.md): simulated targets against the predictive
+model, never silicon. Its sampler-offset row a6 is proposed, not ratified.
 
 Headline rows, all layout, DRC, LVS or timing-closure targets (the full table, with rationale and
 evidence type per row, is in [`spec/ucie-phy.md`](spec/ucie-phy.md)):
@@ -126,12 +129,17 @@ with the `klayout-tools` version pinned in `.github/klt-version`.
 The evidence cited from that table: item 8's characterization evidence
 ([`manifests/evidence/item8.json`](manifests/evidence/item8.json), attested through
 [`manifests/attest/item8.json`](manifests/attest/item8.json) and readable as the
-[characterization report](verification/characterization-report.md)); item 6's declared analog
-gap ([decision 0008](spec/decisions/0008-item6-analog-declared-gap.md)); item 5's pre-route
+[characterization report](verification/characterization-report.md)); item 5's pre-route
 `klt sta` reports ([`sta/`](sta/README.md), with the r5 timing report at
 [`sta/slice.sta.r5.report.json`](sta/slice.sta.r5.report.json)); and item 10 (repo hygiene)
 cited from the
 [`manifests/t1-item10.envelope.json`](manifests/t1-item10.envelope.json) attested below.
+
+Item 6's digital partition grades `not_applicable`: no ratified spec row is statistical
+([decision 0006](spec/decisions/0006-no-statistical-spec-rows.md)). The analog partitions of items
+5, 6 and 7 stay `unmet / no_evidence` until their evidence campaigns (#306) are cited; the one
+statistical row, a6, remains proposed until its Monte Carlo run
+([decision 0013](spec/decisions/0013-analog-spec-rows.md)).
 
 The item-10 attestation additionally needs the `klayout` Python module, which
 has its own pin file: `.github/klayout-version`. CI installs that version, and

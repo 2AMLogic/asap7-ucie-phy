@@ -1,6 +1,6 @@
 {
   "status": "ratified",
-  "source": "spec/ucie-phy.md at commit 2b9030f; sections 1-7, one id per table row, section 5 bullet and section 6 corner",
+  "source": "spec/ucie-phy.md and spec/decisions/0013-analog-spec-rows.md at commit c54dd80 (the last commit to touch either file); sections 1-7, one id per table row, section 5 bullet and section 6 corner, plus the nine ratified cell-level analog rows of decision 0013 (a1-a5, a7-a10, #306); a6 is proposed and not listed",
   "rows": [
     {
       "id": "s1-data-lanes"
@@ -79,6 +79,33 @@
     },
     {
       "id": "s7-bump-map"
+    },
+    {
+      "id": "a1-tx-pad-levels"
+    },
+    {
+      "id": "a2-tx-pad-transition"
+    },
+    {
+      "id": "a3-tx-mux-to-pad-delay"
+    },
+    {
+      "id": "a4-rx-sampler-levels"
+    },
+    {
+      "id": "a5-rx-input-threshold"
+    },
+    {
+      "id": "a7-txclk-duty"
+    },
+    {
+      "id": "a8-txclk-delay"
+    },
+    {
+      "id": "a9-rxclk-duty"
+    },
+    {
+      "id": "a10-rxclk-delay"
     }
   ]
 }
