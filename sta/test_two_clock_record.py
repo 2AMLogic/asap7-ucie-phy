@@ -2,7 +2,7 @@
 """Self-test of the two-route record and of the refusals that guard it (issue #456; stdlib only;
 run as `python3 -I sta/test_two_clock_record.py`).
 
-Checks sta/slice.two_clock.record.json: both entries pass sta/two_clock.py's check, the control
+Checks sta/slice.two_clock.r2.record.json: both entries pass sta/two_clock.py's check, the control
 reproduces the committed route and the committed target-clock record's per-domain census, the
 counts agree with the listed rows, the figures sta/README.md quotes hold, and a treatment entry
 whose place-and-route request or constraint script lacks `rx_clk` is refused. Also checks that
@@ -22,9 +22,9 @@ CITED = {
     "control": {"tt": (1, 520, -0.02616, -0.36202, 0.04728, 0.04707),
                 "ss": (156, 520, -0.16326, -0.68361, 0.07109, 0.06799),
                 "ff": (0, 520, 0.04055, -0.21882, 0.03057, 0.03125)},
-    "two_clock": {"tt": (0, 520, 0.0275, -0.09511, 0.04691, 0.04684),
-                  "ss": (156, 520, -0.08643, -0.27176, 0.07052, 0.06761),
-                  "ff": (0, 504, 0.08028, -0.01172, 0.03034, 0.03109)},
+    "two_clock": {"tt": (0, 520, 0.02746, -0.093, 0.04691, 0.04684),
+                  "ss": (156, 520, -0.08649, -0.27193, 0.07052, 0.06761),
+                  "ff": (0, 504, 0.08025, -0.01166, 0.03034, 0.03109)},
 }
 
 fails = []
@@ -46,7 +46,7 @@ two_clock = load("two_clock")
 census = load("target_census")
 
 record = json.loads(two_clock.RECORD.read_text())
-target = json.loads((HERE / "slice.sta.target.report.json").read_text())
+target = json.loads((HERE / "slice.sta.target.r2.report.json").read_text())
 pnr_report = json.loads((REPO / "layout" / "pnr" / "slice.pnr.report.json").read_text())
 committed_request = json.loads((REPO / "layout" / "pnr" / "slice.pnr.json").read_text())
 timing_request = json.loads(two_clock.TARGET_REQUEST.read_text())
@@ -108,8 +108,8 @@ expect("rx_clk tree", [(e["timing"]["clock_trees"]["rx_clk"]["buffers"],
 expect("two_clock worst rx_clk paths",
        [(w["startpoint"], w["endpoint"], w["logic_stages"], w["buffer_stages"])
         for w in (c["worst_setup_path"] for c in treatment["timing"]["corners"])],
-       [("u_cdc/_4421_/QN", "u_cdc/_4393_/D", 8, 2), ("u_cdc/_4419_/QN", "u_cdc/_4421_/D", 9, 3),
-        ("u_cdc/_4419_/QN", "u_cdc/_4520_/D", 8, 2)])
+       [("u_cdc/_4419_/QN", "u_cdc/_4421_/D", 9, 3), ("u_cdc/_4419_/QN", "u_cdc/_4421_/D", 9, 3),
+        ("u_cdc/_4419_/QN", "u_cdc/_4515_/D", 8, 2)])
 
 # Negative controls: each mutation of a real entry must be refused.
 ONE_CLOCK = control["place_and_route"]

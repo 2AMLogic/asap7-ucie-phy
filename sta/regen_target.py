@@ -12,7 +12,7 @@ directory. Nothing from it is written into the repo.
 
 The 0.5 ns P&R sweep (slice.sta.routed.json and its reports) is not touched: it stays the comparison.
 
-    regen_target.py --report slice.sta.target.r2.report.json
+    regen_target.py --report slice.sta.target.r3.report.json
                                write a new record beside the committed one; refuse an existing path
     regen_target.py --check [--report ...]
                                `klt sta --check`, cheap mode: re-hash the request's DEF and the staged
@@ -43,8 +43,8 @@ def _load_regen():
 
 
 REQUEST = HERE / "slice.sta.target.json"
-REPORT = HERE / "slice.sta.target.report.json"
-KLT_REINSTALL_SPEC = "klayout-tools==0.10.0"
+REPORT = HERE / "slice.sta.target.r2.report.json"
+KLT_REINSTALL_SPEC = "klayout-tools==0.10.12"
 
 
 def main():

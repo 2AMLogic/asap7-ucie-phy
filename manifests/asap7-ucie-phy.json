@@ -28,7 +28,7 @@
     },
     "7.digital": {
       "file": "verification/functional-verification-sdf.report.json",
-      "content_hash": "sha256:576f1cbce78b767f7b761a36667c3a091eb1d479e5f17aef6a6bb9ca2176dc66"
+      "content_hash": "sha256:1f2c1871cc2418bbdd67cf7be6b3762d340568c96ed90c613f6b2a4720d15d2e"
     },
     "10": {
       "file": "manifests/t1-item10.envelope.json",
@@ -40,7 +40,7 @@
     },
     "8": {
       "file": "manifests/evidence/item8.json",
-      "content_hash": "sha256:59e93d2e29a77aa06677a0fdd8ee69f7b57f82b13d77a764fcafb450512ac520"
+      "content_hash": "sha256:80b6618e78a6c964d78205db77ce2f9a590cc457ea08a42d7c9cf1ffab225c23"
     },
     "5.digital": [
       {

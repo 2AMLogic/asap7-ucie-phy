@@ -100,7 +100,7 @@ committed as layout (item 2 "Layout", `met` on both partitions).** No rung
 beyond that is claimed: "lane RTL verified" rests on item 5, `unmet` on both
 partitions (`no_evidence` analog, `check_failed` digital); the two DRC/LVS-clean rungs rest on item 3, `unmet` / `no_evidence` on both
 partitions, and item 4, `met` on both the analog and digital partitions;
-and "post-route STA closed" rests on item 5's timing half, not item 7: the committed post-route sweep ([`sta/slice.sta.routed.r5.report.json`](sta/slice.sta.routed.r5.report.json)) has 0 setup and 0 hold violations at tt/ss/ff, but at the P&R's 0.5 ns constraint and not the 0.25 ns target clock, so target-rate closure is outstanding ([`sta/README.md`](sta/README.md)). Item 7, post-layout verification, is a separate record from STA: on the digital partition it is the SDF-annotated functional loopback, `met` at klt 0.10.12; on the analog partition it is `unmet` / `no_evidence` ([`verification/README.md`](verification/README.md)). There is no silicon rung.
+and "post-route STA closed" rests on item 5's timing half, not item 7: the committed post-route sweep ([`sta/slice.sta.routed.r6.report.json`](sta/slice.sta.routed.r6.report.json)) has 0 setup and 0 hold violations at tt/ss/ff, but at the P&R's 0.5 ns constraint and not the 0.25 ns target clock, so target-rate closure is outstanding ([`sta/README.md`](sta/README.md)). Item 7, post-layout verification, is a separate record from STA: on the digital partition it is the SDF-annotated functional loopback, `met` at klt 0.10.12; on the analog partition it is `unmet` / `no_evidence` ([`verification/README.md`](verification/README.md)). There is no silicon rung.
 
 ## On UCIe, and what may be said
 

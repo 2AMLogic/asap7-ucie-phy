@@ -132,15 +132,16 @@ ASAP7 is predictive and nothing here is fabricated.**
   second or so. It hashes `tie_constants(<netlist>)` and compares it with `slice.pnr.report.json`
   `provenance.input.content_hash`: exit 0 on a match, 3 if the netlist changed since the stream was routed (both
   hashes printed, remedy `python3 -I layout/pnr/regen.py`), 2 on missing or unparseable input. Self-test: `python3 -I layout/pnr/test_check_input.py`.
-- Result (report `slice.pnr.report.json`, OpenROAD 26Q3-1510, regenerated from the netlist re-synthesized in
-  `6f8f329`): stage reached `route`, `route_drc_violation_count` 0 (detailed route converged in 4 iterations,
-  1237 / 114 / 118 / 0 violations; the previous stream's run took 5), `antenna_violation_count` 0, 322 tapcells
-  and 322 endcaps, power delivery **`partial`**: the `M5`/`M6` straps were
-  dropped (#64) because their via stacks fail the deck and no request field moves them
-  (2AMLogic/klayout-tools#4494), so only the `M1`/`M2` followpin rails remain; restoring a grid is #66.
+- Result (report `slice.pnr.report.json`, klt 0.10.12, OpenROAD 26Q3-1510, regenerated from the netlist re-synthesized in
+  `6f8f329`): stage reached `route`, `route_drc_violation_count` 0 (detailed route converged in 7 iterations at 0.10.12,
+  1286 / 166 / 170 / 3 / 1 / 1 / 0 violations, to the DEF the 0.10.0 run reached in 4, 1237 / 114 / 118 / 0 -- byte-identical,
+  #467), `antenna_violation_count` 0, 316 tapcells
+  and 316 endcaps, power delivery **`complete`** since #66 (the `M5`/`M6` straps the earlier `partial` verdict had
+  dropped are in the request; `power.placed.status: complete`).
   Footprint 23.835 um x 45.670 um (`klt stats` bbox), 1088.5 um^2 (report `die_area_um2`), against the 45 um x 90 um / 4050 um^2 lane-cell budget (spec section 4): about
-  2961 um^2 is left for the drawn TX/RX cells. The stream is 5,462,696 bytes, sha256
-  `27dbfd1ddbb7478e8eebf65a61110f5996e3c826d603a37e615ec61e27c795f6`; `regen.py --check` reproduces it
+  2961 um^2 is left for the drawn TX/RX cells. The stream is 6,089,122 bytes, sha256
+  `d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7` (the decision-0016 stream, unchanged by
+  #417 and #467; the `27dbfd1d...` figure quoted here before was record r8's, #149); `regen.py --check` reproduces it
   byte-for-byte. Cell census (method in `spec/asap7-bringup.md`, #20): 2594 logic cells in the layout against
   2743 in `design/netlist/slice_asap7.v`, summed absolute per-cell difference **221** (previous stream: 2211),
   the residue being clock-tree and repair buffer sizing that place-and-route adds. The earlier stream's hash
@@ -262,6 +263,34 @@ reproduce byte for byte, and the post-route SPEF but for its `*VERSION` header l
 SDF klt 0.10.12 writes differs from the committed one
 ([klayout-tools#11545](https://github.com/2AMLogic/klayout-tools/issues/11545)), so `regen.py --check` exits 3 at this pin: 4,183 `IOPATH` lines
 differ (96% of them by under 1 ps at typ, the largest by about 9 ps) and every `TIMINGCHECK` line differs (min, typ and
-max are now distinct where 0.10.0 wrote them equal), from the same netlist, DEF and parasitics. The committed
-`slice_routed.sdf` and `slice_routed.spef` therefore stay the 0.10.0 artifacts that the routed STA records and the item 7
-loopback were taken on; regenerating them at the pin is #467.
+max are now distinct where 0.10.0 wrote them equal), from the same netlist, DEF and parasitics. At r17 the committed
+`slice_routed.sdf` and `slice_routed.spef` therefore stayed the 0.10.0 artifacts that the routed STA records and the item 7
+loopback were taken on; record r18 regenerates them at the pin.
+
+**Record r18 (issue #467, klt 0.10.12).** `layout/pnr/regen.py` was re-run at the pin and the routed artifacts were
+regenerated together: `slice_routed.sdf`, `slice_routed.spef` and `slice.pnr.report.json`. The routed DEF (`f9e5ad11...`),
+post-route netlist (`b8be98b7...`) and merged GDS (`d6e2ca5b...`) are byte-identical to r17's; the SPEF differs only in its
+`*VERSION` header (`97fe8374...` -> `ed0d5570...`); the SDF is `7721bef8...` (was `4d468af8...`). Before the regeneration
+`regen.py --check` exited 3 at the pin (the first drift it reported: the SPEF); after it a fresh check exits 0, so the five
+artifacts reproduce byte for byte at klt 0.10.12 (the SDF with its `(DATE ...)` line normalized). The initial check, the
+regeneration and the confirming check were three independent runs (klt 0.10.12, OpenROAD `26Q3-1510-g6cb3f2b704`,
+KLayout 0.30.12), and the #456 control route re-run at the pin a fourth: every one produced the same DEF, netlist and GDS.
+The route stage converged in 7 iterations where the 0.10.0 run took 4, to the same DEF. No layout stream changed, so
+r17 stands as the item-2 record and the DRC and LVS records that bind `slice_routed.gds` stand.
+
+The SDF change is the propagated clock (klayout-tools#10681, first in v0.10.11): after `cts`, klt declares the `route`,
+corner-sweep and `post_route_spef` sessions' clocks propagated, and `write_sdf` runs in the last. Measured with one
+engine, DEF, SPEF and Liberty per corner ([`sta/README.md`](../sta/README.md), #467;
+[`evidence/sdf-clock-mode.r1.json`](../evidence/sdf-clock-mode.r1.json)): the ideal-clock SDF reproduces all 23,012
+entries of the 0.10.0 file and the propagated-clock SDF all 23,012 of this one; the 163 `CLK -> QN` arcs of the
+`clk`-domain flops move by +8.46 to +9.07 ps at typ, 4,020 `IOPATH` entries downstream of them by under 0.5 ps, and the
+2,640 `SETUP` / `HOLD` / `REMOVAL` / `RECOVERY` entries of those flops by up to 13.19 ps; the 512 `rx_clk`-domain flops
+and every `WIDTH` are unchanged. The P&R report's in-flow timing moved with the clock mode -- setup 0.24328 -> 0.23863 ns,
+hold 0.05125 -> 0.04949 ns, Fmax 3895.33 -> 3826.02 MHz, power 0.645 -> 0.6279 mW, clock skew 0.00948 -> 0.00597 ns, and
+its `spef_sta` block 0.23909 -> 0.2339 ns (`clock_mode: propagated` is now recorded at report, stage and `spef_sta`
+level) -- while the standalone `klt sta` records over the same DEF and SPEF, which declare ideal clocks, are unchanged
+(`sta/README.md`). The report also carries 0.10.12's additive fields (`timing_coverage.unclocked_registers` 528 with
+its warning, the `power.straps[]` echo, `clock_mode` per stage) and records KLayout 0.30.14, the module the pinned wheel
+resolves (0.30.12 at r17). The result bullet above also drops three figures that had outlived their stream: the tapcell
+and endcap counts were 316 / 316, power delivery `complete` (#66) and the stream `d6e2ca5b...` (#20) already in the
+r17 report.

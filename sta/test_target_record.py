@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Self-test of the post-route target-clock STA record (stdlib only; run as `python3 -I sta/test_target_record.py`).
 
-Checks sta/slice.sta.target.report.json against what it claims: the request it was run from, the
+Checks sta/slice.sta.target.r2.report.json against what it claims: the request it was run from, the
 committed DEF and SPEF it times (by content hash; no klt, OpenROAD or PDK), the Liberty of the
-0.5 ns comparison record r5, its own agreement (violating-endpoint lists against the counts, worst
+0.5 ns comparison record r6, its own agreement (violating-endpoint lists against the counts, worst
 paths against the aggregate slack, untruncated lists), the register census sta/target_census.py
 derives from the routed netlist, and the figures sta/README.md quotes from it."""
 import hashlib
@@ -16,8 +16,8 @@ from collections import Counter
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 REQUEST = HERE / "slice.sta.target.json"
-RECORD = HERE / "slice.sta.target.report.json"
-COMPARISON = HERE / "slice.sta.routed.r5.report.json"
+RECORD = HERE / "slice.sta.target.r2.report.json"
+COMPARISON = HERE / "slice.sta.routed.r6.report.json"
 #: Per corner, what sta/README.md quotes from the record: setup and hold violation counts, the
 #: worst setup and hold slack (ns), the setup violators by group, and the worst clk setup slack.
 CITED = {
