@@ -257,8 +257,10 @@ klt 0.10.12 and KLayout 0.30.12), and `attest/item2.r17.json` is its companion i
 hashes are r16's). A set attestation carries no regeneration claim, so r16's `assemble_column.py` claim is not
 repeated; `assemble_column.py --check` still exits 0 and remains the column's reproduction gate. r16 is kept as
 history. `layout/pnr/regen.py` completes at 0.10.12, `post_route_spef` included: the routed GDS, DEF and post-route netlist
-reproduce byte for byte, and the post-route SPEF but for its `*VERSION` header line (`0.10.0` → `0.10.12`). The post-route
-SDF klt 0.10.12 writes differs from the committed one, so `regen.py --check` exits 3 at this pin: 4,183 `IOPATH` lines
+reproduce byte for byte, and the post-route SPEF but for its `*VERSION` header line (`0.10.0` → `0.10.12`;
+[klayout-tools#11544](https://github.com/2AMLogic/klayout-tools/issues/11544)). The post-route
+SDF klt 0.10.12 writes differs from the committed one
+([klayout-tools#11545](https://github.com/2AMLogic/klayout-tools/issues/11545)), so `regen.py --check` exits 3 at this pin: 4,183 `IOPATH` lines
 differ (96% of them by under 1 ps at typ, the largest by about 9 ps) and every `TIMINGCHECK` line differs (min, typ and
 max are now distinct where 0.10.0 wrote them equal), from the same netlist, DEF and parasitics. The committed
 `slice_routed.sdf` and `slice_routed.spef` therefore stay the 0.10.0 artifacts that the routed STA records and the item 7
