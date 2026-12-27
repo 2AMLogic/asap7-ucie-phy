@@ -30,24 +30,56 @@ Lint and synthesis checks from the issue:
 
 ### Post-route 16-lane loopback (T1 item 7, digital)
 
-On 2026-12-15, klt 0.10.0 and Icarus 13.0 ran the loopback on the routed netlist and
-1 ns SDF at `8c46617` with the pinned lambdapdk v0.2.17 cell models, through the timing
-wrappers described below. The SDF and model time units agree. Icarus reported
-`Could not find intermodpath!` four times, and klt exited 1 with an annotation
-refusal. The simulator log also records the same failures in all three loopback
-scenarios as before the wrappers: `tx_ready is not the registered link_ready`, every
-received word one behind. Digital item 7 remains `unmet` / `no_evidence`.
+**Result (2026-12-27).** At klt 0.10.12, Icarus 13.0 and cocotb 2.1.0 the routed 16-lane netlist
+with the 1 ns routed SDF and the pinned lambdapdk v0.2.17 cell models passes all three loopback
+scenarios, `loopback_rx_faster`, `loopback_rx_slower` and `loopback_rx_close` (866, 807 and 798
+words checked; 13,870 ns of simulated time each), with the SDF annotated
+(`environment.sdf.annotated: true`). The report is the evidence cited under `7.digital`.
 [Harness output](functional-verification-sdf.report.json)
 
-Lines 1678–1681 of `klt_sdf_safe.sdf` are zero-delay connections from
-`u_cdc\/_2369_.Y` to four loads on bit 3 of the internal `u_cdc/rbin` bus.
-With `(DIVIDER .)`, the SDF escapes the slash in each flat instance name.
-The internal-bus filter looks up that spelling in a pin map whose keys contain literal
-slashes. It drops 64 other entries and misses these four. The interconnect lookup
-fix merged upstream on 2026-12-13. This repository is waiting for a klt release
-containing the fix before updating its `0.10.0` pin.
-[Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/9888) ·
-[Merged fix](https://github.com/2AMLogic/klayout-tools/pull/9890).
+The run's input is the committed `layout/slice_routed.sdf`, the klt 0.10.0 OpenSTA output that the
+routed STA records were taken on. At 0.10.12 `layout/pnr/regen.py` reproduces the routed netlist, DEF
+and GDS byte for byte but writes a different SDF ([`layout/README.md`](../layout/README.md), #467), so
+the committed file stays. As a cross-check, the same harness steps on the netlist and SDF regenerated
+at 0.10.12 (in scratch; not committed) also pass 3 of 3 with the same annotation picture and the same
+account.
+
+Two independent faults kept this run failing at klt 0.10.0, one in the tool and one in this
+bench; the earlier records below describe that state.
+
+**Interconnect lookup (tool; klayout-tools#9888, fixed by
+[#9890](https://github.com/2AMLogic/klayout-tools/pull/9890)).** Lines 1678–1681 of
+`layout/slice_routed.sdf` are zero-delay connections from `u_cdc\/_2369_.Y` to four loads
+on bit 3 of the internal `u_cdc/rbin` bus. With `(DIVIDER .)` the SDF escapes the slash in each flat
+instance name, and klt 0.10.0's internal-bus filter looked that spelling up in a pin map whose
+keys contain literal slashes: it dropped 64 other entries and missed these four, Icarus reported
+`Could not find intermodpath!` four times, and klt refused the annotation. klt 0.10.12, whose
+tag contains that fix (in releases since 0.10.5), removes all 161 zero-delay internal-bus
+entries: each of the four is present through `klt_sdf_bus_port_source_dropped.sdf` and absent
+from `klt_sdf_internal_bus_net_dropped.sdf` on, and the transcript carries no `SDF ERROR`. The
+three Icarus warnings `ifnone with an edge-sensitive path is not supported` come from the SEQ models'
+own specify blocks and persist at 0.10.12; they are compile warnings on the library models.
+
+**The bench drove inputs on the capture edge (this repository; fixed in
+[`test_slice.py`](test_slice.py)).** With the four diagnostics gone, the three scenarios still
+failed with the signature recorded at 0.10.0: `tx_ready is not the registered link_ready`, then
+every received word one behind. The cause was the bench. `drive_and_check` changed `link_ready`,
+`tx_valid` and `tx_data` immediately after `RisingEdge(clk)`, at the edge the flops capture on.
+In the routed netlist the flops are clocked behind the port by the clock tree: the `tx_ready`
+flop `_07_` (`.D(link_ready)`) is clocked by `clknet_4_0_0_clk`, the port `clk` through two
+`BUFx3_ASAP7_75t_R`, `clkbuf_0_clk` and `clkbuf_4_0_0_clk` (typ 25.7 ps and 33.3 ps on a rising
+edge, 59 ps in all). A value driven at the port edge therefore arrives before the flop's own
+edge and is captured in the same cycle, one cycle early: `tx_ready` then reads as the
+`link_ready` of the previous cycle instead of the one before it, and the bench's acceptance
+model runs one word ahead of the design. Measured on the annotated image at 50 ns:
+the bench drives `link_ready` 0 → 1 after the edge, and `tx_ready` has settled to 1 by 52 ns. The
+zero-delay RTL netlist hides this because its flops edge exactly at the port. The bench now
+drives on the falling edge (`FallingEdge(clk)`), half a cycle after the capture edge. Sampling is
+unchanged (pre-edge values at the rising edge, which an annotated netlist has settled since the
+previous edge), as are `fwd_en_check` and `Link.capture`. The same bench passes the RTL
+regression for 16 and 8 lanes with its negative control (`run.sh`) and the klt-wrapped RTL
+reports at 0.10.12. The test clock is the bench's 10 ns; simulator time units carry no rate or
+timing claim.
 
 **Icarus 13.0 annotates no conditional path.** Its SDF grammar (`vpi/sdf_parse.y`)
 frees every `(COND … (IOPATH …))` it parses unannotated, printing `COND not supported.`
@@ -113,51 +145,48 @@ Verilog rounds a path delay to its module's time precision, so the wrapper decla
 (the library models declare `1ns/10ps`).
 [Bake record](functional-verification-sdf.bake.json), one compact JSON document bound to
 both inputs by content hash; `python3 -I verification/sdf_cond_wrapper.py --check` exits 0
-while it reproduces.
+while it reproduces. The passing run of 2026-12-27 reproduces the committed record byte for byte.
 
 | Propagation delay entries | Count | With any non-zero delay |
 |---|---:|---:|
 | Dropped bus-port source interconnects (`zero_delay_bus_port_source_interconnect`) | 576 | 0 |
-| Dropped internal bus interconnects (`zero_delay_internal_bus_net_interconnect`) | 64 | 0 |
+| Dropped internal bus interconnects (`zero_delay_internal_bus_net_interconnect`, including the four that failed to bind at 0.10.0) | 161 | 0 |
 | Bus-port interconnects deferred to the second annotation file | 128 | 0 |
-| Interconnects retained in the safe SDF (includes the four diagnostics) | 6,050 | 0 |
+| Interconnects retained in the safe SDF | 5,953 | 0 |
 | Conditional cell paths dropped by `iopath_cond_expression` (every one a `DFFASRHQNx1` reset or set arc) | 2,148 | 0 |
 | Cell paths moved to wrapper specify blocks (`baked.sdf`) | 10,790 | **10,790** |
 | Cell paths retained in the safe SDF | 3,422 | 2,885 |
 
 The stages reconcile all 23,178 entries — 12,388 on the chain and 10,790 in the side
 file — with zero delay mismatches, invented or unclassified entries. Of 13,675 non-zero
-cell delays every one now reaches the simulator as a specify path or an annotated
+cell delays every one reaches the simulator as a specify path or an annotated
 `IOPATH` (`nonzero_applied` = `nonzero_total`; the `iopath_cond_expression` drop is down
 to 2,148 zero-delay entries, and no retained `COND` delay is left for Icarus to discard).
 12,078 of them are applied in some input state — 2,885 plain `IOPATH` entries and 9,193
 wrapper paths — and 1,597 are the defaults described above. No arc is left without an
-applied non-zero delay. On the committed SDF without the wrappers the same account reads
-20 entries with no unconditional twin on 4 arcs, 8,018 dropped entries beside a bare
-twin, 20 retained `COND` entries the simulator discards, and 40 entries on those 4 arcs
-with no applied delay. At the `klt` version pinned in
-`.github/klt-version` (`0.10.0`, published 2026-12-05 — the latest PyPI release as of
-2026-12-15), `klt signoff` grades T1 item 7 on `environment.sdf.annotated: true` alone
-and does not read `environment.sdf.dropped`. A nominal pass that still omits non-zero
-cell delays would therefore grade `met` if cited; the judgement that such a run is not
-citable item 7 evidence is enforced here, not by the grader.
-[`klayout-tools#9512`](https://github.com/2AMLogic/klayout-tools/issues/9512) closed
-completed on 2026-12-08 with an opt-in `require_sdf_delay_complete` check, but no klt
-release past `v0.10.0` exists yet, so the grader limitation remains live at this
-repository's pin.
+applied non-zero delay. Every interconnect is zero-delay, so none is omitted. On the
+committed SDF without the wrappers the same account reads 20 entries with no
+unconditional twin on 4 arcs, 8,018 dropped entries beside a bare twin, 20 retained
+`COND` entries the simulator discards, and 40 entries on those 4 arcs with no applied
+delay. The report also counts 691 dropped `timingcheck` sections (one per `TIMINGCHECK`
+section of the routed SDF): timing constraints, not propagation delays, which Icarus
+does not annotate.
 
-The report also counts 690 unsupported `timingcheck` diagnostics. The routed SDF has
-691 `TIMINGCHECK` sections. The retained log contains 691 warning messages, one split
-by cocotb output. These sections describe timing constraints and are counted separately
-from propagation delays.
+At the klt version pinned in `.github/klt-version` (`0.10.12`), `klt signoff` still grades
+T1 item 7 on `environment.sdf.annotated: true` alone and does not read
+`environment.sdf.dropped`: the completeness requirement of
+[klayout-tools#9512](https://github.com/2AMLogic/klayout-tools/issues/9512) is opt-in. A
+nominal pass that still omitted non-zero cell delays would therefore grade `met` if cited;
+the judgement that such a run is not citable item 7 evidence is enforced here, by the
+account, not by the grader.
 
 To reproduce from the repository root, use a fresh destination for the intermediates.
 The harness fetches and checks the pinned archive or accepts it via `--pdk-archive`.
 
 ```sh
 run="$(mktemp -d)/run"
-KEEP_RUN="$run" ./verification/functional_verification_sdf.sh  # expected exit 1
-sed -n '1678,1681p' "$run/klt_sdf_safe.sdf"
+KEEP_RUN="$run" ./verification/functional_verification_sdf.sh  # exit 0
+grep -c 'INTERCONNECT [^ ]*_2369_\.Y ' "$run/klt_sdf_bus_port_source_dropped.sdf" "$run/klt_sdf_safe.sdf"  # 4, then 0
 python3 -I verification/sdf_account.py layout/slice_routed.sdf \
   "$run/klt_sdf_renamed.sdf" "$run/klt_sdf_cond_expression_dropped.sdf" \
   "$run/klt_sdf_bus_port_source_dropped.sdf" "$run/klt_sdf_internal_bus_net_dropped.sdf" \

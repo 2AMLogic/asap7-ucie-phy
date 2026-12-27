@@ -52,7 +52,7 @@
         "role": "testbench",
         "path": "verification/test_slice.py",
         "passed": true,
-        "content_hash": "sha256:8857112561b0d0390123fda997d31ab85dfd1a48ef299b82aba871b6a4a5decd"
+        "content_hash": "sha256:c92aa54d768045647b5bcf201cf09d598c03b870da95b66630969c81665f47bf"
       },
       {
         "check": "present",
@@ -138,7 +138,7 @@
           "cocotb": "2.1.0",
           "iverilog": "13.0",
           "klayout": "0.30.12",
-          "klt": "0.10.0",
+          "klt": "0.10.12",
           "verilator": "5.050",
           "yosys": "0.67"
         }
@@ -148,15 +148,15 @@
         "role": "tool_version",
         "tool": "klt",
         "passed": true,
-        "value": "0.10.0"
+        "value": "0.10.12"
       }
     ],
     "description": "Testbenches shipped: the cocotb slice bench, the SDF-annotated post-route bench, and the pad-checker self-test, run from a cold start."
   },
   "provenance": {
-    "klt_version": "0.10.0",
-    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
-    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.12",
+    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+    "klt_reinstall_spec": "klayout-tools==0.10.12",
     "klayout_version": "0.30.12",
     "pdk": null,
     "deck": null,
@@ -165,7 +165,7 @@
         "path": "manifests/attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:b187ce75b2c536cc3843518dbd5b8f78b100b663fb297851bf7847c2c8256b4b"
+      "content_hash": "sha256:dc2045915cd1200dc41782c7cc6a51c6e0d80e4d46e553afce81672c02115781"
     }
   }
 }

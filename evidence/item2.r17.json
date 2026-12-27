@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 2,
+  "summary": "T1 item 2 (Layout): 18/18 attestation checks passed (klt signoff --attest)",
+  "source": "layout/cells/rx_cell.gds",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 18,
+    "passed_count": 18,
+    "checks": [
+      {
+        "check": "stream_readable",
+        "role": "layout",
+        "passed": true,
+        "content_hash": "sha256:f9fdeec7a8d1f07e7eb3ffbf54a6138a54e1ddca4d66018a4bf455761e6a0ac5",
+        "path": "layout/cells/rx_cell.gds"
+      },
+      {
+        "check": "top_cell_non_empty",
+        "role": "layout",
+        "passed": true,
+        "top_cells": [
+          "rx_cell"
+        ],
+        "path": "layout/cells/rx_cell.gds"
+      },
+      {
+        "check": "dbu_on_grid",
+        "role": "layout",
+        "passed": true,
+        "dbu": 0.00025,
+        "path": "layout/cells/rx_cell.gds"
+      },
+      {
+        "check": "stream_readable",
+        "role": "layout",
+        "passed": true,
+        "content_hash": "sha256:7658f14370a2e6de28eb3eff659837020ce5ac4b46247aa3d324e759a0aa1717",
+        "path": "layout/cells/rx_clk_cell.gds"
+      },
+      {
+        "check": "top_cell_non_empty",
+        "role": "layout",
+        "passed": true,
+        "top_cells": [
+          "rx_clk_cell"
+        ],
+        "path": "layout/cells/rx_clk_cell.gds"
+      },
+      {
+        "check": "dbu_on_grid",
+        "role": "layout",
+        "passed": true,
+        "dbu": 0.00025,
+        "path": "layout/cells/rx_clk_cell.gds"
+      },
+      {
+        "check": "stream_readable",
+        "role": "layout",
+        "passed": true,
+        "content_hash": "sha256:1d63e01cc10abc3d0124c40984a665554de61ad5317bcd0d419175e62c35ce24",
+        "path": "layout/cells/tx_cell.gds"
+      },
+      {
+        "check": "top_cell_non_empty",
+        "role": "layout",
+        "passed": true,
+        "top_cells": [
+          "tx_cell"
+        ],
+        "path": "layout/cells/tx_cell.gds"
+      },
+      {
+        "check": "dbu_on_grid",
+        "role": "layout",
+        "passed": true,
+        "dbu": 0.00025,
+        "path": "layout/cells/tx_cell.gds"
+      },
+      {
+        "check": "stream_readable",
+        "role": "layout",
+        "passed": true,
+        "content_hash": "sha256:8d1d90b6d7445af4f6c0a90a260f2ab315c335295fa3317f9af0052772b58f6c",
+        "path": "layout/cells/tx_clk_cell.gds"
+      },
+      {
+        "check": "top_cell_non_empty",
+        "role": "layout",
+        "passed": true,
+        "top_cells": [
+          "tx_clk_cell"
+        ],
+        "path": "layout/cells/tx_clk_cell.gds"
+      },
+      {
+        "check": "dbu_on_grid",
+        "role": "layout",
+        "passed": true,
+        "dbu": 0.00025,
+        "path": "layout/cells/tx_clk_cell.gds"
+      },
+      {
+        "check": "stream_readable",
+        "role": "layout",
+        "passed": true,
+        "content_hash": "sha256:51a33909036b678cfab02da1f701df3039e32bd7c3d6d7294534cda9b99dfddc",
+        "path": "layout/lane_column.gds"
+      },
+      {
+        "check": "top_cell_non_empty",
+        "role": "layout",
+        "passed": true,
+        "top_cells": [
+          "lane_column"
+        ],
+        "path": "layout/lane_column.gds"
+      },
+      {
+        "check": "dbu_on_grid",
+        "role": "layout",
+        "passed": true,
+        "dbu": 0.00025,
+        "path": "layout/lane_column.gds"
+      },
+      {
+        "check": "stream_readable",
+        "role": "layout",
+        "passed": true,
+        "content_hash": "sha256:d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7",
+        "path": "layout/slice_routed.gds"
+      },
+      {
+        "check": "top_cell_non_empty",
+        "role": "layout",
+        "passed": true,
+        "top_cells": [
+          "slice"
+        ],
+        "path": "layout/slice_routed.gds"
+      },
+      {
+        "check": "dbu_on_grid",
+        "role": "layout",
+        "passed": true,
+        "dbu": 0.00025,
+        "path": "layout/slice_routed.gds"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.12",
+    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+    "klt_reinstall_spec": "klayout-tools==0.10.12",
+    "klayout_version": "0.30.12",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "paths": [
+        {
+          "path": {
+            "path": "layout/cells/rx_cell.gds",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:f9fdeec7a8d1f07e7eb3ffbf54a6138a54e1ddca4d66018a4bf455761e6a0ac5"
+        },
+        {
+          "path": {
+            "path": "layout/cells/rx_clk_cell.gds",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:7658f14370a2e6de28eb3eff659837020ce5ac4b46247aa3d324e759a0aa1717"
+        },
+        {
+          "path": {
+            "path": "layout/cells/tx_cell.gds",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:1d63e01cc10abc3d0124c40984a665554de61ad5317bcd0d419175e62c35ce24"
+        },
+        {
+          "path": {
+            "path": "layout/cells/tx_clk_cell.gds",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8d1d90b6d7445af4f6c0a90a260f2ab315c335295fa3317f9af0052772b58f6c"
+        },
+        {
+          "path": {
+            "path": "layout/lane_column.gds",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:51a33909036b678cfab02da1f701df3039e32bd7c3d6d7294534cda9b99dfddc"
+        },
+        {
+          "path": {
+            "path": "layout/slice_routed.gds",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7"
+        }
+      ],
+      "content_hash": "sha256:c3503ee301902db37281ade20f499be314d39f81faa3b3965bea70b6b314795d"
+    }
+  }
+}

@@ -1,13 +1,75 @@
 {
-  "schema_version": 1,
-  "error": {
-    "command": "functional-verification",
-    "message": "SDF back-annotation of '<scratch>/bake/slice_routed.sdf' did not fully apply: 4 diagnostic(s) in the icarus transcript -- SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1678: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1679: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1680: Could not find intermodpath! | SDF ERROR: <scratch>/run/klt_sdf_safe.sdf:1681: Could not find intermodpath!. The simulator exits 0 after skipping an annotation it cannot apply, so this run's verdict would have been a zero-delay one reported as if it were annotated.",
+  "schema_version": 4,
+  "engine": "icarus",
+  "hdl_toplevel": "slice",
+  "testbench": "test_slice",
+  "status": "pass",
+  "test_count": 3,
+  "passed_count": 3,
+  "failed_count": 0,
+  "skipped_count": 0,
+  "tests": [
+    {
+      "name": "loopback_rx_faster",
+      "status": "passed",
+      "sim_time_ns": 13870.0,
+      "real_time_s": 13.655
+    },
+    {
+      "name": "loopback_rx_slower",
+      "status": "passed",
+      "sim_time_ns": 13870.0,
+      "real_time_s": 5.355
+    },
+    {
+      "name": "loopback_rx_close",
+      "status": "passed",
+      "sim_time_ns": 13870.0,
+      "real_time_s": 5.88
+    }
+  ],
+  "coverage": null,
+  "trace": null,
+  "environment": {
+    "engine": "icarus",
+    "engine_version": "13.0",
+    "tools": [],
+    "cocotb_version": "2.1.0",
+    "results_xml": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:be3e1ddd63a567d88cb99bfc7210e44bc8a3beb60631ff4956b78a87e27faef9"
+    },
+    "test_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:9c6d72d9eabf676b6f2303e7f230dad96a05dfbae8adcd3d3dce250e8a4f5d16"
+    },
+    "build_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:e7e59767536d3f013317920a6ad0bb0b8607ca560d1ee62feb93bb1ce7a539c4"
+    },
+    "random_seed": 20261023,
+    "source_defines": [],
+    "env": {},
+    "parameters": {},
+    "plusargs": [],
+    "initial_state": null,
     "sdf": {
+      "file": {
+        "path": null,
+        "scope": "external",
+        "sha256": "sha256:c8d0bc95e61625519027d0dd03905d715d64a5823e7bf8c73915463790f17193"
+      },
+      "corner": "typ",
+      "entries": "all",
+      "annotated": true,
+      "partial": true,
       "dropped": {
         "iopath_cond_expression": {
           "count": 2148,
-          "reason": "Icarus Verilog's SDF parser accepts only a bare signal or a simple equality as a conditional-path condition; an operator expression (e.g. '(COND ~CLK&~D&SETN (IOPATH ...))', OpenSTA's write_sdf shape for state-dependent arcs) is 'Invalid/malformed COND' and aborts the whole annotation. Those COND-wrapped IOPATH entries were removed before annotation and counted here, and 'arcs' names every affected cell arc. The cell's unconditional arcs are kept, but the state-dependent delay detail of the dropped arcs is NOT represented in this run. Simple 'COND D' / 'COND D==1'b1' entries are left in place",
+          "reason": "Icarus Verilog's SDF parser accepts only a bare signal or a simple equality as a conditional-path condition; an operator expression (e.g. '(COND ~CLK&~D&SETN (IOPATH ...))', OpenSTA's write_sdf shape for state-dependent arcs) is 'Invalid/malformed COND' and aborts the whole annotation. Those COND-wrapped IOPATH entries were removed before annotation and counted here, and 'arcs' names every affected cell arc. The cell's unconditional arcs are kept, but the state-dependent delay detail of the dropped arcs is NOT represented in this run. A dropped arc with no unconditional IOPATH on the same from/to in the same cell would run with no delay, so the run is refused before the build (issue #9513) and a refusal's 'count' and 'arcs' cover only those arcs. Simple 'COND D' / 'COND D==1'b1' and CONDELSE entries stay in the SDF, counted as 'iopath_cond_unsupported'",
           "arcs": [
             {
               "celltype": "DFFASRHQNx1_ASAP7_75t_R",
@@ -22,7 +84,7 @@
           ]
         },
         "timingcheck": {
-          "count": 690,
+          "count": 691,
           "reason": "Icarus Verilog implements SDF delay annotation (IOPATH/INTERCONNECT) but not SDF TIMINGCHECK -- every TIMINGCHECK section in the SDF is dropped, so $setup/$hold/$width checks run against the cell library's own placeholder timing, not the characterised limits in the SDF"
         },
         "zero_delay_bus_port_source_interconnect": {
@@ -30,10 +92,1084 @@
           "reason": "Icarus Verilog can fail to insert an intermodpath for an INTERCONNECT entry whose source is a bit-selected top-level input port -- such an entry fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same source is left in place and still fails loudly"
         },
         "zero_delay_internal_bus_net_interconnect": {
-          "count": 64,
+          "count": 161,
           "reason": "Icarus Verilog fails to insert an intermodpath for EVERY INTERCONNECT entry that runs across a bit-select of an internal wire -- both endpoints are ordinary instance pins, and the entry's text is byte-identical to an entry on a scalar net that annotates cleanly, so the decision is made from the netlist the run already compiles (measured live on Icarus 13.0, issue #6075: 0-of-N entries applied at any fanout, unlike a top-level port bit's last-declared-survivor rule). Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same net is left in place and still fails loudly"
         }
+      },
+      "renamed": [
+        {
+          "from": "g_lane[0].u_tx/_10_",
+          "to": "g_lane_0__u_tx__10_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_11_",
+          "to": "g_lane_0__u_tx__11_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_12_",
+          "to": "g_lane_0__u_tx__12_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_13_",
+          "to": "g_lane_0__u_tx__13_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_14_",
+          "to": "g_lane_0__u_tx__14_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_15_",
+          "to": "g_lane_0__u_tx__15_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_16_",
+          "to": "g_lane_0__u_tx__16_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_17_",
+          "to": "g_lane_0__u_tx__17_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_18_",
+          "to": "g_lane_0__u_tx__18_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_19_",
+          "to": "g_lane_0__u_tx__19_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_20_",
+          "to": "g_lane_0__u_tx__20_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_21_",
+          "to": "g_lane_0__u_tx__21_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_22_",
+          "to": "g_lane_0__u_tx__22_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_23_",
+          "to": "g_lane_0__u_tx__23_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_24_",
+          "to": "g_lane_0__u_tx__24_"
+        },
+        {
+          "from": "g_lane[0].u_tx/_25_",
+          "to": "g_lane_0__u_tx__25_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_10_",
+          "to": "g_lane_10__u_tx__10_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_11_",
+          "to": "g_lane_10__u_tx__11_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_12_",
+          "to": "g_lane_10__u_tx__12_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_13_",
+          "to": "g_lane_10__u_tx__13_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_14_",
+          "to": "g_lane_10__u_tx__14_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_15_",
+          "to": "g_lane_10__u_tx__15_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_16_",
+          "to": "g_lane_10__u_tx__16_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_17_",
+          "to": "g_lane_10__u_tx__17_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_18_",
+          "to": "g_lane_10__u_tx__18_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_19_",
+          "to": "g_lane_10__u_tx__19_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_20_",
+          "to": "g_lane_10__u_tx__20_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_21_",
+          "to": "g_lane_10__u_tx__21_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_22_",
+          "to": "g_lane_10__u_tx__22_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_23_",
+          "to": "g_lane_10__u_tx__23_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_24_",
+          "to": "g_lane_10__u_tx__24_"
+        },
+        {
+          "from": "g_lane[10].u_tx/_25_",
+          "to": "g_lane_10__u_tx__25_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_10_",
+          "to": "g_lane_11__u_tx__10_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_11_",
+          "to": "g_lane_11__u_tx__11_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_12_",
+          "to": "g_lane_11__u_tx__12_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_13_",
+          "to": "g_lane_11__u_tx__13_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_14_",
+          "to": "g_lane_11__u_tx__14_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_15_",
+          "to": "g_lane_11__u_tx__15_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_16_",
+          "to": "g_lane_11__u_tx__16_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_17_",
+          "to": "g_lane_11__u_tx__17_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_18_",
+          "to": "g_lane_11__u_tx__18_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_19_",
+          "to": "g_lane_11__u_tx__19_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_20_",
+          "to": "g_lane_11__u_tx__20_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_21_",
+          "to": "g_lane_11__u_tx__21_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_22_",
+          "to": "g_lane_11__u_tx__22_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_23_",
+          "to": "g_lane_11__u_tx__23_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_24_",
+          "to": "g_lane_11__u_tx__24_"
+        },
+        {
+          "from": "g_lane[11].u_tx/_25_",
+          "to": "g_lane_11__u_tx__25_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_10_",
+          "to": "g_lane_12__u_tx__10_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_11_",
+          "to": "g_lane_12__u_tx__11_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_12_",
+          "to": "g_lane_12__u_tx__12_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_13_",
+          "to": "g_lane_12__u_tx__13_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_14_",
+          "to": "g_lane_12__u_tx__14_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_15_",
+          "to": "g_lane_12__u_tx__15_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_16_",
+          "to": "g_lane_12__u_tx__16_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_17_",
+          "to": "g_lane_12__u_tx__17_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_18_",
+          "to": "g_lane_12__u_tx__18_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_19_",
+          "to": "g_lane_12__u_tx__19_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_20_",
+          "to": "g_lane_12__u_tx__20_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_21_",
+          "to": "g_lane_12__u_tx__21_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_22_",
+          "to": "g_lane_12__u_tx__22_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_23_",
+          "to": "g_lane_12__u_tx__23_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_24_",
+          "to": "g_lane_12__u_tx__24_"
+        },
+        {
+          "from": "g_lane[12].u_tx/_25_",
+          "to": "g_lane_12__u_tx__25_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_10_",
+          "to": "g_lane_13__u_tx__10_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_11_",
+          "to": "g_lane_13__u_tx__11_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_12_",
+          "to": "g_lane_13__u_tx__12_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_13_",
+          "to": "g_lane_13__u_tx__13_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_14_",
+          "to": "g_lane_13__u_tx__14_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_15_",
+          "to": "g_lane_13__u_tx__15_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_16_",
+          "to": "g_lane_13__u_tx__16_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_17_",
+          "to": "g_lane_13__u_tx__17_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_18_",
+          "to": "g_lane_13__u_tx__18_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_19_",
+          "to": "g_lane_13__u_tx__19_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_20_",
+          "to": "g_lane_13__u_tx__20_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_21_",
+          "to": "g_lane_13__u_tx__21_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_22_",
+          "to": "g_lane_13__u_tx__22_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_23_",
+          "to": "g_lane_13__u_tx__23_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_24_",
+          "to": "g_lane_13__u_tx__24_"
+        },
+        {
+          "from": "g_lane[13].u_tx/_25_",
+          "to": "g_lane_13__u_tx__25_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_10_",
+          "to": "g_lane_14__u_tx__10_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_11_",
+          "to": "g_lane_14__u_tx__11_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_12_",
+          "to": "g_lane_14__u_tx__12_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_13_",
+          "to": "g_lane_14__u_tx__13_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_14_",
+          "to": "g_lane_14__u_tx__14_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_15_",
+          "to": "g_lane_14__u_tx__15_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_16_",
+          "to": "g_lane_14__u_tx__16_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_17_",
+          "to": "g_lane_14__u_tx__17_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_18_",
+          "to": "g_lane_14__u_tx__18_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_19_",
+          "to": "g_lane_14__u_tx__19_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_20_",
+          "to": "g_lane_14__u_tx__20_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_21_",
+          "to": "g_lane_14__u_tx__21_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_22_",
+          "to": "g_lane_14__u_tx__22_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_23_",
+          "to": "g_lane_14__u_tx__23_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_24_",
+          "to": "g_lane_14__u_tx__24_"
+        },
+        {
+          "from": "g_lane[14].u_tx/_25_",
+          "to": "g_lane_14__u_tx__25_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_10_",
+          "to": "g_lane_15__u_tx__10_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_11_",
+          "to": "g_lane_15__u_tx__11_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_12_",
+          "to": "g_lane_15__u_tx__12_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_13_",
+          "to": "g_lane_15__u_tx__13_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_14_",
+          "to": "g_lane_15__u_tx__14_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_15_",
+          "to": "g_lane_15__u_tx__15_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_16_",
+          "to": "g_lane_15__u_tx__16_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_17_",
+          "to": "g_lane_15__u_tx__17_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_18_",
+          "to": "g_lane_15__u_tx__18_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_19_",
+          "to": "g_lane_15__u_tx__19_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_20_",
+          "to": "g_lane_15__u_tx__20_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_21_",
+          "to": "g_lane_15__u_tx__21_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_22_",
+          "to": "g_lane_15__u_tx__22_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_23_",
+          "to": "g_lane_15__u_tx__23_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_24_",
+          "to": "g_lane_15__u_tx__24_"
+        },
+        {
+          "from": "g_lane[15].u_tx/_25_",
+          "to": "g_lane_15__u_tx__25_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_10_",
+          "to": "g_lane_1__u_tx__10_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_11_",
+          "to": "g_lane_1__u_tx__11_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_12_",
+          "to": "g_lane_1__u_tx__12_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_13_",
+          "to": "g_lane_1__u_tx__13_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_14_",
+          "to": "g_lane_1__u_tx__14_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_15_",
+          "to": "g_lane_1__u_tx__15_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_16_",
+          "to": "g_lane_1__u_tx__16_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_17_",
+          "to": "g_lane_1__u_tx__17_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_18_",
+          "to": "g_lane_1__u_tx__18_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_19_",
+          "to": "g_lane_1__u_tx__19_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_20_",
+          "to": "g_lane_1__u_tx__20_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_21_",
+          "to": "g_lane_1__u_tx__21_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_22_",
+          "to": "g_lane_1__u_tx__22_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_23_",
+          "to": "g_lane_1__u_tx__23_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_24_",
+          "to": "g_lane_1__u_tx__24_"
+        },
+        {
+          "from": "g_lane[1].u_tx/_25_",
+          "to": "g_lane_1__u_tx__25_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_10_",
+          "to": "g_lane_2__u_tx__10_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_11_",
+          "to": "g_lane_2__u_tx__11_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_12_",
+          "to": "g_lane_2__u_tx__12_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_13_",
+          "to": "g_lane_2__u_tx__13_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_14_",
+          "to": "g_lane_2__u_tx__14_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_15_",
+          "to": "g_lane_2__u_tx__15_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_16_",
+          "to": "g_lane_2__u_tx__16_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_17_",
+          "to": "g_lane_2__u_tx__17_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_18_",
+          "to": "g_lane_2__u_tx__18_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_19_",
+          "to": "g_lane_2__u_tx__19_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_20_",
+          "to": "g_lane_2__u_tx__20_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_21_",
+          "to": "g_lane_2__u_tx__21_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_22_",
+          "to": "g_lane_2__u_tx__22_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_23_",
+          "to": "g_lane_2__u_tx__23_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_24_",
+          "to": "g_lane_2__u_tx__24_"
+        },
+        {
+          "from": "g_lane[2].u_tx/_25_",
+          "to": "g_lane_2__u_tx__25_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_10_",
+          "to": "g_lane_3__u_tx__10_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_11_",
+          "to": "g_lane_3__u_tx__11_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_12_",
+          "to": "g_lane_3__u_tx__12_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_13_",
+          "to": "g_lane_3__u_tx__13_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_14_",
+          "to": "g_lane_3__u_tx__14_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_15_",
+          "to": "g_lane_3__u_tx__15_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_16_",
+          "to": "g_lane_3__u_tx__16_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_17_",
+          "to": "g_lane_3__u_tx__17_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_18_",
+          "to": "g_lane_3__u_tx__18_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_19_",
+          "to": "g_lane_3__u_tx__19_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_20_",
+          "to": "g_lane_3__u_tx__20_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_21_",
+          "to": "g_lane_3__u_tx__21_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_22_",
+          "to": "g_lane_3__u_tx__22_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_23_",
+          "to": "g_lane_3__u_tx__23_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_24_",
+          "to": "g_lane_3__u_tx__24_"
+        },
+        {
+          "from": "g_lane[3].u_tx/_25_",
+          "to": "g_lane_3__u_tx__25_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_10_",
+          "to": "g_lane_4__u_tx__10_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_11_",
+          "to": "g_lane_4__u_tx__11_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_12_",
+          "to": "g_lane_4__u_tx__12_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_13_",
+          "to": "g_lane_4__u_tx__13_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_14_",
+          "to": "g_lane_4__u_tx__14_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_15_",
+          "to": "g_lane_4__u_tx__15_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_16_",
+          "to": "g_lane_4__u_tx__16_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_17_",
+          "to": "g_lane_4__u_tx__17_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_18_",
+          "to": "g_lane_4__u_tx__18_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_19_",
+          "to": "g_lane_4__u_tx__19_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_20_",
+          "to": "g_lane_4__u_tx__20_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_21_",
+          "to": "g_lane_4__u_tx__21_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_22_",
+          "to": "g_lane_4__u_tx__22_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_23_",
+          "to": "g_lane_4__u_tx__23_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_24_",
+          "to": "g_lane_4__u_tx__24_"
+        },
+        {
+          "from": "g_lane[4].u_tx/_25_",
+          "to": "g_lane_4__u_tx__25_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_10_",
+          "to": "g_lane_5__u_tx__10_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_11_",
+          "to": "g_lane_5__u_tx__11_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_12_",
+          "to": "g_lane_5__u_tx__12_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_13_",
+          "to": "g_lane_5__u_tx__13_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_14_",
+          "to": "g_lane_5__u_tx__14_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_15_",
+          "to": "g_lane_5__u_tx__15_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_16_",
+          "to": "g_lane_5__u_tx__16_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_17_",
+          "to": "g_lane_5__u_tx__17_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_18_",
+          "to": "g_lane_5__u_tx__18_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_19_",
+          "to": "g_lane_5__u_tx__19_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_20_",
+          "to": "g_lane_5__u_tx__20_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_21_",
+          "to": "g_lane_5__u_tx__21_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_22_",
+          "to": "g_lane_5__u_tx__22_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_23_",
+          "to": "g_lane_5__u_tx__23_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_24_",
+          "to": "g_lane_5__u_tx__24_"
+        },
+        {
+          "from": "g_lane[5].u_tx/_25_",
+          "to": "g_lane_5__u_tx__25_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_10_",
+          "to": "g_lane_6__u_tx__10_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_11_",
+          "to": "g_lane_6__u_tx__11_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_12_",
+          "to": "g_lane_6__u_tx__12_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_13_",
+          "to": "g_lane_6__u_tx__13_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_14_",
+          "to": "g_lane_6__u_tx__14_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_15_",
+          "to": "g_lane_6__u_tx__15_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_16_",
+          "to": "g_lane_6__u_tx__16_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_17_",
+          "to": "g_lane_6__u_tx__17_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_18_",
+          "to": "g_lane_6__u_tx__18_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_19_",
+          "to": "g_lane_6__u_tx__19_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_20_",
+          "to": "g_lane_6__u_tx__20_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_21_",
+          "to": "g_lane_6__u_tx__21_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_22_",
+          "to": "g_lane_6__u_tx__22_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_23_",
+          "to": "g_lane_6__u_tx__23_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_24_",
+          "to": "g_lane_6__u_tx__24_"
+        },
+        {
+          "from": "g_lane[6].u_tx/_25_",
+          "to": "g_lane_6__u_tx__25_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_10_",
+          "to": "g_lane_7__u_tx__10_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_11_",
+          "to": "g_lane_7__u_tx__11_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_12_",
+          "to": "g_lane_7__u_tx__12_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_13_",
+          "to": "g_lane_7__u_tx__13_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_14_",
+          "to": "g_lane_7__u_tx__14_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_15_",
+          "to": "g_lane_7__u_tx__15_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_16_",
+          "to": "g_lane_7__u_tx__16_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_17_",
+          "to": "g_lane_7__u_tx__17_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_18_",
+          "to": "g_lane_7__u_tx__18_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_19_",
+          "to": "g_lane_7__u_tx__19_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_20_",
+          "to": "g_lane_7__u_tx__20_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_21_",
+          "to": "g_lane_7__u_tx__21_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_22_",
+          "to": "g_lane_7__u_tx__22_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_23_",
+          "to": "g_lane_7__u_tx__23_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_24_",
+          "to": "g_lane_7__u_tx__24_"
+        },
+        {
+          "from": "g_lane[7].u_tx/_25_",
+          "to": "g_lane_7__u_tx__25_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_10_",
+          "to": "g_lane_8__u_tx__10_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_11_",
+          "to": "g_lane_8__u_tx__11_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_12_",
+          "to": "g_lane_8__u_tx__12_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_13_",
+          "to": "g_lane_8__u_tx__13_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_14_",
+          "to": "g_lane_8__u_tx__14_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_15_",
+          "to": "g_lane_8__u_tx__15_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_16_",
+          "to": "g_lane_8__u_tx__16_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_17_",
+          "to": "g_lane_8__u_tx__17_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_18_",
+          "to": "g_lane_8__u_tx__18_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_19_",
+          "to": "g_lane_8__u_tx__19_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_20_",
+          "to": "g_lane_8__u_tx__20_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_21_",
+          "to": "g_lane_8__u_tx__21_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_22_",
+          "to": "g_lane_8__u_tx__22_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_23_",
+          "to": "g_lane_8__u_tx__23_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_24_",
+          "to": "g_lane_8__u_tx__24_"
+        },
+        {
+          "from": "g_lane[8].u_tx/_25_",
+          "to": "g_lane_8__u_tx__25_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_10_",
+          "to": "g_lane_9__u_tx__10_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_11_",
+          "to": "g_lane_9__u_tx__11_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_12_",
+          "to": "g_lane_9__u_tx__12_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_13_",
+          "to": "g_lane_9__u_tx__13_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_14_",
+          "to": "g_lane_9__u_tx__14_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_15_",
+          "to": "g_lane_9__u_tx__15_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_16_",
+          "to": "g_lane_9__u_tx__16_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_17_",
+          "to": "g_lane_9__u_tx__17_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_18_",
+          "to": "g_lane_9__u_tx__18_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_19_",
+          "to": "g_lane_9__u_tx__19_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_20_",
+          "to": "g_lane_9__u_tx__20_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_21_",
+          "to": "g_lane_9__u_tx__21_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_22_",
+          "to": "g_lane_9__u_tx__22_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_23_",
+          "to": "g_lane_9__u_tx__23_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_24_",
+          "to": "g_lane_9__u_tx__24_"
+        },
+        {
+          "from": "g_lane[9].u_tx/_25_",
+          "to": "g_lane_9__u_tx__25_"
+        }
+      ],
+      "timescale": "1ns",
+      "time_unit": "1ns"
+    },
+    "sources": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "d062d83b2639cabd65e0188aaf15d98d143e232dea2bb7948c59e11319f36c1e"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "fdaceb42503410b3d329b54443c4957bc4a6cafb2f84743c53a10c2055e87515"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "8804a647af1e2161c13fffcaef9ec50786494534872ec50adaae593967a3b459"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "d98d028cdc47061912c4dffe12af420b65d3ce3f89f728c5a03d9819967b77b4"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "6e63ff4b5587097a76bf395c6f2383035368d5c8d95dbf551ba324d3a9537fde"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "849946d9b648ef58f39a97027de5e7f24051f6ef4fded598dec861e3257ea4b6"
       }
-    }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.12",
+    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+    "klt_reinstall_spec": "klayout-tools==0.10.12",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:576f1cbce78b767f7b761a36667c3a091eb1d479e5f17aef6a6bb9ca2176dc66"
+    },
+    "request_sha256": "51024fd9b150c1a1d436ebc0f5cd5527b04fcebd0420274b7a6cfda53a02b468",
+    "sdf_sha256": "c8d0bc95e61625519027d0dd03905d715d64a5823e7bf8c73915463790f17193"
   }
 }

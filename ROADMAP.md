@@ -8,14 +8,14 @@ or an accepted `not_applicable` disposition, as on `6.digital`. Declared gaps do
 work. The gaps on `5.analog` and `6.analog` both grade `unmet / no_evidence`. Tool limitations are
 filed against klayout-tools (README, "Built agent-native").
 
-Status as of 2026-12-21, `main` @ `2a1c914`. Every figure below is a tool result against a predictive
-model. `WORK_PLAN.md` is the generated label view of the tracker; this file says what comes next. The
+Status as of 2026-12-27, `main` @ `6bfcf8d` with the klt 0.10.12 pin bump of #417. Every figure below
+is a tool result against a predictive model. `WORK_PLAN.md` is the generated label view of the tracker; this file says what comes next. The
 evidence of record is `manifests/asap7-ucie-phy.signoff.json` and the records it cites.
 
 ## Where it stands
 
-The verdict of record is `manifests/asap7-ucie-phy.signoff.json` (`klt signoff`, klayout-tools 0.10.0,
-the pin in `.github/klt-version`): **14 of 22 T1 rows met, 1 not applicable, tier `null`**. The block is
+The verdict of record is `manifests/asap7-ucie-phy.signoff.json` (`klt signoff`, klayout-tools 0.10.12,
+the pin in `.github/klt-version`): **15 of 22 T1 rows met, 1 not applicable, tier `null`**. The block is
 mixed-signal, so each of the 11 T1 items is graded twice (analog = the four drawn TX/RX cells,
 digital = `slice` and its submodules). Tracker: #3.
 
@@ -27,7 +27,7 @@ digital = `slice` and its submodules). Tracker: #3.
 | 4 LVS clean | met | met | `evidence/item4-lvs/tx_cell.r5.report.json`, `slice_routed.r23.report.json` |
 | 5 Corner verification | unmet | unmet (`check_failed`) | #306 (analog); `sta/README.md`, proposal #436 (digital) |
 | 6 Monte Carlo | unmet | not applicable | #306; decisions 0006, 0008, 0013 |
-| 7 Post-layout verification | unmet | unmet | #306 (analog); #417 (digital) |
+| 7 Post-layout verification | unmet | met | #306 (analog); `verification/functional-verification-sdf.report.json` (digital) |
 | 8 Characterization report | met | met | `manifests/evidence/item8.json` |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.r2.json` |
 | 10 Repo hygiene | met | met | `manifests/t1-item10.envelope.json` |
@@ -35,7 +35,8 @@ digital = `slice` and its submodules). Tracker: #3.
 
 The 2026-11-13 verdict at `f861ca2` had 9 of 22 rows met. By the 2026-12-08 pin update
 (`bf2b65f`), characterization on both partitions (#24) brought the count to 11. Digital LVS (#20)
-and structural power delivery on both partitions (#27) brought it to 14. Seven rows remain unmet.
+and structural power delivery on both partitions (#27) brought it to 14; the klt 0.10.12 pin and
+the passing SDF-annotated loopback (#417) brought it to 15. Six rows remain unmet.
 
 - **DRC (item 3).** The four drawn cells are `clean` at r16 (klt 0.10.0, the full 272-category
   packaged deck, nothing waived or filtered). The column is `violations`: 6,496 across 4 rules
@@ -56,39 +57,32 @@ and structural power delivery on both partitions (#27) brought it to 14. Seven r
   corner matrix would be graded against are decision 0013 (a1-a10), still `proposed` on `main`. The
   operator ruled on 2026-12-06 to ratify it (#306, option a); the ratification PR #404 is open,
   conflicting with `main`, and awaits the approvals described below.
-- **Post-layout (item 7, digital).** The 16-lane loopback reaches Icarus with the 1 ns routed SDF
-  through the per-instance timing wrappers of #417, and all 13,675 non-zero cell delays reach the
-  simulator ([`verification/README.md`](verification/README.md)). Four zero-delay interconnects on
-  one internal bus bit still fail to bind and the three loopback scenarios fail; klt 0.10.0 records
-  the refusal in `verification/functional-verification-sdf.report.json`.
+- **Post-layout (item 7, digital).** Met at klt 0.10.12: the 16-lane loopback on the routed netlist
+  with the 1 ns routed SDF passes all three scenarios, and all 13,675 non-zero cell delays reach the
+  simulator ([`verification/README.md`](verification/README.md),
+  [`verification/functional-verification-sdf.report.json`](verification/functional-verification-sdf.report.json)).
+  Two faults had kept it failing: klt 0.10.0's internal-bus interconnect lookup (fixed upstream,
+  klayout-tools#9890) and a bench that drove inputs on the capture edge, which the clock tree's
+  insertion delay turned into a one-cycle-early capture (`verification/test_slice.py` now drives on
+  the falling edge). Item 7 analog is unchanged (#306).
+- **Routed SDF at the new pin.** `layout/pnr/regen.py` completes at klt 0.10.12 and reproduces the routed
+  GDS, DEF and netlist byte for byte (the SPEF but for its `*VERSION` header), but the post-route SDF it
+  writes differs from the committed `layout/slice_routed.sdf` (4,183 `IOPATH` lines, 96% by under 1 ps at
+  typ, and every `TIMINGCHECK` line), so `regen.py --check` exits 3 at the pin. The committed SDF stays the
+  0.10.0 artifact the routed STA records and the item 7 loopback were taken on. Regenerating the routed
+  SDF, SPEF and P&R report together at the pin, with the routed STA re-taken, is #467.
 
 ## Now
 
-Nothing in the tracker carries the ready label today. The wheel #417 waited for was published on
-2026-12-20, so its remaining work can start at the new pin; the issue still carries the blocked
-label. Proposals filed on 2026-12-21 are named below where they apply: #435 (DRC), #436 (timing),
-#437 (README) and #438 (a record-gate cleanup tied to the pin bump). They await promotion and are
-not approved work. Everything else is held on an operator decision or a missing repair (see
-"Blocked and waiting").
+Nothing in the tracker carries the ready label today. The SDF-annotated functional evidence
+(#417) landed at klt 0.10.12. Proposals filed on 2026-12-21 are named below where they apply:
+#435 (DRC), #436 (timing), #437 (README) and #438 (a record-gate cleanup timed to land with or
+after this pin bump). They await promotion and are not approved work. Everything else is held on an
+operator decision or a missing repair (see "Blocked and waiting").
 
-1. **Finish the SDF-annotated functional evidence (#417).** klt 0.10.9 was published on 2026-12-20
-   and contains the interconnect lookup fix
-   ([issue](https://github.com/2AMLogic/klayout-tools/issues/9888),
-   [fix](https://github.com/2AMLogic/klayout-tools/pull/9890),
-   [wheel](https://pypi.org/project/klayout-tools/0.10.9/#files)). A 2026-12-21 check recorded on
-   the issue ran the wheel's filter on this design's four affected zero-delay interconnect entries:
-   0.10.9 removed all four and kept a non-zero control, where 0.10.0 removed none. That checks the
-   filter, not the harness. Remaining at the new pin: bump `.github/klt-version`, re-run the
-   harness, pass the three annotated loopback scenarios, and repeat the
-   [per-class accounting](verification/README.md) per delay entry on the same inputs before citing
-   `7.digital`. A nominal pass that still omits non-zero delays is not citable evidence. Record
-   whether the three loopback failures and the Icarus `ifnone` warnings on the sequential models
-   persist at the new pin before attributing them. Proposal #438 (retiring a record-gate exception)
-   is timed to land with or after this pin bump.
-   [Wheel check](https://github.com/2AMLogic/asap7-ucie-phy/issues/417#issuecomment-7918440284)
-2. **Land the decision 0013 ratification (#404, part of #306).** On `9ab8d4e`, the EE key
+1. **Land the decision 0013 ratification (#404, part of #306).** On `9ab8d4e`, the EE key
    requested changes and the market key recorded `adequate-for-catalog`. Rebase onto the current
-   verdict (14 met), implement the operator’s disposition of a6 (open question 2), resolve the
+   verdict (15 met), implement the operator’s disposition of a6 (open question 2), resolve the
    applicable EE findings, and re-attest the item-10 envelope. The EE review calls for rechecking
    the a6 mismatch request and the grader’s handling of `6.digital` at klt 0.10.0, and for
    accounting for skew and duty error in the clock budgets. Before landing, obtain EE-key approval
@@ -96,18 +90,22 @@ not approved work. Everything else is held on an operator decision or a missing 
    [Operator ruling](https://github.com/2AMLogic/asap7-ucie-phy/issues/306#issuecomment-7473365183)
    · [EE review](https://github.com/2AMLogic/asap7-ucie-phy/pull/404#issuecomment-7491320967)
    · [Market review](https://github.com/2AMLogic/asap7-ucie-phy/pull/404#issuecomment-7491321822)
-3. **Keep README status in line with the verdict (proposal #437).** The "Reproduce" comment on the
-   SDF harness still says the run omits 8,045 non-zero conditional delays, which the wrappers of
-   #417 resolved ([`verification/README.md`](verification/README.md)). Proposal #437 covers that
-   comment together with the status paragraph's and the maturity ladder's account of post-route
-   STA; it awaits promotion. README is an inventoried file: re-attest the item-10 envelope in the
-   same commit (`CLAUDE.md`).
+2. **Keep README status in line with the verdict (proposal #437).** The #417 pin bump rewrote
+   the "Reproduce" comment on the SDF harness and the status paragraph's item 7 sentence
+   ([`verification/README.md`](verification/README.md)). Proposal #437 also covers the status
+   paragraph's and the maturity ladder's account of post-route STA; it awaits promotion. README is
+   an inventoried file: re-attest the item-10 envelope in the same commit (`CLAUDE.md`).
    [Proposal #437](https://github.com/2AMLogic/asap7-ucie-phy/issues/437)
 
 ## Next
 
 Unblocked by a named item above or by a tool release.
 
+- **Regenerate the routed SDF, SPEF and P&R report at the pin (#467).** `layout/pnr/regen.py --check`
+  exits 3 at klt 0.10.12 because the post-route SDF and the SPEF header differ from the committed
+  0.10.0 artifacts; the routed STA, the item 8 citations and the item 7 loopback are re-taken on the
+  regenerated files. It starts by identifying which klt change produces the SDF difference.
+  [Issue #467](https://github.com/2AMLogic/asap7-ucie-phy/issues/467)
 - **Analog evidence campaigns (#306), after #404 merges.** Item 5 analog: cite the a1-a5 and a7-a10
   runs at the ratified tuples and measure the fallback-rate clock rows. Item 7 analog: the four-cell
   `klt pex` campaign at the same tuples. The a6 Monte Carlo campaign for item 6 analog depends on
