@@ -90,3 +90,52 @@ fetchable on both triggers the job runs under.
   keeps consuming `--list`, which is unchanged.
 - This record settles how one class of evidence is gated; it does not edit any
   committed evidence record, and it does not resolve #136, #191 or #20.
+
+## 2026-12-28: §4 carried out — the deck exception is removed (#438)
+
+§4's own removal clause is executed, at the first pin where its verification
+step passes by the tool. The clause named the wrong upstream fix: #5709
+closed on 2026-11-17 and changed how `klt drc --check` locates a recorded
+deck, not what `klt drc` writes — at the 0.10.0 pin an absolute `--deck-file`
+still produced an absolute top-level `deck`. What stops it is `klt drc
+--portable-paths` (2AMLogic/klayout-tools#8986), first released in klt 0.10.1.
+The pin is 0.10.12.
+
+**The verification step, run for this removal** (klt 0.10.12 and standalone
+KLayout 0.30.12 in a scratch repository outside this checkout; nothing
+committed here): `layout/cells/tx_clk_cell.gds` against the packaged
+`asap7.drc` (`sha256:82a03bff...`, the r13–r16 deck bytes) passed by its
+absolute path, with the 272-id category assertion.
+
+| Invocation | top-level `deck` recorded | `lint-envelope` | `scan` | gate |
+|---|---|---:|---:|---|
+| `--portable-paths` | `klayout_tools/decks/asap7.drc` | exit 0 | exit 0 | pass |
+| without it (control) | the absolute venv path | exit 3, 1 finding | exit 0 | **fail** |
+
+Both runs report `status: clean`, 0 violations, 272 of 272 categories checked.
+`klt drc --check` on the portable envelope re-verifies both provenance legs
+(`match`, exit 0). klt warns that this build was tested against KLayout
+0.30.14, not the pinned 0.30.12. The control is the whole behaviour change: it
+passed this gate before today on the exception and fails it now. (`--check` is
+not what separates them at this pin — #5709's fix lets it verify the deck leg
+of the control too once the authoring path is gone; the gate is.)
+
+**Replay of the committed history under the gate as changed** (single-commit
+ranges, klt 0.10.12): r11 `034190f`, r12 `9db8282`, r13 `4cd54f6`, r14
+`5bf1ce0`, r15 `b617601` and r16 `264c9b7` all pass with nothing to except —
+their decks are recorded by checkout-relative paths — and the r10 control
+`2beaa5a` fails. The r3–r10 records are unedited; `--changed` gates only what
+a range adds or changes.
+
+**The gate.** `filter_deck_exception` and its two call sites are deleted:
+exit 3 from either leg is fatal for a changed record, with no post-filter.
+The stream splitter's `mapping.json` is kept, as the input of a diagnostic
+printer (`print_findings`) and nothing more, so a finding in document two of
+a changed stream names the tracked record and line rather than a temp part
+deleted on exit. `verification/test-stream-walker.sh` carries that
+document-two case, the retired admitted case and the scan leg's source-line
+remap as fixtures.
+
+**Consequence.** A DRC envelope is taken with `klt drc --portable-paths`
+(`verification/drc/README.md`, dated section of the same day) or with a deck
+path relative to the checkout, as r11–r16 were. §1–3 and §5 are unchanged.

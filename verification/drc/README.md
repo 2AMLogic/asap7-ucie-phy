@@ -1319,3 +1319,24 @@ devices 28,826 / 28,826 / 28,826, `power_connectivity: match`, `body_verificatio
 item 3 stays **unmet**: the best variant is not clean. Unlike the tech-LEF experiments of #444, the via-in-pin control is a usable lever
 for #19; adopting it needs a klt release that carries the field, and the `M1.S.3` residue needs its own explanation. Not done here: the
 lane column (no variant was assembled or graded at column level), STA on any variant, and combinations of the controls.
+
+## Issue #438: every DRC invocation from here on takes `--portable-paths` (2026-12-28)
+
+The record gate no longer admits an absolute top-level `deck` in a changed envelope (decision 0012, dated section of the same day).
+From this date the invocation of record is the r13–r16 one plus `--portable-paths`:
+
+```
+klt drc <gds> --engine klayout --deck-file <asap7.drc> --expect-rule-categories-file <272 ids> \
+    --min-klayout-version 0.30.12 --portable-paths -o <envelope> --format json
+```
+
+**Measured at the pin** (klt 0.10.12, standalone KLayout 0.30.12, scratch, nothing committed): `layout/cells/tx_clk_cell.gds` against
+the packaged deck passed by absolute path. With the flag the envelope records `deck: klayout_tools/decks/asap7.drc`,
+`environment.klayout_binary: klayout` and `portable_paths: true`, and both provenance legs exit 0 (`klt drc --check`: `match`, exit 0).
+Without the flag the same run records the deck's absolute venv path, `lint-envelope` exits 3 on `deck`, and the changed-record gate
+fails — the form r3–r10 were committed in, which passed only on the now-removed exception. Either way the verdict is the same:
+`status: clean`, 0 violations, 272 of 272 categories. A deck path relative to the checkout, as r11–r16 recorded, still passes the gate;
+the flag is the simpler form, and the one the tool's own report recommends.
+
+**Scope.** No committed stream, envelope or run record changed and no DRC run was taken on a committed layout; item 3 stays **unmet**.
+Earlier records are unedited.
