@@ -2,6 +2,28 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-28
+
+- **PR #73**: fix(signoff): clear item-10 stale_evidence and align README T1 section
+- **Issue #70** (closed): T1 item 10 (repo hygiene): re-pin the stale item-10 manifest hash and make the README T1 section match the verdict
+- **PR #74**: docs(spec): declare item 6 analog partition a gap, scope not_applicable to digital
+- **Issue #71** (closed): T1 item 6 (Monte Carlo, analog partition): resolve not_applicable_wrong_partition for the drawn TX/RX cells
+- **PR #68**: docs(drc): attribute the last unexplained router M4 residual to a filed tool gap
+- **PR #67**: fix(layout): put router metal on the deck grid and redraw TX/RX cells to the deck; lane-column DRC 408,004 -> 8,208
+- **PR #62**: fix(layout): stage the ASAP7 layer map for the slice P&R merge; attribute lane-column DRC violations
+- **Issue #57** (closed): Layout: lane column fails ASAP7 DRC (8.1M violations, 65 rules); unblock T1 item 3
+- **PR #60**: refactor: share merged_liberty and derive PnR archive root from the lambdapdk pin
+- **Issue #54** (closed): Finish lambdapdk consolidation: dedupe merged_liberty and the hardcoded pin path in PnR regen
+- **PR #61**: feat(layout): draw wells, contacts, vias and routing in the TX/RX cells; klt lvs matches
+- **Issue #55** (closed): Draw wells, contacts and routing in the TX/RX cell generator so klt lvs can extract the committed topology
+- **PR #56**: feat(layout): write drawn streams at dbu 0.00025 um for klt's asap7 deck
+- **Issue #52** (closed): Regenerate drawn cells and lane column at dbu 0.00025 um so klt accepts them for the asap7 deck
+- **PR #58**: docs(verification): record failing klt drc run on the lane column
+- **PR #53**: docs(evidence): record klt lvs refusals for both partitions; shipped-cell compare matches
+- **PR #50**: feat(layout): assemble the 17-lane bump-pitch column and attest T1 item 2
+- **Issue #35** (closed): T1 item 2c: lane-column assembly, pad check record and item-2 envelope
+- **Issue #18** (closed): T1 item 2 (layout): routed lane-datapath GDS from a committed P&R flow plus drawn TX/RX cell GDS placed in the bump-pitch lane column
+
 ### 2026-10-27
 
 - **PR #48**: fix: load pinned lambdapdk module directly in PnR regen script
