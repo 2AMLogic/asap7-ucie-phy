@@ -29,6 +29,14 @@
 #                   invoked) while a range with no diff at all still fails
 #                   the empty-range guard, and a deletion beside an added
 #                   record gates only the addition (#403)
+#   print_findings  exit 3 from either klt leg is fatal with nothing
+#                   admitted (#438): a path finding in document two of a
+#                   changed stream fails the gate naming the tracked record
+#                   (and, for scan, the source line), never the deleted
+#                   temp part; a changed *.envelope.json with an absolute
+#                   top-level deck is refused -- the case the retired
+#                   decision-0012 exception used to admit; a report of an
+#                   unexpected schema or total is dumped raw beside the list
 #
 # Stdlib only: bash, git, python3 and an exported klt function stub. No
 # network, no runner assumptions, no real klayout-tools; everything lives
@@ -240,12 +248,87 @@ else
     ok "split_stream writes no mapping.json for a mixed batch"
 fi
 
+# --- print_findings: remapped diagnostics, and the raw dump on a surprise ---
+#
+# The printer runs only after a klt leg exited 3. It must name the tracked
+# record (and for scan the source line = part offset + part line - 1), pass a
+# single-document record through unchanged, and dump klt's raw report when
+# the schema_version or the total is not what it expects.
+
+pf="$tmp/pf"
+mkdir -p "$pf"
+printf '{"%s": {"path": "data/leaky.json", "offset": 4}}' "$pf/data__leaky.json.doc2.json" > "$pf/mapping.json"
+printf '{}' > "$pf/empty-mapping.json"
+printf '%s' '{"schema_version": 1, "leak_count": 2, "files": [
+  {"file": "data/one.json", "leaks": [{"kind": "home-path", "match": "/home/u/a\",", "line": 3}]},
+  {"file": "'"$pf"'/data__leaky.json.doc2.json",
+   "leaks": [{"kind": "home-path", "match": "/home/u/b\",", "line": 2}]}]}' > "$pf/scan.json"
+printf '%s' '{"schema_version": 1, "finding_count": 1, "files": [
+  {"file": "'"$pf"'/data__leaky.json.doc2.json",
+   "findings": [{"field": "deck", "match": "/tmp/venv/asap7.drc"}]}]}' > "$pf/lint.json"
+printf '%s' '{"schema_version": 2, "finding_count": 0, "files": []}' > "$pf/schema2.json"
+printf '%s' '{"schema_version": 1, "finding_count": 2, "files": [
+  {"file": "data/one.json", "findings": [{"field": "a", "match": "/tmp/a"}]}]}' > "$pf/short.json"
+
+# expect_line DESC REPORT KIND MAPPING WANT_LINE -- print_findings KIND over
+# REPORT with MAPPING lists WANT_LINE on stderr and exits 0: the printer
+# carries no verdict, the caller fails unconditionally after it.
+expect_line() {
+    local desc="$1" report="$2" kind="$3" mapping="$4" want="$5" rc=0
+    print_findings "$kind" "$report" "$mapping" > "$pf/out" 2> "$pf/err" || rc=$?
+    assert_eq "$desc: printer exits 0 (no verdict of its own)" "$rc" "0"
+    if grep -qF -- "$want" "$pf/err"; then
+        ok "$desc: reports '$want'"
+    else
+        not_ok "$desc: did not report '$want': $(cat "$pf/err")"
+    fi
+}
+
+expect_line "scan leak in document two of a split stream" "$pf/scan.json" scan "$pf/mapping.json" \
+    "  data/leaky.json:5 :: home-path = /home/u/b\","
+expect_line "scan leak in a single-document record passes through" "$pf/scan.json" scan "$pf/mapping.json" \
+    "  data/one.json:3 :: home-path = /home/u/a\","
+expect_line "lint finding in document two of a split stream" "$pf/lint.json" lint-envelope "$pf/mapping.json" \
+    "  data/leaky.json :: deck = /tmp/venv/asap7.drc"
+expect_line "a split part absent from the mapping is named as klt named it" "$pf/lint.json" lint-envelope "$pf/empty-mapping.json" \
+    "  $pf/data__leaky.json.doc2.json :: deck = /tmp/venv/asap7.drc"
+
+rc=0
+print_findings lint-envelope "$pf/schema2.json" "$pf/mapping.json" > "$pf/out" 2> "$pf/err" || rc=$?
+assert_eq "printer exits 3 on a report whose schema_version is not 1" "$rc" "3"
+if grep -qF "schema_version 2" "$pf/err" && grep -qF "dumping klt's raw report" "$pf/err" \
+    && grep -qF '"schema_version": 2' "$pf/err"; then
+    ok "printer dumps the raw report on a schema surprise"
+else
+    not_ok "printer did not dump the raw report on a schema surprise: $(cat "$pf/err")"
+fi
+
+rc=0
+print_findings lint-envelope "$pf/short.json" "$pf/mapping.json" > "$pf/out" 2> "$pf/err" || rc=$?
+assert_eq "printer exits 0 after an accounting mismatch (still no verdict)" "$rc" "0"
+if grep -qF "  data/one.json :: a = /tmp/a" "$pf/err" \
+    && grep -qF "accounting mismatch: klt reported 2 finding(s), the printer listed 1" "$pf/err" \
+    && grep -qF "dumping klt's raw report" "$pf/err"; then
+    ok "printer lists what it found and dumps the raw report on an accounting mismatch"
+else
+    not_ok "printer did not report the accounting mismatch: $(cat "$pf/err")"
+fi
+if [ -s "$pf/out" ]; then
+    not_ok "printer wrote to stdout (findings belong on stderr beside the failure)"
+else
+    ok "printer writes nothing to stdout"
+fi
+
 # --- --changed: exact slices handed to klt, and the fail-closed splitter leg -
 #
 # A throwaway git repo whose verification/ is the real gate (its
 # BASH_SOURCE-relative cd targets the fixture repo) and an exported klt
-# function stub: a clean env-provenance verdict plus a log of every input
-# file's exact bytes, so the test can prove what the splitter handed to klt.
+# function stub shaped like klt 0.10.12's env-provenance reports: it logs
+# every input file's exact bytes, reports each unallowed absolute string
+# value as a lint-envelope finding and each /home line as a scan leak (the
+# line is 1-based within the file klt was handed), and exits 3 when it
+# reported anything. KLT_STUB_SKIP_LINT=1 returns a clean lint verdict so a
+# test can reach the scan leg, which the real lint would reach first.
 
 repo="$tmp/repo"
 git init -q -b main "$repo"
@@ -254,15 +337,43 @@ cp "$gate" "$repo/verification/check-records-json.sh"
 
 klt() {
     python3 - "$@" <<'STUB'
+import json
 import os
+import re
 import sys
 
+args = sys.argv[1:]
+scan = args[1] == "scan"
+allowed = [args[i + 1] for i, a in enumerate(args) if a == "--allow-prefix"]
+files = [a for a in args if os.path.isfile(a)]
+
 with open(os.environ["KLT_STUB_LOG"], "a", encoding="utf-8") as out:
-    for a in sys.argv[1:]:
-        if os.path.isfile(a):
-            with open(a, "rb") as fh:
-                out.write("file\t%s\t%s\n" % (a, fh.read().hex()))
-print('{"schema_version": 1, "finding_count": 0, "leak_count": 0, "files": []}')
+    for a in files:
+        with open(a, "rb") as fh:
+            out.write("file\t%s\t%s\n" % (a, fh.read().hex()))
+
+items = "leaks" if scan else "findings"
+report = {"schema_version": 1, "files": []}
+for a in files:
+    if not scan and os.environ.get("KLT_STUB_SKIP_LINT"):
+        break
+    with open(a, encoding="utf-8") as fh:
+        text = fh.read()
+    entry = {"file": a, items: []}
+    if scan:
+        for i, line in enumerate(text.split("\n"), 1):
+            m = re.search(r"/home/\S+", line)
+            if m:
+                entry["leaks"].append({"kind": "home-path", "match": m.group(0), "line": i})
+    else:
+        for field, m in re.findall(r'"([^"]+)"\s*:\s*"(/[^"]*)"', text):
+            if not any(m.startswith(p) for p in allowed):
+                entry["findings"].append({"field": field, "match": m})
+    report["files"].append(entry)
+count = sum(len(e[items]) for e in report["files"])
+report["leak_count" if scan else "finding_count"] = count
+print(json.dumps(report))
+sys.exit(3 if count else 0)
 STUB
 }
 export -f klt
@@ -402,6 +513,115 @@ if grep -q "the stream splitter failed" "$tmp/chg2.err"; then
     ok "--changed cites 'the stream splitter failed' on stderr"
 else
     not_ok "--changed failed without citing the splitter: $(cat "$tmp/chg2.err")"
+fi
+
+# --- --changed: exit 3 is fatal and findings name the tracked record (#438) ---
+#
+# The decision-0012 deck exception is gone, so there is no post-filter: any
+# finding on a changed record fails the gate. What must survive is the
+# diagnostic: a finding in document two of a changed stream names the tracked
+# record (and for scan the source line), not the temp part the gate deleted.
+
+# changed_gate DESC WANT_LINE BASE ENV_ASSIGNMENTS... -- run the gate in the
+# fixture repo with the klt stub; assert exit 1, WANT_LINE on stderr and no
+# deleted split part named there.
+changed_gate() {
+    local desc="$1" want="$2" base="$3"
+    shift 3
+    : > "$stublog"
+    rc=0
+    ( cd "$repo" && env KLT_STUB_LOG="$stublog" "$@" \
+        bash verification/check-records-json.sh --changed --base "$base" ) \
+        > "$tmp/gate.out" 2> "$tmp/gate.err" || rc=$?
+    assert_eq "$desc: exits 1" "$rc" "1"
+    if grep -qF -- "$want" "$tmp/gate.err"; then
+        ok "$desc: names '$want'"
+    else
+        not_ok "$desc: did not name '$want': $(cat "$tmp/gate.err")"
+    fi
+    if grep -q "doc2.json" "$tmp/gate.err"; then
+        not_ok "$desc: stderr names the deleted split part: $(grep doc2 "$tmp/gate.err")"
+    else
+        ok "$desc: stderr never names the deleted split part"
+    fi
+    if grep -qF -- "--portable-paths" "$tmp/gate.err"; then
+        ok "$desc: the failure points at --portable-paths"
+    else
+        not_ok "$desc: the failure does not mention --portable-paths: $(tail -n 1 "$tmp/gate.err")"
+    fi
+}
+
+# The splitter-failure case above corrupted data/stream.json in the working
+# tree without committing it; put it back so the next ranges gate only what
+# they add.
+git -C "$repo" checkout -q -- data/stream.json
+retire_base="$(git -C "$repo" rev-parse HEAD)"
+
+# A two-document stream whose second document carries an absolute path on
+# its second line (line 5 of the record, line 2 of the part).
+python3 - "$repo" <<'PY'
+import os
+import sys
+
+data = os.path.join(sys.argv[1], "data")
+with open(os.path.join(data, "leaky.json"), "wb") as fh:
+    fh.write(b'{\n  "ok": 1\n}\n{\n  "scratch": "/tmp/run/x"\n}\n')
+PY
+git -C "$repo" add -A
+git -C "$repo" -c user.name=t -c user.email=t@example.com commit -qm leaky-stream
+changed_gate "a path finding in document two of a changed stream" \
+    "  data/leaky.json :: scratch = /tmp/run/x" "$retire_base"
+
+# The one case the retired exception admitted: a changed *.envelope.json
+# whose top-level deck is the absolute path the envelope itself declares.
+# It passed under the old gate; it must fail now.
+leaky_base="$(git -C "$repo" rev-parse HEAD)"
+python3 - "$repo" <<'PY'
+import os
+import sys
+
+data = os.path.join(sys.argv[1], "data")
+with open(os.path.join(data, "cell.envelope.json"), "wb") as fh:
+    fh.write(b'{\n  "deck": "/tmp/venv/lib/python3.13/site-packages/klayout_tools/decks/asap7.drc",\n'
+             b'  "status": "clean"\n}\n')
+PY
+git -C "$repo" add -A
+git -C "$repo" -c user.name=t -c user.email=t@example.com commit -qm absolute-deck
+changed_gate "a changed envelope with an absolute top-level deck" \
+    "  data/cell.envelope.json :: deck = /tmp/venv/lib/python3.13/site-packages/klayout_tools/decks/asap7.drc" \
+    "$leaky_base"
+
+# The scan leg: lint is clean (the stub is told to skip it), scan reports the
+# home path at line 2 of the doc-2 part, and the gate names line 5 of the
+# record (part offset 4 + 2 - 1). Its failure text cites the content hash,
+# not --portable-paths, so only the exit, the line and the part are asserted.
+home_base="$(git -C "$repo" rev-parse HEAD)"
+python3 - "$repo" <<'PY'
+import os
+import sys
+
+data = os.path.join(sys.argv[1], "data")
+with open(os.path.join(data, "leaky.json"), "wb") as fh:
+    fh.write(b'{\n  "ok": 1\n}\n{\n  "scratch": "/home/ubuntu/run/x"\n}\n')
+PY
+git -C "$repo" add -A
+git -C "$repo" -c user.name=t -c user.email=t@example.com commit -qm home-leak
+: > "$stublog"
+rc=0
+( cd "$repo" && env KLT_STUB_LOG="$stublog" KLT_STUB_SKIP_LINT=1 \
+    bash verification/check-records-json.sh --changed --base "$home_base" ) \
+    > "$tmp/gate.out" 2> "$tmp/gate.err" || rc=$?
+assert_eq "a home path in document two of a changed stream, scan leg: exits 1" "$rc" "1"
+want="  data/leaky.json:5 :: home-path = /home/ubuntu/run/x\""
+if grep -qF -- "$want" "$tmp/gate.err"; then
+    ok "scan leg names the record line: '$want'"
+else
+    not_ok "scan leg did not name the record line '$want': $(cat "$tmp/gate.err")"
+fi
+if grep -q "doc2.json" "$tmp/gate.err"; then
+    not_ok "scan leg stderr names the deleted split part: $(grep doc2 "$tmp/gate.err")"
+else
+    ok "scan leg stderr never names the deleted split part"
 fi
 
 echo "----"

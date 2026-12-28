@@ -32,7 +32,9 @@
 #                       exit 3 from either is fatal for a changed record,
 #                       exit 1 (some record does not parse) is fatal. The
 #                       whole-set run stays validity-only; this mode never
-#                       re-lints frozen history.
+#                       re-lints frozen history. Nothing is admitted: there
+#                       is no post-filter between a leg's exit 3 and the
+#                       failure (see NO EXCEPTIONS below).
 #
 # Record set: every tracked *.json file, minus the four tool directories
 # (.loom/, .claude/, .agents/, .github/ -- vendored tool configuration, not
@@ -58,31 +60,22 @@
 # absolute path and never be seen. The --changed mode closes that by
 # splitting each multi-document record into per-document temp files (exact
 # byte slices, so content is unchanged) and remapping klt's diagnostics back
-# to the real record path and line before the deck-exception filter judges
-# them. Default mode stays findings-tolerant (validity-only) and hands klt
+# to the real record path and line before they are reported. Default mode
+# stays findings-tolerant (validity-only) and hands klt
 # the single-document partition only -- a stream record gets the per-document
 # validity verdict there, and its absolute paths are covered forward-only by
 # --changed.
 #
-# THE DECK EXCEPTION (decision 0012; 2AMLogic/klayout-tools#5709) -- read
-# before loosening it. While #5709 is open every klt-generated DRC envelope
-# records its deck as a bare absolute host path (a uv cache directory keyed
-# by a build hash; measured again at the 0.9.2 pin -- a pin bump is not the
-# remedy). A fresh envelope is the repo's primary evidence product, so the
-# changed-record gate admits exactly one thing: the top-level `deck` field of
-# a changed *.envelope.json -- the dotted field `deck` for lint-envelope, the
-# single line carrying that field for scan (scan is text-matched, so the line
-# is matched against the value the envelope itself declares). Nothing else is
-# admitted: NOT --allow-prefix /home/..., which the tool's help rules out
-# because a lint whose verdict depends on the linting machine cannot be
-# trusted in CI. The post-filter reconciles what it classified against the
-# report's own schema_version and total (finding_count / leak_count) and
-# refuses to pass on any mismatch, so a report-schema change under pin drift
-# fails loudly instead of silently voiding the exception walk. The exception
-# is self-limiting -- once klt stops writing the absolute path, the finding
-# it admits no longer exists. REMOVE it when #5709 is closed and
-# .github/klt-version is at or past the fix, verified by regenerating a DRC
-# envelope and confirming the top-level deck is no longer absolute.
+# NO EXCEPTIONS. A changed record fails this gate on any finding, the
+# top-level `deck` of a klt DRC envelope included. Decision 0012 §4 admitted
+# that one field while klt wrote it as a bare absolute host path; the
+# admission was removed on 2026-12-28 (issue #438; dated section at the end
+# of that decision) once `klt drc --portable-paths` (2AMLogic/klayout-tools
+# #8986, first released in klt 0.10.1) records a packaged deck as
+# `klayout_tools/decks/<name>` and `klt drc --check` re-verifies it there.
+# Take envelopes with --portable-paths, or name the deck by a path relative
+# to the checkout as r11-r16 did; never --allow-prefix /home/... or /tmp
+# (the tool's help rules out a verdict that depends on the linting machine).
 #
 # NO VACUOUS PASS. The changed-record list "cannot be computed" -- and the
 # gate FAILS -- when the base is not a commit this checkout can see, when the
@@ -99,7 +92,7 @@
 # --validate is the mode check.sh consumes: git and python3 only, never klt,
 # so check.sh stays off the signoff toolchain. This script itself needs
 # python3 in every mode (the per-document validity walk; the stream splitter
-# and the decision-0012 deck-exception filter too in --changed) and klt in
+# and the finding printer too in --changed) and klt in
 # default and --changed modes; it fails loudly when either is missing rather
 # than reporting a vacuous pass.
 
@@ -136,8 +129,8 @@ fail() {
 #                  mapping each part path to {"path": <real record>,
 #                  "offset": <1-based line where the document starts in the
 #                  original>}, and prints one part path per line (--changed
-#                  mode; the deck-exception filter remaps klt diagnostics back
-#                  to the real record before judging them).
+#                  mode; print_findings remaps klt diagnostics back to the
+#                  real record before reporting them).
 # One copy of the walk, used by validate_stream and split_stream.
 walk_stream() {
     python3 -c '
@@ -222,30 +215,31 @@ split_stream() {
     walk_stream --split "$1" < "$1/multi.txt"
 }
 
-# The decision-0012 deck-exception post-filter -- one copy for both klt legs
-# of --changed mode. kind ($1) selects the leg: "lint-envelope" judges
-# findings (field-matched), "scan" judges leaks (line-matched); $2 is that
-# leg's klt JSON report, $3 the stream-split mapping ({} when none was
-# split). Shared contract: refuse on a report schema_version other than 1 or
-# on a finding_count/leak_count reconciliation mismatch; remap split-part
-# file/line back to the real record; except exactly the top-level `deck`
-# field of a changed *.envelope.json (the value the envelope itself
-# declares); exit 3 on any residual, exit 0 when only the exception applied.
-filter_deck_exception() {
+# The changed-record finding printer -- one copy for both klt legs of
+# --changed mode, run only after a leg has already exited 3. kind ($1)
+# selects the leg: "lint-envelope" lists findings (field-matched), "scan"
+# lists leaks (line-matched); $2 is that leg's klt JSON report, $3 the
+# stream-split mapping ({} when none was split). Every finding is listed
+# with its split-part file/line remapped back to the real record, so a
+# finding in document two of a stream names the tracked record and the line
+# to fix rather than a temp part deleted on exit. It reports and admits
+# nothing: it exits 0 once it has listed (no verdict of its own; the caller
+# fails right after it whatever it prints) and 3 only on the schema dump. A
+# report whose schema_version or total is not what this printer expects is
+# dumped raw as well, so a report-schema change under pin drift cannot leave
+# the failure standing over an empty or partial list.
+print_findings() {
     python3 - "$1" "$2" "$3" <<'PY'
 import json, sys
 
 kind = sys.argv[1]
-report = json.load(open(sys.argv[2], encoding="utf-8"))
-mapping = json.load(open(sys.argv[3], encoding="utf-8"))
+with open(sys.argv[2], encoding="utf-8") as fh:
+    report = json.load(fh)
+with open(sys.argv[3], encoding="utf-8") as fh:
+    mapping = json.load(fh)
 scan = kind == "scan"
-items, total_key = ("leaks", "leak_count") if scan else ("findings", "finding_count")
-noun, unit = ("leak", "deck line") if scan else ("finding", "deck field")
-
-def refuse(msg):
-    print(f"{kind}: {msg} -- the report schema is not what this filter "
-          f"expects; refusing to pass", file=sys.stderr)
-    sys.exit(3)
+items, total_key, noun = (("leaks", "leak_count", "leak") if scan
+                          else ("findings", "finding_count", "finding"))
 
 def remap(name, line):
     m = mapping.get(name)
@@ -253,63 +247,28 @@ def remap(name, line):
         return name, line
     return (m["path"], m["offset"] + line - 1) if scan else (m["path"], line)
 
-def deck_declared(name):
-    # The top-level `deck` of a changed *.envelope.json as the envelope
-    # itself declares it, plus (scan only) the 1-based line carrying the
-    # field. raw_decode, not json.load: a record may be a document stream
-    # (decision 0011-json-document-stream); the deck lives in doc 1.
-    if not name.endswith(".envelope.json"):
-        return None, None
-    try:
-        with open(name, encoding="utf-8") as fh:
-            text = fh.read()
-        deck = json.JSONDecoder().raw_decode(text)[0].get("deck")
-        if scan and isinstance(deck, str):
-            for i, line in enumerate(text.split("\n"), 1):
-                if line.strip().startswith('"deck"'):
-                    return deck, i
-        return deck, None
-    except Exception:
-        return None, None
+def dump_raw(why):
+    print(f"{kind}: {why} -- dumping klt's raw report", file=sys.stderr)
+    print(json.dumps(report, indent=2), file=sys.stderr)
 
 if report.get("schema_version") != 1:
-    refuse(f"report schema_version {report.get('schema_version')!r} is not 1")
-residual = []
-excepted = 0
+    dump_raw(f"report schema_version {report.get('schema_version')!r} is not 1")
+    sys.exit(3)
+
+listed = 0
 for f in report.get("files", []):
     name, _ = remap(f.get("file", ""), 0)
-    deck, deck_line = deck_declared(name)
     for x in f.get(items, []):
+        listed += 1
         if scan:
-            match = x.get("match", "")
             _, real_line = remap(f.get("file", ""), x.get("line"))
-            is_deck = (isinstance(deck, str) and deck_line is not None
-                       and real_line == deck_line
-                       and match.startswith(deck) and match.rstrip('",') == deck)
-            entry = (name, x.get("kind"), real_line, match)
+            print(f"  {name}:{real_line} :: {x.get('kind')} = {x.get('match', '')}", file=sys.stderr)
         else:
-            is_deck = (isinstance(deck, str) and x.get("field") == "deck"
-                       and x.get("match") == deck)
-            entry = (name, x.get("field"), x.get("match"))
-        if is_deck:
-            excepted += 1
-        else:
-            residual.append(entry)
-total = report.get(total_key)
-if total != excepted + len(residual):
-    refuse(f"report accounting mismatch: klt reported {total!r} {noun}(s), "
-           f"the filter classified {excepted + len(residual)}")
-if residual:
-    for e in residual:
-        if scan:
-            print(f"  {e[0]}:{e[2]} :: {e[1]} = {e[3]}", file=sys.stderr)
-        else:
-            print(f"  {e[0]} :: {e[1]} = {e[2]}", file=sys.stderr)
-    print(f"{kind}: {len(residual)} {noun}(s) remain after the decision-0012 "
-          f"deck exception ({excepted} excepted {unit}(s))", file=sys.stderr)
-    sys.exit(3)
-print(f"{kind}: only the decision-0012 deck exception applied "
-      f"({excepted} excepted {unit}(s)); nothing else")
+            print(f"  {name} :: {x.get('field')} = {x.get('match')}", file=sys.stderr)
+print(f"{kind}: {listed} {noun}(s) in a record added or changed by this range", file=sys.stderr)
+if report.get(total_key) != listed:
+    dump_raw(f"report accounting mismatch: klt reported {report.get(total_key)!r} "
+             f"{noun}(s), the printer listed {listed}")
 PY
 }
 
@@ -345,7 +304,7 @@ if [ "${#records[@]}" -eq 0 ]; then
     fail "the tracked JSON record set is empty -- the gate cannot run and must not look like it passed"
 fi
 
-command -v python3 >/dev/null 2>&1 || fail "python3 not found on PATH -- cannot run the per-document validity walk, the stream splitter or the decision-0012 deck-exception filter; a gate that cannot run must not look like one that passed"
+command -v python3 >/dev/null 2>&1 || fail "python3 not found on PATH -- cannot run the per-document validity walk, the stream splitter or the finding printer; a gate that cannot run must not look like one that passed"
 
 # --- the per-document walk (every mode) ---
 
@@ -402,7 +361,7 @@ if [ "$CHANGED" -eq 1 ]; then
     # Partition the changed records by document count (the walk above already
     # counted every tracked record). Multi-document streams are split into
     # per-document temp files so klt sees every document (see STREAM
-    # COVERAGE); the filter remaps diagnostics back to the real path/line.
+    # COVERAGE); print_findings remaps diagnostics back to the real path/line.
     single_doc=()
     multi_doc=()
     for r in "${changed_records[@]}"; do
@@ -443,7 +402,8 @@ if [ "$CHANGED" -eq 1 ]; then
     fi
 
     # lint-envelope over the changed records (streams as per-document parts),
-    # with the class-2 prefix set.
+    # with the class-2 prefix set. Exit 3 is fatal: the findings are listed
+    # with split parts remapped back to the real record, then the gate fails.
     lint_args=(--format json)
     for p in "${CLASS2_PREFIXES[@]}"; do lint_args+=(--allow-prefix "$p"); done
     lint_rc=0
@@ -451,14 +411,8 @@ if [ "$CHANGED" -eq 1 ]; then
     case "$lint_rc" in
         0) echo "records-json: lint-envelope: ${#changed_records[@]} changed record(s) carry no absolute host path outside the declared prefixes" ;;
         3)
-            # Post-filter the decision-0012 deck exception (with the stream
-            # split remapped back to real paths), then judge the residual.
-            # A finding survives unless it is exactly the top-level `deck`
-            # field of a changed *.envelope.json whose value is the deck path
-            # that envelope itself declares.
-            if ! filter_deck_exception lint-envelope "$lint_report" "$mapping"; then
-                fail "a record added or changed by this range carries an absolute host path (findings above). The frozen history of decision 0012 (spec/decisions/0012-record-path-hygiene-gate.md) is not reopened by this gate: write repo-relative references or a content hash, and cite a deck by provenance.deck.content_hash, never by path"
-            fi
+            print_findings lint-envelope "$lint_report" "$mapping"
+            fail "a record added or changed by this range carries an absolute host path (findings above). Decision 0012 (spec/decisions/0012-record-path-hygiene-gate.md) admits no field of a new record: write repo-relative references or a content hash, cite a deck by provenance.deck.content_hash never by path, and take klt envelopes with --portable-paths"
             ;;
         1) fail "a record added or changed by this range does not parse (named above); every changed record must parse" ;;
         2) fail "lint-envelope usage error (exit 2) -- the changed-record invocation is broken" ;;
@@ -466,26 +420,21 @@ if [ "$CHANGED" -eq 1 ]; then
     esac
 
     # scan over the changed records: no home-directory path may arrive.
-    # scan is line-matched and has no field or exception flag, so the deck
-    # exception here is the single line carrying the top-level `deck` field,
-    # matched against the value the envelope itself declares (lines remapped
-    # out of split parts first).
+    # scan is line-matched; exit 3 is fatal, with leak lines remapped out of
+    # split parts before they are listed.
     scan_rc=0
     klt env-provenance scan --format json "${klt_inputs[@]}" > "$scan_report" || scan_rc=$?
     case "$scan_rc" in
         0) echo "records-json: scan: ${#changed_records[@]} changed record(s) name no home directory" ;;
         3)
-            # Post-filter the decision-0012 deck exception for the scan leg
-            # (line-matched -- see above), then judge the residual.
-            if ! filter_deck_exception scan "$scan_report" "$mapping"; then
-                fail "a record added or changed by this range carries a home-directory path (leaks above). Decision 0012 (spec/decisions/0012-record-path-hygiene-gate.md) gates new records on scan: a run record cites a deck by provenance.deck.content_hash, never by path"
-            fi
+            print_findings scan "$scan_report" "$mapping"
+            fail "a record added or changed by this range carries a home-directory path (leaks above). Decision 0012 (spec/decisions/0012-record-path-hygiene-gate.md) gates new records on scan: a run record cites a deck by provenance.deck.content_hash, never by path"
             ;;
         1) fail "scan could not read a record added or changed by this range (named above)" ;;
         *) fail "scan exited $scan_rc on the changed records (expected 0, 3 or 1) -- treating as a failure" ;;
     esac
 
-    echo "records-json: changed-record gate: PASS -- ${#changed_records[@]} changed record(s) clean under lint-envelope (class-2 prefixes) and scan; deck exception per decision 0012 where it applied"
+    echo "records-json: changed-record gate: PASS -- ${#changed_records[@]} changed record(s) clean under lint-envelope (class-2 prefixes) and scan"
     exit 0
 fi
 

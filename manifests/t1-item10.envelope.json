@@ -129,7 +129,7 @@
         "role": "hygiene",
         "path": "spec/decisions/0012-record-path-hygiene-gate.md",
         "passed": true,
-        "content_hash": "sha256:aac7571122f702054c9e531f67c515d6a507d8b71c99a5764f2885f39a67836a"
+        "content_hash": "sha256:f670f7e35167d049ddc18c79d37f9d2b936bf6c0cb2f9e7c870a61308ca03fbc"
       },
       {
         "check": "present",
@@ -178,7 +178,7 @@
         "role": "hygiene",
         "path": "verification/check-records-json.sh",
         "passed": true,
-        "content_hash": "sha256:127359045b0215894d4652ec0838ea4e2172be8927acf110a39f8d321bb6cab8"
+        "content_hash": "sha256:f344cf208b81fee67ac9d32aa3e52c35ee3719cb2eb31caa14d77d7125e89678"
       },
       {
         "check": "present",
