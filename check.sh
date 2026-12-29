@@ -107,6 +107,13 @@ run_check "sta/test_target_record.py" \
 run_check "sta/test_two_clock_record.py" \
     python3 -I sta/test_two_clock_record.py
 
+# The registered-full FIFO experiment record (issue #477): the default side still
+# equals the two-clock r2 route, both sides carry the same constraints, the figures
+# sta/README.md quotes hold, and the variant's read side is still the default's.
+# stdlib-only python3.
+run_check "sta/test_wreg_record.py" \
+    python3 -I sta/test_wreg_record.py
+
 # The post-route SDF's clock-mode attribution (issue #467): the committed
 # evidence/sdf-clock-mode.r1.json agrees with the eight committed `klt sta`
 # records it summarizes, names the committed layout/slice_routed.sdf, and that

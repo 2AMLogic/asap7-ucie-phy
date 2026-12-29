@@ -123,11 +123,9 @@ def check_record(record):
     return bad
 
 
-def route(work, pdk_archive):
+def stage(work, pdk_archive):
+    """The new scratch directory `work` with the P&R PDK root; returns (pnr module, root, liberty)."""
     pnr = load(REPO / "layout" / "pnr" / "regen.py")
-    drc = load(REPO / "verification" / "drc" / "pnr_at_pin.py")
-    if pnr.check_input() != 0:
-        sys.exit("the netlist drifted since the committed stream was routed")
     work.mkdir(parents=True, exist_ok=False)
     archive = pnr.L.fetch(work, pdk_archive)
     root = work / "pdk"
@@ -143,31 +141,49 @@ def route(work, pdk_archive):
             "cell_lef": "lef/asap7sc7p5t_28_R.lef",
             "tech_lef": {"nom": "lef/asap7_tech.lef"},
             "gds": "gds/asap7sc7p5t_28_R.gds"}}}))
-    committed = json.loads(pnr.REQUEST.read_text())
-    raw = (pnr.HERE / committed["netlist"]).read_text()
+    return pnr, root, liberty
+
+
+def prepare(out_dir, pnr, liberty, raw, top):
+    """Tie and prove the synthesized netlist `raw` into new directory `out_dir`; returns
+    (netlist path, staging record)."""
+    drc = load(REPO / "verification" / "drc" / "pnr_at_pin.py")
     tied = pnr.tie_constants(raw)
     prepared = pnr.inline_feedthroughs(tied)
-    proof_dir = work / "proof"
-    proof_dir.mkdir()
+    proof_dir = out_dir / "proof"
+    proof_dir.mkdir(parents=True)
     proof = pnr.prove_feedthrough_equivalence(
-        proof_dir, os.path.relpath(liberty, proof_dir), committed["hdl_toplevel"], tied, prepared)
-    netlist = work / "slice_tied.v"
+        proof_dir, os.path.relpath(liberty, proof_dir), top, tied, prepared)
+    netlist = out_dir / "slice_tied.v"
     netlist.write_text(prepared)
-    (work / "staging.json").write_text(json.dumps(
-        {"feedthrough_equivalence": proof, "netlist_hash": drc.sha256(netlist)}))
+    return netlist, {"feedthrough_equivalence": proof, "netlist_hash": drc.sha256(netlist)}
+
+
+def place_and_route(run, request, netlist, root):
+    """`klt place-and-route` of `request` over `netlist` in new directory `run`."""
+    run.mkdir()
+    (run / "request.json").write_text(json.dumps({**request, "netlist": str(netlist)}))
+    cp = subprocess.run(
+        klt() + ["place-and-route", str(run / "request.json"), "--pdk-root", str(root),
+                 "--format", "json"], capture_output=True, text=True, cwd=REPO)
+    (run / "report.json").write_text(cp.stdout)
+    (run / "stderr.log").write_text(cp.stderr)
+    if cp.returncode != 0:
+        sys.exit(f"{run.name}: klt place-and-route exited {cp.returncode}:\n{cp.stdout}{cp.stderr}")
+    print(f"{run.name}: routed", flush=True)
+
+
+def route(work, pdk_archive):
+    if load(REPO / "layout" / "pnr" / "regen.py").check_input() != 0:
+        sys.exit("the netlist drifted since the committed stream was routed")
+    pnr, root, liberty = stage(work, pdk_archive)
+    committed = json.loads(pnr.REQUEST.read_text())
+    netlist, staging = prepare(work, pnr, liberty, (pnr.HERE / committed["netlist"]).read_text(),
+                               committed["hdl_toplevel"])
+    (work / "staging.json").write_text(json.dumps(staging))
     requests = {"control": committed, "two_clock": two_clock_request(committed)}
     for name in ROUTES:
-        run = work / name
-        run.mkdir()
-        (run / "request.json").write_text(json.dumps({**requests[name], "netlist": str(netlist)}))
-        cp = subprocess.run(
-            klt() + ["place-and-route", str(run / "request.json"), "--pdk-root", str(root),
-                     "--format", "json"], capture_output=True, text=True, cwd=REPO)
-        (run / "report.json").write_text(cp.stdout)
-        (run / "stderr.log").write_text(cp.stderr)
-        if cp.returncode != 0:
-            sys.exit(f"{name}: klt place-and-route exited {cp.returncode}:\n{cp.stdout}{cp.stderr}")
-        print(f"{name}: routed", flush=True)
+        place_and_route(work / name, requests[name], netlist, root)
     return 0
 
 
@@ -265,66 +281,75 @@ def summarise(census, netlist, sta):
     }
 
 
-def record(work, pdk_archive, out):
-    if os.path.lexists(out):
-        sys.exit(f"record already exists: {out}")
+def stage_sta(work, pdk_archive):
+    """The `klt sta` PDK root under `work` (the pinned RVT Liberty, as sta/regen.py stages it)."""
     sta_regen = load(HERE / "regen.py")
-    drc = load(REPO / "verification" / "drc" / "pnr_at_pin.py")
-    census = load(HERE / "target_census.py")
-    staging = json.loads((work / "staging.json").read_text())
     libs, others = sta_regen.read_members(sta_regen.L.fetch(work, pdk_archive))
     root = work / "sta_pdk"
     if not root.exists():
         sta_regen.stage_pdk(root, libs, others)
-    base = json.loads(TARGET_REQUEST.read_text())
-    routes = {}
-    for name in ROUTES:
-        run = work / name
-        pnr = json.loads((run / "report.json").read_text())
-        spef = pnr.get("spef_path") or str(pathlib.Path(pnr["verilog_path"]).with_name("slice_route.spef"))
-        request = {**base, "def": pnr["def_path"], "spef": spef}
-        (run / "sta.json").write_text(json.dumps(request))
-        cp = subprocess.run(klt() + ["sta", str(run / "sta.json"), "--pdk-root", str(root), "--format", "json"],
-                            capture_output=True, text=True, cwd=REPO)
-        if not cp.stdout.strip():
-            sys.exit(f"{name}: klt sta exited {cp.returncode} with no report:\n{cp.stderr}")
-        (run / "sta.report.json").write_text(cp.stdout)
-        sta = json.loads(cp.stdout)
-        sent = json.loads((run / "request.json").read_text())
-        sent["netlist"] = "<prepared netlist, netlist_hash>"
-        prov = pnr["provenance"]
-        routes[name] = {
-            "role": ROLES[name],
-            "place_and_route": {
-                "request": sent,
-                "netlist_hash": prov["input"]["content_hash"],
-                "constraint_script": constraint_script(run),
-                "clock_roots": pnr["clock_roots"],
-                "klt_version": prov["klt_version"], "klt_git_commit": prov["klt_git_commit"],
-                "openroad_version": pnr["engine_version"], "klayout_version": prov["klayout_version"],
-                "liberty_hash": prov["deck"]["content_hash"],
-                "status": pnr["status"], "stage_reached": pnr["stage_reached"],
-                "results": {k: pnr[k] for k in (
-                    "core_area_um2", "die_area_um2", "utilization_pct", "wirelength_um",
-                    "route_drc_violation_count", "antenna_violation_count", "clock_skew_ns",
-                    "worst_setup_slack_ns", "worst_hold_slack_ns", "setup_violation_count",
-                    "hold_violation_count", "estimated_power_mw", "warnings")},
-                "outputs": {"def": drc.sha256(pnr["def_path"]), "spef": drc.sha256(spef),
-                            "verilog": drc.sha256(pnr["verilog_path"])},
-            },
-            "timing": {
-                "constraints": request["constraints"],
-                "clock_targets": sta["clock_targets"],
-                "clock_mode": sta["clock_mode"],
-                "klt_version": sta["provenance"]["klt_version"],
-                "openroad_version": sta["engine_version"],
-                "klayout_version": sta["provenance"]["klayout_version"],
-                "def_hash": sta["provenance"]["input"]["content_hash"],
-                "spef_hash": sta["spef_content_hash"],
-                **summarise(census, pathlib.Path(pnr["verilog_path"]), sta),
-            },
-        }
-        print(f"{name}: timed (klt sta exit {cp.returncode})", flush=True)
+    return root
+
+
+def time_route(run, role, root):
+    """Time the route in `run` with sta/slice.sta.target.json; returns its record entry."""
+    drc = load(REPO / "verification" / "drc" / "pnr_at_pin.py")
+    census = load(HERE / "target_census.py")
+    name = run.name
+    pnr = json.loads((run / "report.json").read_text())
+    spef = pnr.get("spef_path") or str(pathlib.Path(pnr["verilog_path"]).with_name("slice_route.spef"))
+    request = {**json.loads(TARGET_REQUEST.read_text()), "def": pnr["def_path"], "spef": spef}
+    (run / "sta.json").write_text(json.dumps(request))
+    cp = subprocess.run(klt() + ["sta", str(run / "sta.json"), "--pdk-root", str(root), "--format", "json"],
+                        capture_output=True, text=True, cwd=REPO)
+    if not cp.stdout.strip():
+        sys.exit(f"{name}: klt sta exited {cp.returncode} with no report:\n{cp.stderr}")
+    (run / "sta.report.json").write_text(cp.stdout)
+    sta = json.loads(cp.stdout)
+    sent = json.loads((run / "request.json").read_text())
+    sent["netlist"] = "<prepared netlist, netlist_hash>"
+    prov = pnr["provenance"]
+    entry = {
+        "role": role,
+        "place_and_route": {
+            "request": sent,
+            "netlist_hash": prov["input"]["content_hash"],
+            "constraint_script": constraint_script(run),
+            "clock_roots": pnr["clock_roots"],
+            "klt_version": prov["klt_version"], "klt_git_commit": prov["klt_git_commit"],
+            "openroad_version": pnr["engine_version"], "klayout_version": prov["klayout_version"],
+            "liberty_hash": prov["deck"]["content_hash"],
+            "status": pnr["status"], "stage_reached": pnr["stage_reached"],
+            "results": {k: pnr[k] for k in (
+                "core_area_um2", "die_area_um2", "utilization_pct", "wirelength_um",
+                "route_drc_violation_count", "antenna_violation_count", "clock_skew_ns",
+                "worst_setup_slack_ns", "worst_hold_slack_ns", "setup_violation_count",
+                "hold_violation_count", "estimated_power_mw", "warnings")},
+            "outputs": {"def": drc.sha256(pnr["def_path"]), "spef": drc.sha256(spef),
+                        "verilog": drc.sha256(pnr["verilog_path"])},
+        },
+        "timing": {
+            "constraints": request["constraints"],
+            "clock_targets": sta["clock_targets"],
+            "clock_mode": sta["clock_mode"],
+            "klt_version": sta["provenance"]["klt_version"],
+            "openroad_version": sta["engine_version"],
+            "klayout_version": sta["provenance"]["klayout_version"],
+            "def_hash": sta["provenance"]["input"]["content_hash"],
+            "spef_hash": sta["spef_content_hash"],
+            **summarise(census, pathlib.Path(pnr["verilog_path"]), sta),
+        },
+    }
+    print(f"{name}: timed (klt sta exit {cp.returncode})", flush=True)
+    return entry
+
+
+def record(work, pdk_archive, out):
+    if os.path.lexists(out):
+        sys.exit(f"record already exists: {out}")
+    staging = json.loads((work / "staging.json").read_text())
+    root = stage_sta(work, pdk_archive)
+    routes = {name: time_route(work / name, ROLES[name], root) for name in ROUTES}
     doc = {"schema": SCHEMA, "issue": 456, "feedthrough_equivalence": staging["feedthrough_equivalence"],
            "routes": routes}
     bad = check_record(doc)
