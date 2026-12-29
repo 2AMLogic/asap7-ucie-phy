@@ -38,6 +38,14 @@ documents are accepted; values are left to klt to validate. The object is printe
 the output hashes (null when the option is omitted, and the request is then unchanged).
 It is also printed on stderr when klt fails.
 
+--tie-hi-pin and --tie-hi-via-tielo are the two tie-cell remedies of issue #476; both
+change scratch copies only. --tie-hi-pin edits TIEHIx1's abstract in the staged cell LEF:
+no-bottom-arm moves the output pin's bottom arm to the obstruction section, bar-only moves
+both arms, so the router can no longer land on them. The GDS cell is not touched.
+--tie-hi-via-tielo replaces every TIEHIx1 in the prepared netlist by a TIELOx1 driving an
+INVx1. The rewrite is textual and follows regen.py's Yosys equivalence proof, which reads the
+library as blackboxes and so cannot cover it; it rests on the three cells' Liberty functions.
+
 Exit 0 on a completed run, 3 if the netlist drifted since the committed stream was
 routed (regen.py --check-input), 4 if klt failed, 2 on bad input.
 """
@@ -59,6 +67,47 @@ ROUTE_PIN_ACCESS_KEYS = ("via_access_layer", "via_in_pin_bottom_layer", "via_in_
                          "min_access_points", "no_pin_access")
 VIA12_BLOCK = re.compile(r"^VIA VIA12 Default\n.*?^END VIA12\n", re.M | re.S)
 M1_BLOCK = re.compile(r"^LAYER M1\n.*?^END M1\n", re.M | re.S)
+
+
+TIEHI = "TIEHIx1_ASAP7_75t_R"
+TIEHI_MACRO = re.compile(rf"^MACRO {TIEHI}\n.*?^END {TIEHI}\n", re.M | re.S)
+# pin rect -> the obstruction rect that replaces it (stopping at the vertical bar, x = 0.126)
+TIEHI_ARMS = {
+    "bottom": ("        RECT 0.067 0.07 0.144 0.088 ;\n", "      RECT 0.067 0.07 0.126 0.088 ;\n"),
+    "top": ("        RECT 0.094 0.225 0.144 0.243 ;\n", "      RECT 0.094 0.225 0.126 0.243 ;\n"),
+}
+TIE_HI_PIN_MODES = {"no-bottom-arm": ("bottom",), "bar-only": ("bottom", "top")}
+TIEHI_INSTANCE = re.compile(
+    rf"^([ \t]*){TIEHI}[ \t]+([A-Za-z_]\w*)\s*\(\s*\.H\(\s*([^()]+?)\s*\)\s*\)\s*;\n", re.M)
+
+
+def restrict_tie_hi_pin(lef, mode):
+    """The cell LEF with arms of TIEHIx1's output pin turned into obstructions (scratch copy only)."""
+    block = TIEHI_MACRO.findall(lef)
+    if len(block) != 1:
+        raise ValueError(f"cell LEF does not carry exactly one MACRO {TIEHI}")
+    new = block[0]
+    for arm in TIE_HI_PIN_MODES[mode]:
+        pin, obs = TIEHI_ARMS[arm]
+        if new.count(pin) != 1 or new.count("  OBS\n    LAYER M1 ;\n") != 1:
+            raise ValueError(f"MACRO {TIEHI}: the {arm} arm or the M1 OBS header is not as expected")
+        new = new.replace(pin, "").replace("  OBS\n    LAYER M1 ;\n", "  OBS\n    LAYER M1 ;\n" + obs)
+    return lef.replace(block[0], new)
+
+
+def tie_hi_via_tielo(netlist):
+    """Every TIEHIx1 instance as TIELOx1 + INVx1; returns the netlist and the number replaced."""
+    def repl(m):
+        indent, name, net = m.groups()
+        wire = f"{name}_tielo_n"
+        return (f"{indent}wire {wire};\n"
+                f"{indent}TIELOx1_ASAP7_75t_R {name}_tielo (.L({wire}));\n"
+                f"{indent}INVx1_ASAP7_75t_R {name} (.A({wire}), .Y({net}));\n")
+
+    out, count = TIEHI_INSTANCE.subn(repl, netlist)
+    if not count or re.search(rf"^[ \t]*{TIEHI}\b", out, re.M):
+        raise ValueError(f"netlist has no {TIEHI}, or one in a form that was not replaced")
+    return out, count
 
 
 def _um(value_um):
@@ -142,7 +191,7 @@ def sha256(path):
 
 
 def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_spacing_um=None,
-        route_pin_access=None):
+        route_pin_access=None, tie_hi_pin=None, tie_hi_tielo=False):
     route_pin_access = parse_route_pin_access(route_pin_access)
     regen = _load_regen()
     drift = regen.check_input()
@@ -163,6 +212,9 @@ def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_
         text, tech_lef_edits = v1_landing_tech_lef(
             tech_lef.read_text(), pad_enclosure_um, m1_spacing_um)
         tech_lef.write_text(text)
+    cell_lef = root / "lef" / "asap7sc7p5t_28_R.lef"
+    if tie_hi_pin is not None:
+        cell_lef.write_text(restrict_tie_hi_pin(cell_lef.read_text(), tie_hi_pin))
     (root / "klt-pdk.json").write_text(json.dumps({
         "schema_version": 1, "variant": "asap7",
         "assets": {"klayout": "klayout"},
@@ -183,6 +235,11 @@ def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_
     proof = regen.prove_feedthrough_equivalence(
         run_dir, os.path.relpath(liberty, run_dir),
         req["hdl_toplevel"], tied_netlist, prepared_netlist)
+    # After the proof: it reads the library as blackboxes, so it cannot see that a TIELOx1
+    # driving an INVx1 is the constant a TIEHIx1 drives.
+    tie_hi_replaced = 0
+    if tie_hi_tielo:
+        prepared_netlist, tie_hi_replaced = tie_hi_via_tielo(prepared_netlist)
     netlist = run_dir / "slice_tied.v"
     netlist.write_text(prepared_netlist)
     req["netlist"] = str(netlist)
@@ -215,6 +272,9 @@ def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_
         "feedthrough_equivalence": proof,
         "request_dropped": list(POST_ROUTE_EXTRACTION) if drop_post_route_extraction else [],
         "route_pin_access": route_pin_access,
+        "tie_hi_pin": tie_hi_pin,
+        "tie_hi_replaced_by_tielo_inv": tie_hi_replaced,
+        "cell_lef": sha256(cell_lef),
         "klt_version": provenance["klt_version"],
         "klt_git_commit": provenance["klt_git_commit"],
         "engine_version": report["engine_version"],
@@ -239,10 +299,15 @@ def main():
                     help="replace LAYER M1's two SPACING values by this many microns")
     ap.add_argument("--route-pin-access", metavar="JSON",
                     help="add this object to the request copy as route_pin_access")
+    ap.add_argument("--tie-hi-pin", choices=sorted(TIE_HI_PIN_MODES),
+                    help="turn arms of TIEHIx1's output pin into LEF obstructions")
+    ap.add_argument("--tie-hi-via-tielo", action="store_true",
+                    help="replace every TIEHIx1 by TIELOx1 + INVx1")
     args = ap.parse_args()
     try:
         return run(pathlib.Path(args.out), args.pdk_archive, args.drop_post_route_extraction,
-                   args.v1_pad_enclosure_um, args.m1_spacing_um, args.route_pin_access)
+                   args.v1_pad_enclosure_um, args.m1_spacing_um, args.route_pin_access,
+                   args.tie_hi_pin, args.tie_hi_via_tielo)
     except (OSError, ValueError, KeyError, TypeError) as e:
         sys.stderr.write(f"pnr_at_pin: {e!r}\n")
         return 2
