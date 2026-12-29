@@ -1405,8 +1405,18 @@ is not the 16 GT/s target's sign-off. The no-bottom-arm LEF edit also changes pl
 and device counts), so it is a different layout, not a re-route of the same one. The `TIELOx1` run dropped post-route extraction, so it has
 no SPEF or STA.
 
-@@COLUMN@@
+**Lane column: assembled, not fully graded.** The no-bottom-arm slice was routed a second time and matched the recorded GDS, DEF and
+post-route netlist byte for byte. `layout/assemble_column.py`, run from a scratch copy of `layout/`, built the 17-lane-cell column (16 data
+lanes and the clock lane; GDS `sha256:830020591ce7...`), and `check_pads.py` matches all 34 bump pads. **The full 272-rule deck did not
+finish on it**, so there is no column violation count and no column-clean claim:
+
+- Unmodified deck through `klt drc`: stopped at the 4,000 s engine limit on a loaded shared host. A 3-lane column (two data lanes and the
+  clock lane) stopped at 1,400 s.
+- Partial check with a modified scratch deck (`deep` and `threads(2)` added after `report(...)`): 171 rule categories were reported before
+  the 2,400 s limit, all with 0 markers. The committed column under the same deck and limit reported `M1.S.2` 1, `M1.S.3` 34, `M1.S.4` 105
+  (the committed slice's counts, since this mode reports a repeated cell once). `V1.M1.EN.1`, the fourth family, and the later rules were
+  not reached. This is not a full-deck grade.
 
 **Consequences.** Nothing is adopted and `klt signoff` item 3 stays **unmet**. Adoption for #19 is a follow-up: decide between a LEF edit
-carried by `layout/pnr/regen.py` and an upstream control, then re-run the committed stream, column, LVS, STA and SDF. The tool gap is filed
+carried by `layout/pnr/regen.py` and an upstream control, then re-run the committed stream, column, LVS, STA and SDF. The full-deck column grade is still owed. The tool gap is filed
 as [`2AMLogic/klayout-tools#12102`](https://github.com/2AMLogic/klayout-tools/issues/12102).

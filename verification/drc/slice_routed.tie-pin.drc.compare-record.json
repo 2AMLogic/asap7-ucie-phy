@@ -436,5 +436,45 @@
    "TIELOx1 bare: clean",
    "TIELOx1 pad x=432: M1.S.3 (mirrored)"
   ]
+ },
+ "column": {
+  "variant": "tie_pin_no_bottom_arm",
+  "rerouted_slice_matches_recorded": [
+   "gds",
+   "routed_def",
+   "verilog"
+  ],
+  "column_gds": "sha256:830020591ce73606dbd06a042d9f765bbbd043485bdac587ee0897f3a5bd301b",
+  "pad_check": {
+   "status": "pass",
+   "map": 34,
+   "drawn": 34,
+   "matched": 34
+  },
+  "full_deck_drc": {
+   "status": "not-completed",
+   "violation_count": null,
+   "attempts": [
+    {
+     "column": "17 lane cells",
+     "engine_timeout_s": 4000
+    },
+    {
+     "column": "3 lane cells",
+     "engine_timeout_s": 1400
+    }
+   ]
+  },
+  "partial_check": {
+   "claim": "Not a full-deck grade: modified scratch deck (deep, threads(2)), stopped at 2400 s.",
+   "categories_reported": 171,
+   "variant_rule_counts": {},
+   "committed_control_rule_counts_per_unique_cell": {
+    "M1.S.2": 1,
+    "M1.S.3": 34,
+    "M1.S.4": 105
+   },
+   "not_reached": "V1.M1.EN.1 and the rules after it"
+  }
  }
 }
