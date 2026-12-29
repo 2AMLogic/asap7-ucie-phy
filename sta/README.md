@@ -6,6 +6,11 @@
 > ([`evidence/sdf-clock-mode.r1.json`](../evidence/sdf-clock-mode.r1.json)). `regen_target.py` and
 > `target_census.py` default to target r2. See the #467 section at the end.
 >
+> **Update (#477):** `slice.wreg.r1.record.json` routes an opt-in FIFO variant (registered write-side full
+> flag, one-hot write select; same depth and latency) beside the default, both clocks at 0.25 ns. `rx_clk`
+> setup goes from failing at every corner to passing at tt and ff; ss still **fails** on both clocks. Not
+> adopted; see the #477 section at the end.
+>
 > **Update (#456):** `slice.two_clock.record.json` routes the slice in scratch with `clk` and `rx_clk` both
 > declared to place-and-route at 0.25 ns, beside a control of the committed request. With `rx_clk`
 > constrained the route still **fails** setup at every corner, by less. Not adopted; see the #456 section at
@@ -597,3 +602,99 @@ What this does and does not settle:
   `min` and `max` members of a single-corner `IOPATH` triplet mean to OpenSTA's writer (the 0.10.0
   and 0.10.12 files carry the same small early/late spread on them; klayout-tools#11545 asks the
   tool for that statement).
+
+## Issue #477: registered full flag and one-hot write select (opt-in variant)
+
+`rtl/variants/rx_cdc_fifo_wreg.v` replaces the write side of `rx_cdc_fifo` only:
+
+- **Full detection** moves into a flop, `full_q`, formed one cycle ahead from the first synchronizer
+  stage. It equals the default's `full` on every `rx_clk` cycle. The second stage is no longer a register.
+- **Write selection** is a replicated one-hot register, `wsel`, and is the whole memory write enable. A
+  word offered to a full FIFO is written into the slot at the write pointer, which is always free (at most
+  seven entries are occupied) and is never read, because the pointer does not advance.
+
+Default sources, `design/netlist/slice_asap7.v`, `layout/`, signoff and the target are unchanged.
+
+### Function
+
+    uvx --from cocotb==2.1.0 python verification/rx_cdc_fifo_bench.py
+
+Needs Icarus (13.0 here). It runs `verification/test_rx_cdc_fifo.py` (6 tests) on both FIFOs and the
+`verification/test_slice.py` loopbacks (faster, slower, close clock) at `N` = 16 and 8 on both. All pass.
+The FIFO tests drive each clock edge singly against a reference model that predicts `rvalid`, `rdata` and
+`overflow` after every edge, with distinct words. Both configurations report the same figures:
+
+| Figure | default | wreg |
+|---|---|---|
+| Writes accepted from reset with no reads | 7 | 7 |
+| Read latency, `clk` edges from the accepting `rx_clk` edge to `rvalid` | 3 | 3 |
+| `rx_clk` edges, from the read that frees a full FIFO, to the first accept | 3 | 3 |
+| Writes rejected after a drain with `rx_clk` paused | 2 | 2 |
+| Random asynchronous traffic: accepted / emerged / rejected | 7339 / 7339 / 4718 | 7339 / 7339 / 4718 |
+
+There is no difference to explain. The two rejected words after a paused drain are a property of the
+default: the read pointer crosses on `rx_clk` edges, so a stopped forwarded clock does not see the drain.
+This is RTL simulation; no gate-level or SDF simulation of the variant was run.
+
+### Reproduction, tools and identities
+
+    python3 -I sta/wreg_experiment.py route  --work <new dir>
+    python3 -I sta/wreg_experiment.py record --work <same dir> --record sta/slice.wreg.r2.record.json
+    python3 -I sta/wreg_experiment.py check
+
+klt 0.10.12 (`uvx`), Yosys 0.67+post, OpenROAD 26Q3-1510-g6cb3f2b704, KLayout 0.30.14, lambdapdk v0.2.17
+RVT. The record holds the synthesis and place-and-route requests, source hashes, netlist, Liberty, DEF,
+SPEF and routed-netlist hashes, seed and constraints for both sides.
+
+**Comparison differences.** The two sides differ in one synthesis source file, and in everything that
+follows from it (netlist, placement, clock trees). Floorplan method, power grid, seed, P&R request and timing
+constraints are equal. The default side synthesizes byte-for-byte to the committed netlist and routes to the
+same DEF, SPEF and netlist hashes as the `two_clock` route of r2. As in r2, `rx_clk` carries no uncertainty
+or transition, clocks are ideal in `klt sta`, and each side is one seed: placement variation was not sampled.
+
+### Timing
+
+Hold passes on both clocks, at every corner, on both sides (0 violations).
+
+| Corner | Clock | Setup violators, default -> wreg | Worst setup (ns) | Worst hold (ns) |
+|---|---|---|---|---|
+| tt | `rx_clk` | 520 -> 0 | -0.09300 -> +0.04225 | +0.04684 -> +0.04911 |
+| tt | `clk` | 0 -> 0 | +0.02746 -> +0.03468 | +0.04691 -> +0.04721 |
+| ss | `rx_clk` | 520 -> 542 | -0.27193 -> -0.06286 | +0.06761 -> +0.07191 |
+| ss | `clk` | 156 -> 136 | -0.08649 -> -0.07233 | +0.07052 -> +0.07100 |
+| ff | `rx_clk` | 504 -> 0 | -0.01166 -> +0.10005 | +0.03109 -> +0.03316 |
+| ff | `clk` | 0 -> 0 | +0.08025 -> +0.08640 | +0.03034 -> +0.03053 |
+
+The ss `rx_clk` count rises because the variant has 22 more `rx_clk` flops (550 against 528) and all the
+memory bits still miss, by much less.
+
+Worst `rx_clk` path per endpoint class (`rx_clk_class_paths` in the record; OpenSTA on klt's own timing
+deck). Gates are cells between the launching flop and the capturing D pin, buffers included:
+
+| Class | Side | Slack tt / ss / ff (ns) | Gates (tt) | Path (tt) |
+|---|---|---|---|---|
+| memory (512) | default | -0.09270 / -0.26368 / -0.01166 | 8 | write pointer `_4419_` -> XOR2, NOR3, NOR3, OAI311, BUF, OR2, BUF, AOI21 -> `_4515_` |
+| memory (512) | wreg | +0.05696 / -0.03865 / +0.10516 | 4 | `wsel` `_4492_` -> NOR2, BUFx24, NAND2, OAI21 -> `_4476_` |
+| write control | default (8) | -0.09300 / -0.27194 / -0.00896 | 9 | write pointer `_4419_` -> compare, buffers and gates -> pointer `_4421_` |
+| write control | wreg (34) | +0.04225 / -0.06286 / +0.10005 | 4 | tt/ss: `full_q` `_4724_` -> HB1, OA21, AOI21, OAI21 -> `_4275_`; ff: `full_q` back to itself through the compare |
+
+The default's memory and pointer paths share their first three gates, the start of the 4-bit full compare.
+In the variant no memory path contains the compare: the enable comes straight from `wsel`. The write-control
+paths that limit tt and ss are `full_q` gating the pointer and select advance, not the compare that feeds
+`full_q` (which limits ff only). The worst `clk` path (ss) is a read-side path, `empty` `_4719_` -> `_4289_`,
+in logic whose RTL is unchanged.
+
+Other routed figures, default -> wreg: cells at synthesis 2747 -> 2779, synthesis area 368.10 -> 366.03 um2,
+wirelength 13371 -> 11374 um, `rx_clk` tree buffers 74 -> 81, router DRC violations 0 -> 0. klt's vectorless
+power estimate is 4.955 -> 4.936 mW; it does not model the extra memory toggling of rejected writes. No
+signoff DRC or LVS was run on the variant.
+
+### Recommendation
+
+**Adopt, as a separate change.** Behaviour is identical at the ports in every case tested, `rx_clk` setup
+improves by 0.135 / 0.209 / 0.112 ns at tt / ss / ff, and tt and ff have no setup violation on either clock.
+It does **not** close 16 GT/s: ss still fails `rx_clk` by 0.063 ns and `clk` by 0.072 ns. Adoption means a
+new netlist, route, DRC, LVS, SDF, STA records and re-attested signoff evidence, none of which is done here.
+One point for that review: `full_q` samples logic fed by the first synchronizer stage `rgray_w1`, so a
+metastable sample has one `rx_clk` period less that logic to resolve, not a whole period. Exactly one flop
+takes it, the same structure the read side's `empty` already uses (decision 0009).

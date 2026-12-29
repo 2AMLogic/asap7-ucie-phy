@@ -13,6 +13,12 @@ section 2).
 | `rx_cdc_fifo.v` | 8-entry gray-pointer async FIFO from the forwarded-clock domain into the parallel clock; registered one-hot read select and registered `empty` (decision 0009, #72 r5), no latency change; `RPIPE = 1` adds one `rclk` of read latency and `FLAGMOD = 1` moves the `empty` flag into `rx_cdc_empty_flag.v`, both measured (#72 r6, r10; r11 measured `FLAGMOD = 1` together with `ACCEPT_COPIES`), not adopted |
 | `rx_cdc_empty_flag.v` | The FIFO's registered `empty` flag and its next-state select, a module of its own (#72 r10): `klt synthesize` maps each module separately, so the flag's own loop stays flop -> select -> flop instead of being folded into the compares in `rx_cdc_fifo.v`. Taken only with `FLAGMOD = 1`; measured, not adopted |
 
+`variants/` holds opt-in experiment sources that no default flow reads (`rtl/*.v` is the default
+design). `variants/rx_cdc_fifo_wreg.v` (#477) defines `rx_cdc_fifo` with a registered write-side
+full flag and a one-hot write select, and is taken by listing it in place of `rx_cdc_fifo.v`.
+Ports, parameters, depth and latency are unchanged cycle for cycle
+(`verification/rx_cdc_fifo_bench.py`); the timing is in `sta/README.md`, #477. Not adopted.
+
 ## Drawn-cell boundary ports (spec section 4)
 
 Line order within a lane is `d[0], d[1], d[2], d[3]`. Stream `a` carries `d[0]` then `d[2]`;
