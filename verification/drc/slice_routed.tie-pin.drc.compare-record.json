@@ -1,0 +1,440 @@
+{
+ "schema_version": 1,
+ "kind": "drc-compare-record",
+ "issue": 476,
+ "t1_item": 3,
+ "run_date": "2026-12-29",
+ "status": "slice-clean-in-scratch",
+ "claim": "Scratch investigation for issue #476 at the pinned klt. The M1.S.3 markers left by via-in-pin M1-M2 are all TIEHIx1 output pins where the router's via pad splits a long M1 edge 25 nm from the cell's own supply L. Two scratch remedies grade 0 violations on the routed slice. Layout results against a predictive PDK; nothing is adopted, no committed stream changed and nothing here is T1 item 3 evidence.",
+ "tool": {
+  "klt_version": "0.10.12 (.github/klt-version, throwaway venv)",
+  "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "yosys": "0.67+post",
+  "klayout_module": "0.30.12",
+  "klayout_binary": "0.30.12",
+  "pdk_archive": "lambdapdk v0.2.17, sha256:ac7e950c4d0394a829658b6e219fea4a4b0c61a998183d5520f8b9e38c6efff2",
+  "deck": {
+   "name": "asap7.drc",
+   "content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f"
+  },
+  "expectation_file": {
+   "names": 272,
+   "content_hash": "sha256:efc329ab65cc5cbd731cee332bdd94c6a1f81753299108b179d9f8ee4fea8e93"
+  }
+ },
+ "commands": {
+  "route": "KLT=<venv>/bin/klt python3 -I verification/drc/pnr_at_pin.py --out <scratch>/<variant> --pdk-archive <archive> --route-pin-access '{\"via_in_pin_bottom_layer\":\"M1\",\"via_in_pin_top_layer\":\"M2\"}' [--tie-hi-pin no-bottom-arm | --tie-hi-via-tielo --drop-post-route-extraction]",
+  "drc": "klt drc <gds> --engine klayout --deck-file <asap7.drc> --expect-rule-categories-file <272 names> --min-klayout-version 0.30.12 --portable-paths [--max-violations 0 on the column] (no --rules, no --waivers)",
+  "column": "layout/assemble_column.py run from a scratch copy of layout/ with the variant GDS as slice_routed.gds",
+  "lvs": "klt lvs, the evidence/item4-lvs/slice_routed.r23.request.json options pointed at the variant GDS and netlist",
+  "sta": "klt sta, the sta/slice.sta.routed.json constraints (0.5 ns, tt/ss/ff) on the variant DEF and SPEF, PDK staged by sta/regen.py"
+ },
+ "inputs": {
+  "design/netlist/slice_asap7.v": "sha256:7a1f4342bb608264f972c4d165f5e17baa3ca978b350eb2e0da3eb9b954dba43",
+  "layout/pnr/slice.pnr.json": "sha256:e0688d2dba3f3d00440fadc4f5aee42d72f04e515fcfc6985fcc058de579168a",
+  "layout/pnr/regen.py": "sha256:c3d5df241b76cb3e22e0a4b7185b3832c79f377ecc120f8e3bbd4651ec771a8b",
+  "design/lambdapdk.py": "sha256:b5d7ce7f58a106563acc55c4347fd020cb0dc92483cbe087416c3c8f209e388d",
+  "verification/drc/pnr_at_pin.py": "sha256:e3d7a3efc4f566864bf23d58fc22a2b0ab2ca646d37543721cee425728108b09",
+  "layout/slice_routed.gds": "sha256:d6e2ca5bb89cddd2c3c48f1da3dc740d03f72985d8338e746c3bcb3d6cc623c7",
+  "layout/assemble_column.py": "sha256:2568e8d9a861e9197ef474b1e36e82319c0b814c813c6a117080bd6439f19fe1"
+ },
+ "harness_note": "The no-bottom-arm run used pnr_at_pin.py before the TIELO rewrite was moved after the equivalence proof; the path it takes is the same.",
+ "variants": {
+  "committed_control": {
+   "drc": {
+    "rule_counts": {
+     "M1.S.2": 1,
+     "M1.S.3": 34,
+     "M1.S.4": 105,
+     "V1.M1.EN.1": 266
+    },
+    "violation_count": 406
+   },
+   "lvs": {
+    "status": "match",
+    "error_count": 0,
+    "counts": {
+     "nets": {
+      "layout": 15419,
+      "reference": 15419,
+      "matched": 15419
+     },
+     "devices": {
+      "layout": 28826,
+      "reference": 28826,
+      "matched": 28826
+     },
+     "pins": {
+      "layout": 268,
+      "reference": 266,
+      "matched": 268
+     }
+    },
+    "power_connectivity": "match",
+    "body_verification": "verified"
+   },
+   "sta": {
+    "tt": {
+     "worst_setup_slack_ns": 0.23909,
+     "worst_hold_slack_ns": 0.05195,
+     "setup_tns_ns": 0,
+     "hold_tns_ns": 0,
+     "fmax_mhz": 3832.79,
+     "electrical_violations": {
+      "max_transition": 0,
+      "max_capacitance": 0,
+      "min_pulse_width": 0,
+      "min_period": 0
+     },
+     "constraint_completeness": "incomplete",
+     "unclocked_registers": 528,
+     "unconstrained_endpoints": 665
+    },
+    "ss": {
+     "worst_setup_slack_ns": 0.09814,
+     "worst_hold_slack_ns": 0.07528,
+     "setup_tns_ns": 0,
+     "hold_tns_ns": 0,
+     "fmax_mhz": 2488.45,
+     "electrical_violations": {
+      "max_transition": 0,
+      "max_capacitance": 0,
+      "min_pulse_width": 0,
+      "min_period": 0
+     },
+     "constraint_completeness": "incomplete",
+     "unclocked_registers": 528,
+     "unconstrained_endpoints": 665
+    },
+    "ff": {
+     "worst_setup_slack_ns": 0.30241,
+     "worst_hold_slack_ns": 0.03478,
+     "setup_tns_ns": 0,
+     "hold_tns_ns": 0,
+     "fmax_mhz": 5061.0,
+     "electrical_violations": {
+      "max_transition": 0,
+      "max_capacitance": 0,
+      "min_pulse_width": 0,
+      "min_period": 0
+     },
+     "constraint_completeness": "incomplete",
+     "unclocked_registers": 528,
+     "unconstrained_endpoints": 665
+    }
+   },
+   "note": "the committed stream, re-run here with the same tools"
+  },
+  "via_in_pin": {
+   "route": {
+    "harness": {
+     "route_pin_access": {
+      "via_in_pin_bottom_layer": "M1",
+      "via_in_pin_top_layer": "M2"
+     },
+     "tie_hi_pin": null,
+     "tie_hi_replaced_by_tielo_inv": null,
+     "request_dropped": [],
+     "feedthrough_equivalence": "proven",
+     "cell_lef": null,
+     "tech_lef": "sha256:830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2"
+    },
+    "outputs": {
+     "gds": "sha256:07ce439ef64908cbd982f5888529ecf3601067b372fb57d70a195ea9f63f3304",
+     "prepared_netlist": "sha256:e19a63cbbdbd42128bd5e9223d8f9f2e8427fa72e7810ad114230e566d62fe97",
+     "routed_def": "sha256:566593e4deba63896e18c12d804cf2fa5b495a1ca77be7abb0482ba68cf3d8b0",
+     "sdf_without_date": "sha256:d568b29b65b84f58f0c1e73640117e46ffaad68074b34b8530949d8397421682",
+     "verilog": "sha256:b8be98b7770fe3d1f27b16d0292f0e61e8834bced79aef8b0c06c51544e21496"
+    },
+    "route_drc_violation_count": 0,
+    "wirelength_um": 12997,
+    "detailed_route_violations_per_iteration": [
+     1839,
+     418,
+     372,
+     66,
+     2,
+     2,
+     0
+    ]
+   },
+   "drc": {
+    "rule_counts": {
+     "M1.S.3": 85
+    },
+    "violation_count": 85,
+    "status": "violations",
+    "coverage_assertion_satisfied": true,
+    "gds": "sha256:07ce439ef64908cbd982f5888529ecf3601067b372fb57d70a195ea9f63f3304"
+   },
+   "sta": {
+    "tt": {
+     "worst_setup_slack_ns": 0.23921,
+     "worst_hold_slack_ns": 0.05187,
+     "setup_tns_ns": 0,
+     "hold_tns_ns": 0,
+     "fmax_mhz": 3834.48,
+     "electrical_violations": {
+      "max_transition": 0,
+      "max_capacitance": 0,
+      "min_pulse_width": 0,
+      "min_period": 0
+     },
+     "constraint_completeness": "incomplete",
+     "unclocked_registers": 528,
+     "unconstrained_endpoints": 665
+    },
+    "ss": {
+     "worst_setup_slack_ns": 0.098,
+     "worst_hold_slack_ns": 0.07515,
+     "setup_tns_ns": 0,
+     "hold_tns_ns": 0,
+     "fmax_mhz": 2487.58,
+     "electrical_violations": {
+      "max_transition": 0,
+      "max_capacitance": 0,
+      "min_pulse_width": 0,
+      "min_period": 0
+     },
+     "constraint_completeness": "incomplete",
+     "unclocked_registers": 528,
+     "unconstrained_endpoints": 665
+    },
+    "ff": {
+     "worst_setup_slack_ns": 0.30233,
+     "worst_hold_slack_ns": 0.03473,
+     "setup_tns_ns": 0,
+     "hold_tns_ns": 0,
+     "fmax_mhz": 5058.98,
+     "electrical_violations": {
+      "max_transition": 0,
+      "max_capacitance": 0,
+      "min_pulse_width": 0,
+      "min_period": 0
+     },
+     "constraint_completeness": "incomplete",
+     "unclocked_registers": 528,
+     "unconstrained_endpoints": 665
+    }
+   },
+   "note": "GDS and DEF hashes equal the #455 variant; LVS match recorded there"
+  },
+  "tie_pin_no_bottom_arm": {
+   "route": {
+    "harness": {
+     "route_pin_access": {
+      "via_in_pin_bottom_layer": "M1",
+      "via_in_pin_top_layer": "M2"
+     },
+     "tie_hi_pin": "no-bottom-arm",
+     "tie_hi_replaced_by_tielo_inv": 0,
+     "request_dropped": [],
+     "feedthrough_equivalence": "proven",
+     "cell_lef": "sha256:ee0462f0ad89ea5e21f82e96cbc15e3735c10cd0f9cb5070f4bd72672110cea8",
+     "tech_lef": "sha256:830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2"
+    },
+    "outputs": {
+     "gds": "sha256:db91e240005d28b26a355d7100e3e9bfcdb32f8b3c6a12f46c9e641326d52c4d",
+     "prepared_netlist": "sha256:e19a63cbbdbd42128bd5e9223d8f9f2e8427fa72e7810ad114230e566d62fe97",
+     "routed_def": "sha256:006c5942808c0ec45cafb678afc806f77b8144861cc956f4afd228af4fff95fd",
+     "sdf_without_date": "sha256:e8b381a34a1ae52d26add3e428f256410a150854914475c6ac62ff2f357c5a4b",
+     "verilog": "sha256:ec1d47060069dd8ce7854f4a44513c1aa5786249455aa778b040df28634eb148"
+    },
+    "route_drc_violation_count": 0,
+    "wirelength_um": 12996,
+    "detailed_route_violations_per_iteration": [
+     1816,
+     428,
+     276,
+     77,
+     2,
+     0
+    ]
+   },
+   "drc": {
+    "rule_counts": {},
+    "violation_count": 0,
+    "status": "clean",
+    "coverage_assertion_satisfied": true,
+    "gds": "sha256:db91e240005d28b26a355d7100e3e9bfcdb32f8b3c6a12f46c9e641326d52c4d"
+   },
+   "envelope": "slice_routed.tie-pin.envelope.json",
+   "lvs": {
+    "status": "match",
+    "error_count": 0,
+    "counts": {
+     "nets": {
+      "layout": 15415,
+      "reference": 15415,
+      "matched": 15415
+     },
+     "devices": {
+      "layout": 28818,
+      "reference": 28818,
+      "matched": 28818
+     },
+     "pins": {
+      "layout": 268,
+      "reference": 266,
+      "matched": 268
+     }
+    },
+    "power_connectivity": "match",
+    "body_verification": "verified"
+   },
+   "sta": {
+    "tt": {
+     "worst_setup_slack_ns": 0.2483,
+     "worst_hold_slack_ns": 0.05188,
+     "setup_tns_ns": 0,
+     "hold_tns_ns": 0,
+     "fmax_mhz": 3972.97,
+     "electrical_violations": {
+      "max_transition": 0,
+      "max_capacitance": 0,
+      "min_pulse_width": 0,
+      "min_period": 0
+     },
+     "constraint_completeness": "incomplete",
+     "unclocked_registers": 528,
+     "unconstrained_endpoints": 665
+    },
+    "ss": {
+     "worst_setup_slack_ns": 0.10954,
+     "worst_hold_slack_ns": 0.07519,
+     "setup_tns_ns": 0,
+     "hold_tns_ns": 0,
+     "fmax_mhz": 2561.07,
+     "electrical_violations": {
+      "max_transition": 0,
+      "max_capacitance": 0,
+      "min_pulse_width": 0,
+      "min_period": 0
+     },
+     "constraint_completeness": "incomplete",
+     "unclocked_registers": 528,
+     "unconstrained_endpoints": 665
+    },
+    "ff": {
+     "worst_setup_slack_ns": 0.31225,
+     "worst_hold_slack_ns": 0.03474,
+     "setup_tns_ns": 0,
+     "hold_tns_ns": 0,
+     "fmax_mhz": 5326.24,
+     "electrical_violations": {
+      "max_transition": 0,
+      "max_capacitance": 0,
+      "min_pulse_width": 0,
+      "min_period": 0
+     },
+     "constraint_completeness": "incomplete",
+     "unclocked_registers": 528,
+     "unconstrained_endpoints": 665
+    }
+   }
+  },
+  "tie_hi_via_tielo_inv": {
+   "route": {
+    "harness": {
+     "route_pin_access": {
+      "via_in_pin_bottom_layer": "M1",
+      "via_in_pin_top_layer": "M2"
+     },
+     "tie_hi_pin": null,
+     "tie_hi_replaced_by_tielo_inv": 119,
+     "request_dropped": [
+      "post_route_spef",
+      "post_route_sdf",
+      "post_route_sdf_time_unit"
+     ],
+     "feedthrough_equivalence": "proven",
+     "cell_lef": "sha256:ca04f3297ef8027c6899e624cb659ad1213ed85141bf0d7e8f5a3530cfd30997",
+     "tech_lef": "sha256:830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2"
+    },
+    "outputs": {
+     "gds": "sha256:795e85b2c468f4be9a27f5e3fd49a0c42e9d505bf959e6cfd63c8315efa767f5",
+     "prepared_netlist": "sha256:55c9c77a0da1e2e48e8173ba13099ddee8cff9bcf4a70561e5f5c5c6253a7427",
+     "routed_def": "sha256:2341637df960e823003a759d86b4b685f46598da35e3e588a84a3831e7414341",
+     "verilog": "sha256:1a686fe71069564dfd57118ea2c140c69adb1ea31b6916d87cd126f46fb6fe44"
+    },
+    "route_drc_violation_count": 0,
+    "wirelength_um": 12728,
+    "detailed_route_violations_per_iteration": [
+     1719,
+     386,
+     409,
+     112,
+     33,
+     8,
+     1,
+     1,
+     0
+    ]
+   },
+   "drc": {
+    "rule_counts": {},
+    "violation_count": 0,
+    "status": "clean",
+    "coverage_assertion_satisfied": true,
+    "gds": "sha256:795e85b2c468f4be9a27f5e3fd49a0c42e9d505bf959e6cfd63c8315efa767f5"
+   },
+   "envelope": "slice_routed.tie-tielo.envelope.json",
+   "lvs": {
+    "status": "match",
+    "error_count": 0,
+    "counts": {
+     "nets": {
+      "layout": 15596,
+      "reference": 15596,
+      "matched": 15596
+     },
+     "devices": {
+      "layout": 29180,
+      "reference": 29180,
+      "matched": 29180
+     },
+     "pins": {
+      "layout": 268,
+      "reference": 266,
+      "matched": 268
+     }
+    },
+    "power_connectivity": "match",
+    "body_verification": "verified"
+   },
+   "sta": null,
+   "note": "no SPEF or STA: post-route extraction was dropped. Clean by router choice, not by construction (TIELOx1 carries the mirrored trap)."
+  }
+ },
+ "marker_sort": {
+  "markers": 85,
+  "owner": "TIEHIx1 (40 in one stream variant cell, 45 in the other)",
+  "pairs": "both facing edges belong to one TIEHIx1 instance: its H pin bottom arm and its own supply-side L",
+  "shared_with_committed": 33,
+  "new": 52,
+  "committed_only": 1,
+  "orientation_and_site_parity": {
+   "r0 even": 40,
+   "m0 even": 45,
+   "r0 odd": 0,
+   "m0 odd": 0
+  },
+  "landing": "all 85 instances carry an M1 via pad at cell-local dbu (396,244)-(468,332) and no other TIEHIx1 instance does",
+  "neighbour": "no dependence: 82 of 85 marked instances abut a filler on a side, and the fixture reproduces the marker with no neighbour"
+ },
+ "fixture": {
+  "gds": "tie-pin-landing-fixtures.gds",
+  "envelope": "tie-pin-landing-fixtures.envelope.json",
+  "top_named": "slice",
+  "variants_left_to_right": [
+   "TIEHIx1 bare: clean",
+   "pad centre x=288: M1.S.5",
+   "x=360: M1.S.5",
+   "x=432: M1.S.3 (the routed marker)",
+   "x=504: clean",
+   "TIELOx1 bare: clean",
+   "TIELOx1 pad x=432: M1.S.3 (mirrored)"
+  ]
+ }
+}

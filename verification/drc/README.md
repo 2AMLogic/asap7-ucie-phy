@@ -1340,3 +1340,73 @@ the flag is the simpler form, and the one the tool's own report recommends.
 
 **Scope.** No committed stream, envelope or run record changed and no DRC run was taken on a committed layout; item 3 stays **unmet**.
 Earlier records are unedited.
+
+## Issue #476: the via-in-pin `M1.S.3` residue explained, and two scratch remedies that grade clean (2026-12-29)
+
+Record: `slice_routed.tie-pin.drc.compare-record.json`, with the envelopes `slice_routed.tie-pin.envelope.json` (the better remedy, slice),
+`slice_routed.tie-tielo.envelope.json` (the other), the reproducer `tie-pin-landing-fixtures.gds` / `.envelope.json` and the marker sorter
+`sort_tie_markers.py`. A **scratch investigation, not a run on a changed stream**: no committed GDS, DEF, netlist, pin, manifest or signoff
+citation changed, and nothing here is T1 item 3 evidence. Layout results against a predictive PDK, not measurements.
+
+**Tools.** klt 0.10.12 (the pin) in a throwaway environment, OpenROAD `26Q3-1510-g6cb3f2b704`, KLayout 0.30.12 (module and binary), the
+pinned lambdapdk v0.2.17 archive, the packaged `asap7.drc` (`sha256:82a03bff...`) with all 272 rule names asserted. The via-in-pin M1-M2 run
+reproduces #455: the same GDS and DEF bytes and 85 `M1.S.3`.
+
+**The 85 markers, sorted.**
+
+- **Cell pair.** All 85 are inside one `TIEHIx1` instance: the output pin's bottom arm against the cell's own supply-side L. No second cell
+  takes part.
+- **Orientation and site.** 40 in `r0`, 45 in `m0`, all 85 on even-numbered placement sites (54 nm grid), none on an odd one.
+- **Neighbour.** No dependence. Mostly fillers abut the marked cells, and the fixture reproduces the marker with no neighbour at all.
+- **Landing.** All 85 marked instances have a via M1 pad at the same cell-local place, (99, 61)-(117, 83) nm; no unmarked instance does.
+  The committed stream's 34 markers have the same signature (33 shared with the 85). Via-in-pin picks that landing more often: 85 against
+  34, which is the 52 new and 1 gone.
+
+**Cause.** The pin arm's lower edge is long, so it sits legally 25 nm (tip-to-side, `M1.S.2`) from the 32 nm edge of the supply-side L.
+The 22 nm tall via pad protrudes below the 18 nm arm and cuts that long edge to 32 nm. Both edges are now in the 24-36 nm tip class, which
+needs 27 nm (`M1.S.3`). The marker box holds only cell M1 because the pad is off to one side. It is site-parity dependent because the
+36 nm routing tracks meet the 54 nm sites at this offset only on even sites.
+
+**Small example** (`tie-pin-landing-fixtures.gds`, top cell named `slice`, one M1 box per variant, left to right):
+
+| Variant | M1 result |
+|---|---|
+| `TIEHIx1` alone | clean |
+| pad centred at x = 72 nm, at x = 90 nm | `M1.S.5` |
+| pad centred at x = 108 nm (the routed landing) | `M1.S.3`, the routed marker |
+| pad centred at x = 126 nm | clean |
+| `TIELOx1` alone | clean |
+| `TIELOx1` with the mirrored pad | `M1.S.3` |
+
+**Remedies.** Both were routed with via-in-pin M1-M2 and graded with the full deck. Each is a new option of `pnr_at_pin.py` that edits
+scratch copies only.
+
+- `--tie-hi-pin no-bottom-arm`: the staged LEF moves `TIEHIx1`'s bottom pin arm to `OBS`. The GDS cell is unchanged. **Clean by
+  construction** for this trap: all 179 ties are landed on the vertical bar.
+- `--tie-hi-via-tielo`: every `TIEHIx1` becomes `TIELOx1` + `INVx1` (the library has no other tie-high cell). Clean, but **by router
+  choice**: `TIELOx1` carries the mirrored trap (last fixture row) and nothing keeps the router off it. The rewrite is outside the Yosys
+  proof, which reads cells as blackboxes; it rests on the cells' Liberty functions and on the LVS match against the rewritten netlist.
+
+Filler or spacing between tie cells was not routed: both markers' edges belong to one cell, so a neighbour cannot be the cause.
+`--tie-hi-pin bar-only` exists in the harness and was not routed.
+
+| | Committed (re-run) | Via-in-pin only | + no-bottom-arm | + `TIELOx1`/`INVx1` |
+|---|---:|---:|---:|---:|
+| Slice DRC violations | 406 | 85 | **0** | **0** |
+| LVS | match | match (#455) | match | match |
+| Matched nets / devices | 15,419 / 28,826 | 15,419 / 28,826 | 15,415 / 28,818 | 15,596 / 29,180 |
+| SS setup slack at 0.5 ns (ns) | 0.098 | 0.098 | 0.110 | not run |
+| SS hold slack (ns) | 0.075 | 0.075 | 0.075 | not run |
+
+LVS has 0 errors and `power_connectivity: match` throughout. The STA is `klt sta` on each variant's DEF and SPEF at tt/ss/ff with the
+`sta/slice.sta.routed.json` constraints: no setup, hold or electrical violation at any corner. Its `constraint_completeness` is
+`incomplete` (528 unclocked registers, 665 unconstrained endpoints) in all three runs alike, so this is **not timing closure**, and 0.5 ns
+is not the 16 GT/s target's sign-off. The no-bottom-arm LEF edit also changes placement and clock-tree buffering (hence the different net
+and device counts), so it is a different layout, not a re-route of the same one. The `TIELOx1` run dropped post-route extraction, so it has
+no SPEF or STA.
+
+@@COLUMN@@
+
+**Consequences.** Nothing is adopted and `klt signoff` item 3 stays **unmet**. Adoption for #19 is a follow-up: decide between a LEF edit
+carried by `layout/pnr/regen.py` and an upstream control, then re-run the committed stream, column, LVS, STA and SDF. The tool gap is filed
+as [`2AMLogic/klayout-tools#12102`](https://github.com/2AMLogic/klayout-tools/issues/12102).
