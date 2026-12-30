@@ -2,6 +2,10 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-29
+
+- **PR #78**: fix(rtl): ungate CDC FIFO rdata load; re-synthesized STA still fails setup
+
 ### 2026-10-28
 
 - **PR #73**: fix(signoff): clear item-10 stale_evidence and align README T1 section
