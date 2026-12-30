@@ -9,6 +9,21 @@ triage role; entries are newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-30
+
+- **PR #483**: Grade the via-in-pin scratch lane column with the full 272-rule deck (#480)
+- **Issue #480** (closed): Grade the via-in-pin scratch lane column with the full 272-rule deck
+
+### 2026-12-29
+
+- **PR #481**: drc: explain the via-in-pin M1.S.3 residue; two scratch remedies give a clean slice (#476)
+- **PR #479**: Measure a registered-full receive FIFO variant at the 0.25 ns clock
+- **PR #478**: chore(loom): resync installed Loom to v0.20.203
+- **PR #475**: chore(loom): resync installed Loom to v0.20.200
+- **PR #474**: chore(loom): resync installed Loom to v0.20.199
+- **Issue #476** (closed): Find why via-in-pin routing leaves 85 M1.S.3 violations and try to clear them
+- **Issue #477** (closed): Shorten the receive FIFO write-enable path and measure it at the 0.25 ns clock
+
 ### 2026-12-28
 
 - **PR #472**: chore(loom): resync installed Loom to v0.20.196
@@ -401,8 +416,4 @@ triage role; entries are newest first.
 ### 2026-10-31
 
 - **PR #83**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-29
-
-- **PR #78**: fix(rtl): ungate CDC FIFO rdata load; re-synthesized STA still fails setup
 
