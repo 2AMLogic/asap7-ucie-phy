@@ -1420,3 +1420,35 @@ finish on it**, so there is no column violation count and no column-clean claim:
 **Consequences.** Nothing is adopted and `klt signoff` item 3 stays **unmet**. Adoption for #19 is a follow-up: decide between a LEF edit
 carried by `layout/pnr/regen.py` and an upstream control, then re-run the committed stream, column, LVS, STA and SDF. The full-deck column grade is still owed. The tool gap is filed
 as [`2AMLogic/klayout-tools#12102`](https://github.com/2AMLogic/klayout-tools/issues/12102).
+
+## Issue #480: the via-in-pin scratch column graded with the full deck (2026-12-30)
+
+Record: `lane_column.tie-pin.drc.run-record.json`, envelope `lane_column.tie-pin.envelope.json`. This closes the column grade that the #476
+section above left open. **Nothing is adopted**: no committed GDS, DEF, netlist, pin, manifest or signoff citation changed, the candidate
+stayed in scratch, and this is not T1 item 3 evidence. Layout results against a predictive PDK, not measurements.
+
+**Result: `status: clean`, 0 violations (no per-rule counts)**, against 6,496 on the committed column in `lane_column.r16.envelope.json`
+(klt 0.10.0, same deck bytes and 272-name expectation).
+
+| Item | Value |
+|---|---|
+| Slice GDS (rebuilt) | `sha256:db91e240005d28b26a355d7100e3e9bfcdb32f8b3c6a12f46c9e641326d52c4d`, equal to the #476 record (so are DEF, Verilog, SDF and prepared netlist) |
+| Column GDS (16 data lanes + clock) | `sha256:830020591ce73606dbd06a042d9f765bbbd043485bdac587ee0897f3a5bd301b`, equal to the #476 scratch column |
+| Pads (`check_pads.py`, `lane_column`, `bump_map_target.csv`) | pass, 34/34 |
+| Tools | klt 0.10.12 (`90e4f507`), KLayout 0.30.12 (module and binary), OpenROAD `26Q3-1510-g6cb3f2b704` |
+| Deck | packaged `asap7.drc`, unmodified, `sha256:82a03bff...` |
+| Expectation file | 272 names, `sha256:efc329ab...` |
+| Coverage assertion | `satisfied: true`; `missing_names` and `unexpected_names` empty; 272 rules checked, 0 skipped; no layer in the stream without rules |
+| DRC wall time | 2,313 s |
+
+Commands (the record has them in full): `pnr_at_pin.py` with via-in-pin M1-M2 and `--tie-hi-pin no-bottom-arm`, then
+`layout/assemble_column.py` from a scratch copy of `layout/`, then `klt drc ... --engine klayout --deck-file <asap7.drc>
+--expect-rule-categories-file <272 names> --min-klayout-version 0.30.12 --portable-paths --max-violations 0 --timeout-s 6600`
+(no `--rules`, no waivers).
+
+**Deck coverage gaps reported by the engine** (so "clean" is limited to what the deck checks): `PAD.*` on 96/0 is unchecked (the DRM
+has no rule for that layer), 62 rules are `unmodeled_rules`, and 5 rules are listed `isolation_only_rules`; the lists are in the record.
+klt also warns that it was tested against KLayout 0.30.14, not the pinned 0.30.12.
+
+**Run environment note.** The host disk was too full for docker to unpack the OpenROAD image. The pinned image digest was streamed into
+scratch instead and its `openroad` binary run directly. The route outputs match the recorded bytes.
