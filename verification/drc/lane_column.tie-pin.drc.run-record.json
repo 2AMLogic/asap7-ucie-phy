@@ -1,0 +1,204 @@
+{
+ "schema_version": 1,
+ "kind": "drc-run-record",
+ "issue": 480,
+ "t1_item": 3,
+ "run_date": "2026-12-30",
+ "status": "clean",
+ "claim": "Full-deck DRC of the scratch via-in-pin M1-M2 lane column (--tie-hi-pin no-bottom-arm): 0 violations under the unmodified packaged asap7.drc with all 272 rule categories asserted. The candidate is not adopted, no committed stream changed and this is not T1 item 3 evidence. Layout results against a predictive PDK.",
+ "tool": {
+  "klt": "0.10.12",
+  "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+  "klayout_binary": "0.30.12",
+  "klayout_module": "0.30.12",
+  "klayout_binary_sha256": "1e67b171e2582f584cff1e719244bc14a9f24dda04d3228cab1a1c0af4005395",
+  "klayout_note": "klt 0.10.12 warns it was tested against KLayout 0.30.14; the repository pin, used here, is 0.30.12",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "yosys": "0.67+post",
+  "openroad_how": "The host disk was too full for docker to unpack the pinned image, so its layers (openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b, the digest the host wrapper pins; each layer digest verified) were streamed into scratch and the openroad binary run with the image's own loader and libraries. All five route output hashes equal the recorded ones.",
+  "pdk_archive": "lambdapdk v0.2.17, sha256:ac7e950c4d0394a829658b6e219fea4a4b0c61a998183d5520f8b9e38c6efff2",
+  "deck": {
+   "name": "asap7.drc",
+   "content_hash": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f"
+  },
+  "expectation_file": {
+   "names": 272,
+   "content_hash": "sha256:efc329ab65cc5cbd731cee332bdd94c6a1f81753299108b179d9f8ee4fea8e93"
+  }
+ },
+ "commands": {
+  "route": "KLT=<venv>/bin/klt python3 -I verification/drc/pnr_at_pin.py --out <scratch>/nba --pdk-archive <archive> --route-pin-access '{\"via_in_pin_bottom_layer\":\"M1\",\"via_in_pin_top_layer\":\"M2\"}' --tie-hi-pin no-bottom-arm",
+  "column": "cp -r layout <scratch>/layout; cp <routed slice.gds> <scratch>/layout/slice_routed.gds; <venv>/bin/python -I <scratch>/layout/assemble_column.py",
+  "pad_check": "<venv>/bin/python -I layout/check_pads.py --gds <scratch>/layout/lane_column.gds --top lane_column --map layout/bump_map_target.csv --out <scratch>/pads.json",
+  "expectation": "coverage_assertion.expected_names[] of verification/drc/lane_column.r16.envelope.json, one name per line",
+  "drc": "klt drc <scratch>/layout/lane_column.gds --engine klayout --deck-file <venv>/.../klayout_tools/decks/asap7.drc --expect-rule-categories-file <scratch>/expect.txt --min-klayout-version 0.30.12 --portable-paths --max-violations 0 --timeout-s 6600 -o <scratch>/column.envelope.json --format json"
+ },
+ "inputs": {
+  "design/netlist/slice_asap7.v": "sha256:7a1f4342bb608264f972c4d165f5e17baa3ca978b350eb2e0da3eb9b954dba43",
+  "layout/pnr/slice.pnr.json": "sha256:e0688d2dba3f3d00440fadc4f5aee42d72f04e515fcfc6985fcc058de579168a",
+  "layout/pnr/regen.py": "sha256:c3d5df241b76cb3e22e0a4b7185b3832c79f377ecc120f8e3bbd4651ec771a8b",
+  "design/lambdapdk.py": "sha256:b5d7ce7f58a106563acc55c4347fd020cb0dc92483cbe087416c3c8f209e388d",
+  "verification/drc/pnr_at_pin.py": "sha256:e3d7a3efc4f566864bf23d58fc22a2b0ab2ca646d37543721cee425728108b09",
+  "layout/assemble_column.py": "sha256:2568e8d9a861e9197ef474b1e36e82319c0b814c813c6a117080bd6439f19fe1",
+  "layout/check_pads.py": "sha256:1a2dcfc9034ba08c7dd7165b7b975e2e6ab250c6db6007ff714fee945db1845f",
+  "layout/bump_map_target.csv": "sha256:fd9c2b4f2d5a2db609cd8cb92e2af346fd7580644e5f1b8a663077bfff2aef5c"
+ },
+ "route": {
+  "outputs": {
+   "gds": "sha256:db91e240005d28b26a355d7100e3e9bfcdb32f8b3c6a12f46c9e641326d52c4d",
+   "prepared_netlist": "sha256:e19a63cbbdbd42128bd5e9223d8f9f2e8427fa72e7810ad114230e566d62fe97",
+   "routed_def": "sha256:006c5942808c0ec45cafb678afc806f77b8144861cc956f4afd228af4fff95fd",
+   "sdf_without_date": "sha256:e8b381a34a1ae52d26add3e428f256410a150854914475c6ac62ff2f357c5a4b",
+   "verilog": "sha256:ec1d47060069dd8ce7854f4a44513c1aa5786249455aa778b040df28634eb148"
+  },
+  "matches_compare_record": true,
+  "status": "ok",
+  "route_drc_violation_count": 0
+ },
+ "column": {
+  "slice_gds": "sha256:db91e240005d28b26a355d7100e3e9bfcdb32f8b3c6a12f46c9e641326d52c4d",
+  "column_gds": "sha256:830020591ce73606dbd06a042d9f765bbbd043485bdac587ee0897f3a5bd301b",
+  "lane_cells": 17,
+  "equals_prior_scratch_column_830020591ce7": true
+ },
+ "pad_check": {
+  "status": "pass",
+  "map": 34,
+  "drawn": 34,
+  "matched": 34
+ },
+ "drc": {
+  "envelope": "lane_column.tie-pin.envelope.json",
+  "envelope_hash": "sha256:630967c39a476e61ded0ddbff3a0120340523e2ec4c67a45cce6ab9a7a6c01dd",
+  "exit_code": 0,
+  "status": "clean",
+  "violation_count": 0,
+  "rule_counts": {},
+  "wall_s": 2313,
+  "coverage_assertion": {
+   "satisfied": true,
+   "expected": 272,
+   "missing_names": [],
+   "unexpected_names": []
+  },
+  "rules_checked": 272,
+  "rules_skipped": [],
+  "layers_in_stream_without_rules": []
+ },
+ "coverage_gaps": {
+  "unchecked_rules": [
+   {
+    "rule": "PAD.*",
+    "layer": "96/0",
+    "description": "the ASAP7 DRM (asap7_drm_201207a.pdf (ASAP7 DRM, PDK Release 1p7; lambdapdk v0.2.17)) has no rule for the PAD layer itself (no width, spacing, area, enclosure-by-V9 or density); the deck reads PAD (stream 96/0, DRM mask 96) only as the layer enclosing V9 (V9.PAD.EN.2, V9.AUX.1), so shapes on PAD are not checked"
+   }
+  ],
+  "unmodeled_rules": [
+   "ACTIVE.AUX.3",
+   "ACTIVE.LUP.1",
+   "GATE.AUX.2",
+   "M4.AUX.4",
+   "M4.S.3",
+   "M4.S.4",
+   "M4.S.5",
+   "M4.W.4",
+   "M5.AUX.4",
+   "M5.S.3",
+   "M5.S.4",
+   "M5.S.5",
+   "M5.W.4",
+   "M6.AUX.4",
+   "M6.S.3",
+   "M6.S.4",
+   "M6.S.5",
+   "M6.W.4",
+   "M7.AUX.4",
+   "M7.S.3",
+   "M7.S.4",
+   "M7.S.5",
+   "M7.W.4",
+   "M8.S.4",
+   "M8.S.5",
+   "M8.S.6",
+   "M8.S.7",
+   "M8.S.8",
+   "M9.S.4",
+   "M9.S.5",
+   "M9.S.6",
+   "M9.S.7",
+   "M9.S.8",
+   "V0.LIG.AUX.2",
+   "V0.LIG.EN.4",
+   "V0.LISD.EN.2",
+   "V0.LISD.EN.3",
+   "V0.M1.AUX.3",
+   "V0.S.1",
+   "V0.S.2",
+   "V0.S.3",
+   "V0.S.4",
+   "V1.M2.AUX.2",
+   "V1.S.1",
+   "V1.S.2",
+   "V1.S.3",
+   "V1.S.4",
+   "V2.M3.AUX.2",
+   "V2.S.1",
+   "V2.S.2",
+   "V2.S.3",
+   "V2.S.4",
+   "V3.S.1",
+   "V3.S.2",
+   "V3.S.3",
+   "V3.S.4",
+   "V4.S.2",
+   "V5.S.2",
+   "V6.S.2",
+   "V7.M8.AUX.2",
+   "V7.S.2",
+   "V7.W.1"
+  ],
+  "isolation_only_rules": [
+   {
+    "rule": "FIN.W.2",
+    "layer": "2/0",
+    "description": "min horizontal FIN width 108 nm",
+    "reason": "isolation_only"
+   },
+   {
+    "rule": "GATE.S.3",
+    "layer": "7/0",
+    "description": "every GATE needs another GATE within 54 nm horizontally",
+    "reason": "isolation_only"
+   },
+   {
+    "rule": "NSELECT.W.1",
+    "layer": "12/0",
+    "description": "min horizontal NSELECT width 108 nm",
+    "reason": "isolation_only"
+   },
+   {
+    "rule": "PSELECT.W.1",
+    "layer": "13/0",
+    "description": "min horizontal PSELECT width 108 nm",
+    "reason": "isolation_only"
+   },
+   {
+    "rule": "WELL.W.1",
+    "layer": "1/0",
+    "description": "min horizontal WELL width 108 nm",
+    "reason": "isolation_only"
+   }
+  ]
+ },
+ "baseline": {
+  "envelope": "lane_column.r16.envelope.json",
+  "klt": "0.10.0",
+  "same_deck_and_expectation": true,
+  "violation_count": 6496
+ },
+ "not_done_here": [
+  "adoption of the candidate layout and T1 item 3 signoff evidence (follow-up under #19)",
+  "column-level LVS or STA",
+  "PAD/bump rules and the unmodeled rules listed in coverage_gaps"
+ ]
+}
