@@ -9,6 +9,11 @@ triage role; entries are newest first.
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-31
+
+- **PR #485**: Share the scratch P&R PDK setup across the layout, DRC, and timing flows (#482)
+- **Issue #482** (closed): Share the scratch P&R PDK setup across the layout, DRC, and timing flows
+
 ### 2026-12-30
 
 - **PR #483**: Grade the via-in-pin scratch lane column with the full 272-rule deck (#480)
