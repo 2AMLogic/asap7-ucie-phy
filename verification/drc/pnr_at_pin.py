@@ -201,11 +201,7 @@ def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_
     out.mkdir(parents=True, exist_ok=False)
     archive = regen.L.fetch(out, pdk_archive)
     root = out / "pdk"
-    liberty = root / "lib" / "asap7sc7p5t_rvt_TT.lib"
-    liberty.parent.mkdir(parents=True)
-    liberty.write_text(
-        regen.mark_dont_use(regen.L.merged_liberty(archive), regen.dont_use_masters()))
-    regen.unpack(archive, root)
+    liberty = regen.stage_pdk(archive, root)
     tech_lef = root / "lef" / "asap7_tech.lef"
     tech_lef_edits = []
     if pad_enclosure_um is not None or m1_spacing_um is not None:
@@ -215,14 +211,7 @@ def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_
     cell_lef = root / "lef" / "asap7sc7p5t_28_R.lef"
     if tie_hi_pin is not None:
         cell_lef.write_text(restrict_tie_hi_pin(cell_lef.read_text(), tie_hi_pin))
-    (root / "klt-pdk.json").write_text(json.dumps({
-        "schema_version": 1, "variant": "asap7",
-        "assets": {"klayout": "klayout"},
-        "liberty": {"asap7sc7p5t_rvt": {"tt": "lib/asap7sc7p5t_rvt_TT.lib"}},
-        "views": {"asap7sc7p5t_rvt": {
-            "cell_lef": "lef/asap7sc7p5t_28_R.lef",
-            "tech_lef": {"nom": "lef/asap7_tech.lef"},
-            "gds": "gds/asap7sc7p5t_28_R.gds"}}}))
+    regen.write_descriptor(root)
     run_dir = out / "run"
     run_dir.mkdir()
     committed = json.loads(regen.REQUEST.read_text())

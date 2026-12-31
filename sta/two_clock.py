@@ -129,18 +129,8 @@ def stage(work, pdk_archive):
     work.mkdir(parents=True, exist_ok=False)
     archive = pnr.L.fetch(work, pdk_archive)
     root = work / "pdk"
-    liberty = root / "lib" / "asap7sc7p5t_rvt_TT.lib"
-    liberty.parent.mkdir(parents=True)
-    liberty.write_text(pnr.mark_dont_use(pnr.L.merged_liberty(archive), pnr.dont_use_masters()))
-    pnr.unpack(archive, root)
-    (root / "klt-pdk.json").write_text(json.dumps({
-        "schema_version": 1, "variant": "asap7",
-        "assets": {"klayout": "klayout"},
-        "liberty": {"asap7sc7p5t_rvt": {"tt": "lib/asap7sc7p5t_rvt_TT.lib"}},
-        "views": {"asap7sc7p5t_rvt": {
-            "cell_lef": "lef/asap7sc7p5t_28_R.lef",
-            "tech_lef": {"nom": "lef/asap7_tech.lef"},
-            "gds": "gds/asap7sc7p5t_28_R.gds"}}}))
+    liberty = pnr.stage_pdk(archive, root)
+    pnr.write_descriptor(root)
     return pnr, root, liberty
 
 

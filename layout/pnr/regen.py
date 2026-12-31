@@ -355,6 +355,30 @@ def unpack(archive, root):
         sys.exit(f"pinned archive is missing {missing}")
 
 
+def stage_pdk(archive, root):
+    """Stage the P&R PDK files of the pinned archive under `root`; returns the Liberty path.
+
+    Shared with verification/drc/pnr_at_pin.py and sta/two_clock.py, so the scratch routes
+    start from the committed route's base inputs."""
+    liberty = root / "lib" / "asap7sc7p5t_rvt_TT.lib"
+    liberty.parent.mkdir(parents=True)
+    liberty.write_text(mark_dont_use(L.merged_liberty(archive), dont_use_masters()))
+    unpack(archive, root)
+    return liberty
+
+
+def write_descriptor(root):
+    """Write the klt-pdk.json that points klt at the files stage_pdk() staged under `root`."""
+    (root / "klt-pdk.json").write_text(json.dumps({
+        "schema_version": 1, "variant": "asap7",
+        "assets": {"klayout": "klayout"},
+        "liberty": {"asap7sc7p5t_rvt": {"tt": "lib/asap7sc7p5t_rvt_TT.lib"}},
+        "views": {"asap7sc7p5t_rvt": {
+            "cell_lef": "lef/asap7sc7p5t_28_R.lef",
+            "tech_lef": {"nom": "lef/asap7_tech.lef"},
+            "gds": "gds/asap7sc7p5t_28_R.gds"}}}))
+
+
 def sdf_without_date(data):
     """Mask the SDF's wall-clock DATE stamp, the one line shown to vary across runs.
 
@@ -400,18 +424,8 @@ def main():
         scratch = pathlib.Path(tmp)
         archive = L.fetch(scratch, args.pdk_archive)
         root = scratch / "pdk"
-        (root / "lib").mkdir(parents=True)
-        (root / "lib" / "asap7sc7p5t_rvt_TT.lib").write_text(
-            mark_dont_use(L.merged_liberty(archive), dont_use_masters()))
-        unpack(archive, root)
-        (root / "klt-pdk.json").write_text(json.dumps({
-            "schema_version": 1, "variant": "asap7",
-            "assets": {"klayout": "klayout"},
-            "liberty": {"asap7sc7p5t_rvt": {"tt": "lib/asap7sc7p5t_rvt_TT.lib"}},
-            "views": {"asap7sc7p5t_rvt": {
-                "cell_lef": "lef/asap7sc7p5t_28_R.lef",
-                "tech_lef": {"nom": "lef/asap7_tech.lef"},
-                "gds": "gds/asap7sc7p5t_28_R.gds"}}}))
+        liberty = stage_pdk(archive, root)
+        write_descriptor(root)
         # klt writes .klt/place-and-route/ next to the request: run from a copy.
         run = scratch / "run"
         run.mkdir()
@@ -420,7 +434,7 @@ def main():
         tied_netlist = tie_constants(raw_netlist)
         prepared_netlist = inline_feedthroughs(tied_netlist)
         prove_feedthrough_equivalence(
-            run, root / "lib" / "asap7sc7p5t_rvt_TT.lib",
+            run, liberty,
             req["hdl_toplevel"], tied_netlist, prepared_netlist)
         netlist = run / "slice_tied.v"
         netlist.write_text(prepared_netlist)
