@@ -11,7 +11,7 @@ triage role; entries are newest first.
 
 ### 2026-12-31
 
-- **PR #485**: Share the scratch P&R PDK setup across the layout, DRC, and timing flows (#482)
+- **PR #485**: Share the scratch P&R PDK setup across the layout, DRC and timing flows
 - **Issue #482** (closed): Share the scratch P&R PDK setup across the layout, DRC, and timing flows
 
 ### 2026-12-30
