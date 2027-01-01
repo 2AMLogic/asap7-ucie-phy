@@ -5,8 +5,9 @@ Instances the routed `slice` (layout/slice_routed.gds) and the drawn TX/RX cells
 (layout/cells/*.gds) into one lane cell per bump-map lane index, and draws the
 bump pads on Pad (stream layer 96/0) at the centres in layout/bump_map_target.csv.
 
-    assemble_column.py            write layout/lane_column.gds
-    assemble_column.py --check    exit 0 if tracked bytes or the stored digest match, 3 on drift
+    assemble_column.py              write layout/lane_column.gds
+    assemble_column.py --new-slice  write using the producer's new layout/slice_routed.gds
+    assemble_column.py --check      verify slice and column, exit 3 on drift
 
 Layout geometry only: a placement of committed streams under a bump grid with
 M1-M7 column supply routing connecting every slice and drawn cell onto unified
@@ -19,6 +20,7 @@ pads (TX at local y 0, RX at local y -45 um) are drawn inside the lane cell, so
 the pad check must flatten the hierarchy. Lane i is placed at y = -90 um * i.
 The clock lane (index 8) holds the clock cells only, no slice.
 """
+import argparse
 import csv
 import pathlib
 import sys
@@ -212,13 +214,13 @@ def import_tree(dst, path, name, dbu_um=DBU_UM):
     return new
 
 
-def build():
+def build(slice_path):
     entries = list(csv.DictReader(open(MAP, newline="")))
     if len(entries) != 2 * LANES:
         raise SystemExit("bump map has %d rows, expected %d" % (len(entries), 2 * LANES))
     ly = db.Layout()
     ly.dbu = DBU_UM
-    slice_c = import_tree(ly, layout_store.slice_input(), "slice", SLICE_DBU_UM)
+    slice_c = import_tree(ly, slice_path, "slice", SLICE_DBU_UM)
     cells = {n: import_tree(ly, HERE / "cells" / (n + ".gds"), n)
              for n in ("tx_cell", "rx_cell", "tx_clk_cell", "rx_clk_cell")}
     pad = ly.layer(*PAD_LAYER)
@@ -270,12 +272,22 @@ def write(ly, path):
 
 
 def main(argv):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="verify the selected slice and assembled column")
+    mode.add_argument("--new-slice", action="store_true",
+                      help="write from a new layout/slice_routed.gds before recording its manifest")
+    args = parser.parse_args(argv)
     try:
-        ly = build()
+        if args.new_slice:
+            path = layout_store.ROOT / layout_store.SLICE
+        else:
+            path = layout_store.slice_input(check=args.check)
+        ly = build(path)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 3
-    if "--check" in argv:
+    if args.check:
         with tempfile.TemporaryDirectory() as tmp:
             t = pathlib.Path(tmp) / OUT.name
             write(ly, t)

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+from functools import cache
 from pathlib import Path
 
 from klayout_tools.artifact_verify import entry_problems
@@ -17,7 +18,9 @@ sys.path.insert(0, str(ROOT / "layout"))
 sys.path.insert(0, str(ROOT / "design"))
 import lambdapdk
 from layout_store import (
+    COLUMN,
     LAYOUTS,
+    SLICE,
     STORE,
     STREAMS,
     entries,
@@ -95,9 +98,17 @@ def audit(base):
 
     # Lower-case diff filters exclude the named status. Even a rename must
     # show up as a deletion, never a way to edit an older revision.
+    prefix = (STORE + "/").encode()
     for name in changed("a"):
-        require(not name.startswith((STORE + "/").encode()), f"artifact history is append-only: {name!r}")
+        require(not name.startswith(prefix), f"artifact history is append-only: {name!r}")
     new = changed("d")
+    # Release and broker verification run on the active snapshot. No other
+    # revision may enter history in the same change or be backfilled later.
+    added = {name for name in new if name.startswith(prefix)}
+    if added:
+        latest = Path(paths[-1])
+        require(added == {str(latest).encode(), str(latest.with_name("summary.json")).encode()},
+                "only the latest revision may be added, one complete revision per change")
     index = subprocess.check_output(["git", "ls-files", "--stage", "-z"])
     with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as git:
         for row in index.split(b"\0")[:-1]:
@@ -186,6 +197,51 @@ def files(citation):
         yield citation["file"]
 
 
+def check_physical(evidence, checks, hashes):
+    """Bind each citation to its role and partition, even when rows share a report."""
+    erc = set()
+
+    @cache
+    def binding(name):
+        report = read(name)
+        source = report["provenance"]["input"]
+        if name.startswith("layout/pnr/") and source["role"] == "netlist":
+            return "pnr", report["hdl_toplevel"]
+        stream = report.get("layout", report.get("file"))
+        require(source["role"] == "layout" and stream["scope"] == "repo"
+                and stream["path"] in hashes and hashes[stream["path"]] == source["content_hash"],
+                f"{name}: physical report differs from the attested stream")
+        if "layout" in report:
+            require(report["mismatches_omitted"] is False and len(report["mismatches"]) == report["mismatch_count"],
+                    f"{name}: need a full cited LVS report")
+            return "lvs", stream["path"]
+        if "erc_status" in report:
+            erc.add(name)
+            return "erc", stream["path"]
+        return "drc", stream["path"]
+
+    def inputs(citation):
+        return frozenset(binding(name) for name in files(citation))
+
+    require(inputs(evidence["4.digital"]) == {("lvs", SLICE)}, "4.digital requires routed slice LVS")
+    require(inputs(evidence["11.digital"]) == {("erc", COLUMN), ("pnr", "slice"), ("lvs", SLICE)},
+            "11.digital requires column ERC, slice P&R and routed slice LVS")
+    cells = set(STREAMS) - LAYOUTS
+    require(inputs(evidence["4.analog"]) == {("lvs", cell) for cell in cells},
+            "4.analog requires LVS for each drawn cell")
+    require({inputs(pair) for pair in evidence["11.analog"]}
+            == {frozenset({("erc", cell), ("lvs", cell)}) for cell in cells},
+            "11.analog requires paired ERC and LVS for each drawn cell")
+    for key, value in evidence.items():
+        if key.split(".")[0] == "3":
+            require(all(kind == "drc" for kind, _ in inputs(value)), f"{key} requires DRC reports")
+    drc = {binding(name) for name in checks
+           if name.startswith("verification/drc/") and name.endswith(".envelope.json")}
+    require(drc == {("drc", stream) for stream in STREAMS}, "item 8 requires DRC for each attested stream")
+    for name in sorted(erc):
+        subprocess.run(["klt", "erc", "--check", name], check=True)
+
+
 def check_bindings(objects):
     evidence = read(BLOCK)["evidence"]
     citation = evidence["2.analog"]
@@ -213,22 +269,7 @@ def check_bindings(objects):
     for name in objects:
         if name not in LAYOUTS and not name.startswith(STORE + "/"):
             require(name in cited or name in checks, f"uncited stored report: {name}")
-    physical = {name for key, value in evidence.items() if key.split(".")[0] in {"3", "4", "11"}
-                for name in files(value)}
-    physical.update(name for name in checks if name.startswith("verification/drc/") and name.endswith(".envelope.json"))
-    for name in sorted(physical):
-        report = read(name)
-        source = report["provenance"]["input"]
-        if name.startswith("layout/pnr/") and source.get("role") == "netlist":
-            continue
-        stream = report.get("layout", report.get("file"))
-        require(stream["scope"] == "repo" and hashes[stream["path"]] == source["content_hash"],
-                f"{name}: physical report differs from the attested stream")
-        if "layout" in report:
-            require(report["mismatches_omitted"] is False and len(report["mismatches"]) == report["mismatch_count"],
-                    f"{name}: need a full cited LVS report")
-        if name.startswith("verification/erc/"):
-            subprocess.run(["klt", "erc", "--check", name], check=True)
+    check_physical(evidence, checks, hashes)
     subprocess.run(["python3", "-I", "layout/assemble_column.py", "--check"], check=True)
 
 

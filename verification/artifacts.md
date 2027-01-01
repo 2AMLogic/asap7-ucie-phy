@@ -20,9 +20,10 @@ python3 -I verification/check_artifacts.py check
 ```
 
 - Set `base` to the change's base commit. The audit checks the Git index, including every
-  revision under `evidence/artifacts/rN/`. Only new revision directories are allowed.
-  Each contains `manifest.json` and its own `summary.json`. The highest numeric revision
-  is the entire active set. Repeat any still-needed entries when appending a new revision.
+  revision under `evidence/artifacts/rN/`. Each change may append at most one revision,
+  with a number higher than all existing revisions. Include both `manifest.json` and its
+  own `summary.json`. Release and broker checks run on the highest numeric revision,
+  which is the entire active set. Repeat any still-needed entries when appending a revision.
   A stored blob anywhere in the index fails, including a renamed copy. The one exception
   is the summary at the exact path declared in its manifest.
 - `release` checks the public links and the uncompressed downloads independently.
@@ -43,6 +44,9 @@ python3 -I verification/check_artifacts.py check
   command only. At klt 0.10.12, physical reports still name the original paths. Their
   `input_verified` can be null for untracked layouts. The gate pairs each cited layout
   path and digest with its attested stream, checks ERC and reassembles the column.
+  Both digital items 4 and 11 require routed slice LVS. Item 11 also requires column ERC
+  and slice P&R. On the analog side, item 4 covers all four cells and item 11 pairs
+  each cell's ERC with its LVS.
   Run the inventory commands from [signoff.yml](../.github/workflows/signoff.yml)
   in the same checkout. In particular item 8 replays DRC, the pad record, item 2 and
   routed LVS. A matching verdict alone cannot pass a failed replay.
@@ -50,14 +54,25 @@ python3 -I verification/check_artifacts.py check
 **Offline comparison** uses no broker. Run `python3 -I layout/pnr/regen.py --check`
 with the pinned PDK and routing tools, then `python3 -I layout/assemble_column.py --check`.
 The first command discards its scratch output. For a stored slice, supply a previously
-fetched or freshly generated `layout/slice_routed.gds` before assembly. The assembler
-checks its digest before import. Both generators compare stored output to the active
+fetched or freshly generated `layout/slice_routed.gds` before assembly. Before import,
+`--check` compares a stored slice to the active digest and a tracked slice byte for byte
+to the Git index. Both generators compare stored output to the active
 manifest by SHA-256 and tracked output byte for byte. DEF, SPEF, Verilog and SDF retain
 their existing comparisons, including SDF date normalization.
 
 ## Record and publish a new revision
 
 1. In a clean producer checkout, record the design commit and generate the native outputs.
+   When producing a new slice, run these commands before staging the new manifest.
+
+   ```sh
+   python3 -I layout/pnr/regen.py
+   python3 -I layout/assemble_column.py --new-slice
+   ```
+
+   `--new-slice` explicitly uses the newly written `layout/slice_routed.gds` even when
+   the active manifest still selects the previous slice. It cannot be combined with
+   `--check`. For a column-only change, use plain assembly with the selected slice.
    Use a new revision directory, for example `rev=evidence/artifacts/r1` and
    `mkdir "$rev"` after creating the parent directory. Set `manifest=$rev/manifest.json`.
    On an authorized producer with store access, run the applicable commands below.

@@ -72,11 +72,15 @@ def matches(path, fresh):
     return path.is_file() and path.read_bytes() == fresh
 
 
-def slice_input():
-    """An offline assembly may use a fetched or freshly regenerated slice."""
+def slice_input(*, check):
+    """Verify the input before import, which discards some GDS metadata."""
     path = ROOT / SLICE
     entry = selected().get(SLICE)
     if entry:
         require(path.is_file() and sha256(path.read_bytes()) == entry["sha256"],
                 f"{SLICE}: missing or stale stored input, expected {entry['sha256']}")
+    elif check:
+        indexed = subprocess.run(["git", "cat-file", "blob", f":{SLICE}"], cwd=ROOT, stdout=subprocess.PIPE)
+        require(indexed.returncode == 0 and path.is_file() and path.read_bytes() == indexed.stdout,
+                f"{SLICE}: missing or stale tracked input, expected the Git index bytes")
     return path

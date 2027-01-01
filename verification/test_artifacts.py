@@ -17,12 +17,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # Freeze the control so the matrix remains usable after the first stored route ships.
 CONTROL = "3e59f61793bc87af8d7b257d523a61ff78da1ee2"
+PREVIOUS_ROUTE = "5bf1ce0c6717b53b69ea89be5ea76a48bfdc5b57"
 LVS = "evidence/item4-lvs/slice_routed.r23.report.json"
 REV = Path("evidence/artifacts/r1")
 MANIFEST = str(REV / "manifest.json")
 SUMMARY = str(REV / "summary.json")
 GATE = ["python3", "-I", "verification/check_artifacts.py"]
 AUDIT = [*GATE, "audit", "--base", CONTROL]
+ASSEMBLE = ["python3", "-I", "layout/assemble_column.py"]
 INVENTORY = "manifests/attest/item8.json"
 ITEM8 = ["klt", "signoff", "--attest", "8", "--inventory", INVENTORY]
 
@@ -86,11 +88,58 @@ class Matrix(unittest.TestCase):
         run(*GATE, "check")
         run(*ITEM8, "--check", "manifests/evidence/item8.json")
 
+        evidence = gate.read(gate.BLOCK)["evidence"]
+        checks = gate.read(INVENTORY)["envelope_checks"]
+        hashes = {s["path"]: s["sha256"] for s in gate.read("attest/item2.r17.json")["streams"]}
+        # All four analog reports of each kind remain present, but two pairs disagree.
+        tx, rx, *_ = evidence["11.analog"]
+        tx[1], rx[1] = rx[1], tx[1]
+        with self.assertRaisesRegex(ValueError, "paired ERC and LVS"):
+            gate.check_physical(evidence, checks, hashes)
+        del checks["verification/drc/lane_column.r16.envelope.json"]
+        with self.assertRaisesRegex(ValueError, "DRC for each attested stream"):
+            gate.check_physical(gate.read(gate.BLOCK)["evidence"], checks, hashes)
+
     def test_slice(self):
         self.exercise([store.SLICE])
 
     def test_column(self):
         self.exercise([store.COLUMN])
+
+    def test_new_slice(self):
+        # Start with a different valid route and its assembled column in the store.
+        path = Path(store.SLICE)
+        path.write_bytes(subprocess.check_output(["git", "show", f"{PREVIOUS_ROUTE}:{store.SLICE}"]))
+        run(*ASSEMBLE, "--new-slice")
+        self.assertNotEqual(Path(store.COLUMN).read_bytes(), self.original[store.COLUMN])
+        self.put_revision([store.SLICE, store.COLUMN])
+        run("git", "update-index", "--force-remove", store.SLICE, store.COLUMN)
+        run(*ASSEMBLE, "--check")
+        run(*ASSEMBLE, "--check", "--new-slice", fail=True)
+        path.write_bytes(self.original[store.SLICE])
+        self.assertIn("stale", run(*ASSEMBLE, fail=True))
+        self.assertIn("stale", run(*ASSEMBLE, "--check", fail=True))
+        run(*ASSEMBLE, "--new-slice")
+        self.assertEqual(Path(store.COLUMN).read_bytes(), self.original[store.COLUMN])
+        self.assertIn("stale", run(*ASSEMBLE, "--check", fail=True))
+
+    def test_revision_order(self):
+        second = REV.with_name("r2")
+        self.put_revision([LVS], second)
+        run("git", "update-index", "--force-remove", LVS)
+        run(*AUDIT)
+        r2 = run("git", "write-tree").strip()
+        self.put_revision([store.COLUMN])
+        run("git", "update-index", "--force-remove", store.COLUMN)
+        # The active r2 would hide the new column in either change range.
+        for base in (r2, CONTROL):
+            with self.subTest(base=base):
+                self.assertIn("latest revision", run(*GATE, "audit", "--base", base, fail=True))
+        # A single, higher-numbered addition to an existing history is valid.
+        run("git", "update-index", "--force-remove", str(second / "manifest.json"), str(second / "summary.json"))
+        r1 = run("git", "write-tree").strip()
+        run("git", "add", str(second))
+        run(*GATE, "audit", "--base", r1)
 
     def test_both_and_full_report(self):
         self.exercise([store.SLICE, store.COLUMN, LVS])
@@ -111,23 +160,28 @@ class Matrix(unittest.TestCase):
         self.assertTrue(store.matches(regen.REPO / store.COLUMN, column))
         self.assertFalse(store.matches(regen.REPO / store.COLUMN, change(column)))
 
-    def exercise(self, names):
-        control = gate.read(gate.VERDICT)
-        REV.mkdir(parents=True)
+    def put_revision(self, names, rev=REV):
+        rev.mkdir(parents=True)
+        summary = str(rev / "summary.json")
         links = {name: f"https://github.com/{gate.REPO}/releases/download/test/{Path(name).name}"
                  + (".gz" if name == store.COLUMN else "") for name in names if name in store.LAYOUTS}
-        write(SUMMARY, {
+        write(summary, {
             "design_revision": CONTROL, "klt": "0.10.12", "klayout": "0.30.12",
             "lambdapdk_sha256": gate.lambdapdk.SHA256,
             "command": "python3 -I layout/pnr/regen.py && python3 -I layout/assemble_column.py",
             "checks": "fixture of r17, 18/18 layout checks, 34 pads, DRC violations",
             "release_assets": links,
         })
-        for name in names + [SUMMARY]:
+        for name in names + [summary]:
             media = "application/octet-stream" if name in store.LAYOUTS else "application/json"
             run("klt", "artifact", "put", name, "--repo", gate.REPO, "--media-type", media,
-                "--manifest", MANIFEST)
-        run("git", "add", str(REV))
+                "--manifest", str(rev / "manifest.json"))
+        run("git", "add", str(rev))
+        return links
+
+    def exercise(self, names):
+        control = gate.read(gate.VERDICT)
+        links = self.put_revision(names)
         for name in names:
             Path(name).unlink()
         run("git", "add", "-u", "--", *names)
@@ -139,11 +193,14 @@ class Matrix(unittest.TestCase):
         url = os.environ.pop("KLT_ARTIFACT_BROKER")
         self.offline()
         run(*GATE, "fetch", fail=True)
-        if store.SLICE in names:
-            Path(store.SLICE).write_bytes(change(self.original[store.SLICE]))
-            self.assertIn("stale", run("python3", "-I", "layout/assemble_column.py", "--check", fail=True))
-            Path(store.SLICE).write_bytes(self.original[store.SLICE])
-        run("python3", "-I", "layout/assemble_column.py", "--check")
+        # KLayout drops the GDS library timestamp on import. Even a change
+        # invisible in the assembled output must fail for either input source.
+        altered = bytearray(self.original[store.SLICE])
+        altered[11] ^= 1
+        Path(store.SLICE).write_bytes(altered)
+        self.assertIn("stale", run(*ASSEMBLE, "--check", fail=True))
+        Path(store.SLICE).write_bytes(self.original[store.SLICE])
+        run(*ASSEMBLE, "--check")
         if store.SLICE in names:
             Path(store.SLICE).unlink()
         os.environ["KLT_ARTIFACT_BROKER"] = url
@@ -254,6 +311,24 @@ class Matrix(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     gate.validate(MANIFEST, True)
                 Path(MANIFEST).write_bytes(original)
+
+        # Each substitute is valid evidence for an attested stream, but for
+        # another partition. The original slice LVS is still cited by item 11.
+        saved = Path(gate.BLOCK).read_bytes()
+        verdict = Path(gate.VERDICT).read_bytes()
+        for key in ("4.digital", "11.digital"):
+            with self.subTest(key=key):
+                block = json.loads(saved)
+                evidence = block["evidence"]
+                tx_erc, tx_lvs = evidence["11.analog"][0]
+                evidence[key][0] = tx_lvs if key == "4.digital" else tx_erc
+                write(gate.BLOCK, block)
+                regenerated = json.loads(run(*self.grade, fail=True))
+                self.assertEqual(grades(regenerated), grades(json.loads(verdict)))
+                write(gate.VERDICT, regenerated)
+                self.assertIn(f"{key} requires", run(*GATE, "check", fail=True))
+        Path(gate.BLOCK).write_bytes(saved)
+        Path(gate.VERDICT).write_bytes(verdict)
 
         report = gate.read(LVS)
         report["mismatches_omitted"] = True
