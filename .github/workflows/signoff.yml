@@ -23,8 +23,10 @@ permissions:
 
 jobs:
   signoff:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A stored revision needs an isolated runner with read-only broker access.
+    # Without that access the live verification below fails closed.
+    runs-on: ${{ vars.SIGNOFF_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -103,14 +105,22 @@ jobs:
           RECORD_BASE: ${{ steps.record-base.outputs.base }}
         run: bash verification/check-records-json.sh --changed --base "$RECORD_BASE"
 
+      - name: Check append-only artifact manifests, Git blobs and published layouts
+        env:
+          RECORD_BASE: ${{ steps.record-base.outputs.base }}
+        run: |
+          python3 -I verification/check_artifacts.py audit --base "$RECORD_BASE"
+          python3 -I verification/check_artifacts.py release
+
       # klt signoff --check exits 0 when the committed report still
       # reproduces, 3 when it has drifted, anything else is an error.
-      - name: Check the committed verdict of record still reproduces
+      - name: Verify and fetch stored inputs, reproduce the verdict and check layout bindings
+        env:
+          KLT_ARTIFACT_BROKER: ${{ vars.KLT_ARTIFACT_BROKER }}
         run: |
           set -uo pipefail
           rc=0
-          klt signoff --manifest manifests/asap7-ucie-phy.json \
-                      --check manifests/asap7-ucie-phy.signoff.json || rc=$?
+          python3 -I verification/check_artifacts.py check || rc=$?
           if [ "$rc" -eq 3 ]; then
             echo "::error::manifests/asap7-ucie-phy.signoff.json no longer reproduces from manifests/asap7-ucie-phy.json. Read the drift above before choosing a fix — there are two different causes with two different fixes."
             echo "CAUSE 1 -- the cited EVIDENCE is stale, not the verdict. Tell: the drift lists 'stale_evidence' rows, or a status flipping from met to unmet, or a falling t1_met_count."
@@ -119,10 +129,11 @@ jobs:
             echo "    uv run --no-project --with \"klayout-tools==\$(cat .github/klt-version)\" --with \"klayout==\$(cat .github/klayout-version)\" klt signoff --attest 10 --inventory manifests/t1-item10-inventory.json -o manifests/t1-item10.envelope.json"
             echo "  Exception: if item 10 is stale because the inventory itself (manifests/t1-item10-inventory.json) changed, the re-attest above is still required -- it rewrites the envelope's provenance.input.content_hash -- but it is not sufficient: also update item 10's content_hash in manifests/asap7-ucie-phy.json to the new sha256 of the inventory, then regenerate the verdict (CAUSE 2's command). If the envelope was already re-attested, only the re-pin and the regeneration remain."
             echo "CAUSE 2 -- the verdict itself is stale (the manifest changed and the evidence is fine). Regenerate and commit it in this PR:"
+            echo "    For stored evidence use verification/artifacts.md including --artifact-manifest. For a Git-only revision:"
             echo "    uvx --from \"klayout-tools==\$(cat .github/klt-version)\" klt signoff --manifest manifests/asap7-ucie-phy.json --format json > manifests/asap7-ucie-phy.signoff.json"
             exit 1
           elif [ "$rc" -ne 0 ]; then
-            echo "::error::klt signoff --check exited $rc (expected 0 or 3): manifest or report is broken"
+            echo "::error::Evidence verification or signoff failed (exit $rc). See the failed command above."
             exit 1
           fi
 
@@ -211,3 +222,8 @@ jobs:
                   print(f"::error::Item {item} ({envelope}) check exited {rc}")
               failed |= rc != 0
           sys.exit(int(failed))
+
+      - name: Replay tracked and stored six-stream fixtures against a loopback broker
+        env:
+          LAMBDAPDK_ARCHIVE: ${{ runner.temp }}/lambdapdk.tar.gz
+        run: python3 -I verification/test_artifacts.py

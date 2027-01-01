@@ -213,6 +213,11 @@ both `nwell_tie` (VDD) and `substrate_tie` (VSS), and `common_native_substrate: 
 
 Each command below is a recorded tool run; none is a silicon or measured result.
 
+The current six GDS streams are in Git. For a revision with stored layouts or full reports,
+follow [Stored evidence and public GDS downloads](verification/artifacts.md) before running
+checks that read them. The same guide covers offline regeneration, broker verification and
+the release assets required when a stored layout ships.
+
 ```
 # RTL: lint, synthesis check and cocotb testbench (needs the yosys, verilator and
 # iverilog versions in verification/tool-versions.txt; it refuses on a mismatch)
