@@ -6,7 +6,7 @@ Instances the routed `slice` (layout/slice_routed.gds) and the drawn TX/RX cells
 bump pads on Pad (stream layer 96/0) at the centres in layout/bump_map_target.csv.
 
     assemble_column.py            write layout/lane_column.gds
-    assemble_column.py --check    exit 0 if the committed file matches, 3 if it drifts
+    assemble_column.py --check    exit 0 if tracked bytes or the stored digest match, 3 on drift
 
 Layout geometry only: a placement of committed streams under a bump grid with
 M1-M7 column supply routing connecting every slice and drawn cell onto unified
@@ -27,6 +27,9 @@ import tempfile
 import klayout.db as db
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import layout_store
+
 MAP = HERE / "bump_map_target.csv"
 OUT = HERE / "lane_column.gds"
 TOP = "lane_column"
@@ -215,7 +218,7 @@ def build():
         raise SystemExit("bump map has %d rows, expected %d" % (len(entries), 2 * LANES))
     ly = db.Layout()
     ly.dbu = DBU_UM
-    slice_c = import_tree(ly, HERE / "slice_routed.gds", "slice", SLICE_DBU_UM)
+    slice_c = import_tree(ly, layout_store.slice_input(), "slice", SLICE_DBU_UM)
     cells = {n: import_tree(ly, HERE / "cells" / (n + ".gds"), n)
              for n in ("tx_cell", "rx_cell", "tx_clk_cell", "rx_clk_cell")}
     pad = ly.layer(*PAD_LAYER)
@@ -267,12 +270,16 @@ def write(ly, path):
 
 
 def main(argv):
-    ly = build()
+    try:
+        ly = build()
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 3
     if "--check" in argv:
         with tempfile.TemporaryDirectory() as tmp:
             t = pathlib.Path(tmp) / OUT.name
             write(ly, t)
-            if not OUT.is_file() or OUT.read_bytes() != t.read_bytes():
+            if not layout_store.matches(OUT, t.read_bytes()):
                 print("drifted: %s" % OUT, file=sys.stderr)
                 return 3
         return 0

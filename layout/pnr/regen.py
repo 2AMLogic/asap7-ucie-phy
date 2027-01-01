@@ -16,7 +16,7 @@ from the `library` block of slice.pnr.json.
     regen.py            overwrite the committed routed GDS, report, post-route netlist and SDF
                         (plus the routed DEF and post-route SPEF the report's timing pair needs)
     regen.py --check    exit 0 if the routed GDS, DEF and SPEF and the post-route
-                        netlist and SDF reproduce byte-for-byte, 3 if any drifted;
+                        netlist and SDF reproduce (stored GDS by SHA-256), 3 on drift;
                         the one exception is the SDF's wall-clock DATE line (measured,
                         issue #235): compared with that line normalized, the rest exact
     regen.py --check-input
@@ -41,6 +41,9 @@ import importlib.util
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent
+sys.path.insert(0, str(REPO / "layout"))
+import layout_store
+
 
 def _load_lambdapdk():
     path = REPO / "design" / "lambdapdk.py"
@@ -412,6 +415,26 @@ def check_input(request=None, report=None, out=sys.stderr):
     return 3
 
 
+def check_outputs(fresh, fresh_def, fresh_spef, fresh_netlist, fresh_sdf):
+    if not layout_store.matches(GDS, fresh):
+        print(f"drifted: {GDS} (GDS)", file=sys.stderr)
+        return 3
+    for label, committed, fresh_bytes, normalize in (
+            ("DEF", ROUTED_DEF, fresh_def, None),
+            ("SPEF", ROUTED_SPEF, fresh_spef, None),
+            ("netlist", ROUTED_NETLIST, fresh_netlist, None),
+            ("SDF", ROUTED_SDF, fresh_sdf, sdf_without_date)):
+        fresh_cmp = fresh_bytes if normalize is None else normalize(fresh_bytes)
+        have_cmp = None
+        if committed.is_file():
+            have = committed.read_bytes()
+            have_cmp = have if normalize is None else normalize(have)
+        if have_cmp != fresh_cmp:
+            print(f"drifted: {committed} ({label})", file=sys.stderr)
+            return 3
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdk-archive")
@@ -469,20 +492,7 @@ def main():
         text = json.dumps(report, indent=2, sort_keys=True).replace(str(scratch), "<scratch>")
         text = text.replace(str(REPO), "<repo>") + "\n"
     if args.check:
-        for label, committed, fresh_bytes, normalize in (
-                ("GDS", GDS, fresh, None), ("DEF", ROUTED_DEF, fresh_def, None),
-                ("SPEF", ROUTED_SPEF, fresh_spef, None),
-                ("netlist", ROUTED_NETLIST, fresh_netlist, None),
-                ("SDF", ROUTED_SDF, fresh_sdf, sdf_without_date)):
-            fresh_cmp = fresh_bytes if normalize is None else normalize(fresh_bytes)
-            have_cmp = None
-            if committed.is_file():
-                have = committed.read_bytes()
-                have_cmp = have if normalize is None else normalize(have)
-            if have_cmp != fresh_cmp:
-                print(f"drifted: {committed} ({label})", file=sys.stderr)
-                return 3
-        return 0
+        return check_outputs(fresh, fresh_def, fresh_spef, fresh_netlist, fresh_sdf)
     GDS.write_bytes(fresh)
     ROUTED_NETLIST.write_bytes(fresh_netlist)
     ROUTED_SDF.write_bytes(fresh_sdf)
