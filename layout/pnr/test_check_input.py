@@ -3,12 +3,17 @@
 
 Covers match (0), drift (3), missing or unparseable input (2), pins
 tie_constants output against a fixture hash so a change to it cannot go unnoticed,
-and checks the scratch-Liberty dont_use staging helper mark_dont_use (issue #287)."""
+checks the scratch-Liberty dont_use staging helper mark_dont_use (issue #287), and runs
+the Yosys proof setup the routing flows share under a directory with spaces in its name
+(issue #491)."""
 import hashlib
 import importlib.util
 import io
 import json
+import os
 import pathlib
+import shlex
+import subprocess
 import sys
 import tempfile
 
@@ -195,32 +200,131 @@ expect("real netlist maps lane 0",
 expect("real netlist maps lane 15",
        "assign des_word[63:60] = { rx_b[31], rx_a[31], rx_b[30], rx_a[30] };" in real_prepared, True)
 
-# prove_feedthrough_equivalence: no-op when unchanged, passes only on exit 0 with
-# the proof banner, fails closed on nonzero exit or missing banner (stubbed $YOSYS,
-# so this self-test stays stdlib-only).
-import os
+# prove_feedthrough_equivalence and prepare_proven_netlist, the helper the routing flows
+# share: no-op when unchanged, passes only on exit 0 with the proof banner, fails closed on
+# nonzero exit or missing banner (stubbed $YOSYS, so this self-test stays stdlib-only).
+# Everything sits under a parent directory with spaces in its name (issue #491): the passing
+# stub splits equiv.ys at whitespace as Yosys does, and refuses a read_liberty line that
+# does not pass exactly one relative filename naming the staged Liberty from the proof
+# directory.
+YOSYS_PASS = """#!/bin/sh
+# Stand-in for `yosys -s equiv.ys`, started in the proof directory.
+seen=0
+while read -r cmd flag file extra; do
+    [ "$cmd" = read_liberty ] || continue
+    seen=$((seen + 1))
+    if [ "$flag" != -lib ] || [ -z "$file" ] || [ -n "$extra" ]; then
+        echo "ERROR: read_liberty does not pass one filename: $flag $file $extra"
+        exit 1
+    fi
+    case "$file" in
+        /*) echo "ERROR: read_liberty filename is not relative: $file"; exit 1 ;;
+    esac
+    if ! cmp -s "$file" @STAGED@; then
+        echo "ERROR: $file is not the staged Liberty from $PWD"
+        exit 1
+    fi
+done < "$2"
+if [ "$seen" -eq 0 ]; then
+    echo "ERROR: no read_liberty line"
+    exit 1
+fi
+echo 'Equivalence successfully proven!'
+"""
 with tempfile.TemporaryDirectory() as eq_dir:
-    eq_p = pathlib.Path(eq_dir)
-    expect("equiv no-op when prepared == tied",
-           regen.prove_feedthrough_equivalence(eq_p, eq_p / "x.lib", "top", "m", "m"), None)
+    eq_p = pathlib.Path(eq_dir) / "parent with spaces"
+    staged = eq_p / "pdk" / "lib" / "staged.lib"
+    staged.parent.mkdir(parents=True)
+    staged.write_text(f"library (staged_{os.getpid()}) {{\n}}\n")
+    (eq_p / "pdk" / "lib" / "other.lib").write_text("library (other) {\n}\n")
+    stubs = {}
+    for tag, body in (
+        ("pass", YOSYS_PASS.replace("@STAGED@", shlex.quote(str(staged)))),
+        ("fail-rc", "#!/bin/sh\necho 'ERROR: unproven'\nexit 1\n"),
+        ("fail-silent", "#!/bin/sh\nexit 0\n"),
+    ):
+        stubs[tag] = eq_p / f"yosys_{tag}.sh"
+        stubs[tag].write_text(body)
+        stubs[tag].chmod(0o755)
+
+    def proof_dir(name):
+        path = eq_p / name
+        path.mkdir()
+        return path
+
+    def shared_helper(*args):
+        """regen.prepare_proven_netlist(*args), or its refusal as text."""
+        try:
+            return regen.prepare_proven_netlist(*args)
+        except SystemExit as e:
+            return f"refused: {e}"
+
+    def written(path):
+        return path.read_text() if path.is_file() else None
+
+    # The passing stub's own requirement: a stub that accepted any script would make the
+    # regression below vacuous.
+    stub_dir = proof_dir("stub")
+    for tag, lines, want_rc, want_out in (
+        ("relative", ["read_liberty -lib ../pdk/lib/staged.lib"] * 2, 0, "successfully proven"),
+        ("absolute under spaces", [f"read_liberty -lib {staged}"], 1, "does not pass one filename"),
+        ("absolute", ["read_liberty -lib /staged.lib"], 1, "is not relative"),
+        ("another file", ["read_liberty -lib ../pdk/lib/other.lib"], 1, "is not the staged Liberty"),
+        ("no read_liberty", ["read_verilog equiv_gold.v"], 1, "no read_liberty line"),
+    ):
+        (stub_dir / "equiv.ys").write_text("\n".join(lines + ["flatten", ""]))
+        cp = subprocess.run([str(stubs["pass"]), "-s", "equiv.ys"],
+                            capture_output=True, text=True, cwd=stub_dir)
+        expect(f"yosys stub on {tag}: exit", cp.returncode, want_rc)
+        expect(f"yosys stub on {tag}: says {want_out!r}", want_out in cp.stdout, True)
+
     old_yosys = os.environ.get("YOSYS")
     try:
-        for tag, body, want_ok in (
-            ("pass", "#!/bin/sh\necho 'Equivalence successfully proven!'\nexit 0\n", True),
-            ("fail-rc", "#!/bin/sh\necho 'ERROR: unproven'\nexit 1\n", False),
-            ("fail-silent", "#!/bin/sh\nexit 0\n", False),
-        ):
-            stub = eq_p / f"yosys_{tag}.sh"
-            stub.write_text(body)
-            stub.chmod(0o755)
-            os.environ["YOSYS"] = str(stub)
-            sub = eq_p / tag
-            sub.mkdir()
+        os.environ["YOSYS"] = str(stubs["fail-rc"])
+        expect("equiv no-op when prepared == tied",
+               regen.prove_feedthrough_equivalence(eq_p, staged, "top", "m", "m"), None)
+        for tag, want_ok in (("pass", True), ("fail-rc", False), ("fail-silent", False)):
+            os.environ["YOSYS"] = str(stubs[tag])
             try:
-                got = regen.prove_feedthrough_equivalence(sub, eq_p / "x.lib", "top", "a", "b")
+                got = regen.prove_feedthrough_equivalence(proof_dir(tag), staged, "top", "a", "b")
                 expect(f"equiv stub {tag}", want_ok and got == "proven", True)
             except SystemExit:
                 expect(f"equiv stub {tag} refused", want_ok, False)
+
+        # The shared helper, under the parent with spaces: the prepared text and the proof
+        # result, with the tied and the prepared netlist as the proof's two sides.
+        os.environ["YOSYS"] = str(stubs["pass"])
+        shared = proof_dir("shared")
+        expect("shared helper proves under a parent with spaces",
+               shared_helper(shared, staged, "top", FT_FIXTURE), (FT_PREPARED, "proven"))
+        expect("shared helper proves against the tied netlist",
+               written(shared / "equiv_gold.v"), regen.tie_constants(FT_FIXTURE))
+        expect("shared helper proves the prepared netlist",
+               written(shared / "equiv_gate.v"), FT_PREPARED)
+        expect("shared helper names the Liberty relative to the proof directory",
+               [ln for ln in (written(shared / "equiv.ys") or "").splitlines()
+                if ln.startswith("read_liberty")],
+               ["read_liberty -lib ../pdk/lib/staged.lib"] * 2)
+        for tag in ("fail-rc", "fail-silent"):
+            os.environ["YOSYS"] = str(stubs[tag])
+            expect(f"shared helper is a no-op when nothing is inlined ({tag})",
+                   shared_helper(proof_dir(f"noop-{tag}"), staged, "top", FIXTURE), (tied, None))
+            got = shared_helper(proof_dir(f"shared-{tag}"), staged, "top", FT_FIXTURE)
+            expect(f"shared helper with stub {tag} refuses to route",
+                   isinstance(got, str) and "refusing to route" in got, True)
+
+        # A Liberty whose path from the proof directory itself carries a space cannot be
+        # written on a script line: refused by name, before Yosys runs.
+        spaced = eq_p / "pdk" / "lib dir" / "staged.lib"
+        spaced.parent.mkdir()
+        spaced.write_text(staged.read_text())
+        os.environ["YOSYS"] = str(stubs["pass"])
+        refused = proof_dir("spaced")
+        got = shared_helper(refused, spaced, "top", FT_FIXTURE)
+        expect("Liberty path with a space is refused by name",
+               isinstance(got, str) and "contains whitespace" in got and "lib dir" in got, True)
+        expect("Liberty path with a space is refused before Yosys runs",
+               written(refused / "equiv.ys"), None)
     finally:
         if old_yosys is None:
             os.environ.pop("YOSYS", None)

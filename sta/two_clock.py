@@ -138,12 +138,9 @@ def prepare(out_dir, pnr, liberty, raw, top):
     """Tie and prove the synthesized netlist `raw` into new directory `out_dir`; returns
     (netlist path, staging record)."""
     drc = load(REPO / "verification" / "drc" / "pnr_at_pin.py")
-    tied = pnr.tie_constants(raw)
-    prepared = pnr.inline_feedthroughs(tied)
     proof_dir = out_dir / "proof"
     proof_dir.mkdir(parents=True)
-    proof = pnr.prove_feedthrough_equivalence(
-        proof_dir, os.path.relpath(liberty, proof_dir), top, tied, prepared)
+    prepared, proof = pnr.prepare_proven_netlist(proof_dir, liberty, top, raw)
     netlist = out_dir / "slice_tied.v"
     netlist.write_text(prepared)
     return netlist, {"feedthrough_equivalence": proof, "netlist_hash": drc.sha256(netlist)}

@@ -209,9 +209,16 @@ def inline_feedthroughs(text):
     return "".join(ch for ft_name, ch in rewritten if ft_name not in used)
 
 
+def _tie_and_inline(text):
+    """(tied, prepared) of a synthesized netlist: tie_constants(text), and that with its
+    feedthroughs inlined. Text only, so --check-input needs neither Yosys nor the PDK."""
+    tied = tie_constants(text)
+    return tied, inline_feedthroughs(tied)
+
+
 def prepare_netlist(text):
     """Prepare the synthesized netlist for OpenROAD P&R (scratch copy only)."""
-    return inline_feedthroughs(tie_constants(text))
+    return _tie_and_inline(text)[1]
 
 
 def prove_feedthrough_equivalence(scratch, liberty, top, tied, prepared):
@@ -219,9 +226,18 @@ def prove_feedthrough_equivalence(scratch, liberty, top, tied, prepared):
 
     The routed Verilog is the LVS reference, so a mis-wired expansion would compare clean
     against its own mistake. Both netlists are flattened to the same library blackboxes
-    and proven with equiv_make / equiv_simple; anything but a completed proof exits."""
+    and proven with equiv_make / equiv_simple; anything but a completed proof exits.
+
+    `liberty` is the staged Liberty file, as stage_pdk() returns it. Yosys runs in `scratch`
+    and splits each script line at whitespace, so the script names the file relative to
+    `scratch`: no directory above the two -- a $TMPDIR or an --out with a space in it --
+    reaches the script (issue #491)."""
     if prepared == tied:
         return None
+    liberty = os.path.relpath(os.path.realpath(liberty), os.path.realpath(scratch))
+    if re.search(r"\s", liberty):
+        sys.exit(f"Liberty path {liberty!r} relative to the proof directory contains whitespace, "
+                 "which a Yosys script line cannot carry; refusing to route an unproven netlist")
     (scratch / "equiv_gold.v").write_text(tied)
     (scratch / "equiv_gate.v").write_text(prepared)
     (scratch / "equiv.ys").write_text("\n".join([
@@ -240,6 +256,20 @@ def prove_feedthrough_equivalence(scratch, liberty, top, tied, prepared):
         sys.exit(f"feedthrough equivalence proof FAILED (yosys exit {cp.returncode}); "
                  f"refusing to route an unproven netlist:\n{cp.stdout[-2000:]}{cp.stderr[-2000:]}")
     return "proven"
+
+
+def prepare_proven_netlist(proof_dir, liberty, top, text):
+    """prepare_netlist(text) under its proof: returns (prepared text, proof result).
+
+    The one place the routing flows tie constants, inline feedthroughs and run the Yosys
+    proof: main() below, verification/drc/pnr_at_pin.py, and sta/two_clock.py, which
+    sta/wreg_experiment.py routes through. The proof runs in the existing directory
+    `proof_dir` against the staged Liberty file `liberty`; its result is "proven", or None
+    when inlining changed nothing, and a proof that does not complete exits. Writing the
+    prepared text, building the request and any rewrite the proof cannot cover stay with
+    the caller."""
+    tied, prepared = _tie_and_inline(text)
+    return prepared, prove_feedthrough_equivalence(proof_dir, liberty, top, tied, prepared)
 
 
 def patch_diode(lef):
@@ -453,12 +483,8 @@ def main():
         run = scratch / "run"
         run.mkdir()
         req = json.loads(REQUEST.read_text())
-        raw_netlist = (HERE / req["netlist"]).read_text()
-        tied_netlist = tie_constants(raw_netlist)
-        prepared_netlist = inline_feedthroughs(tied_netlist)
-        prove_feedthrough_equivalence(
-            run, liberty,
-            req["hdl_toplevel"], tied_netlist, prepared_netlist)
+        prepared_netlist, _ = prepare_proven_netlist(
+            run, liberty, req["hdl_toplevel"], (HERE / req["netlist"]).read_text())
         netlist = run / "slice_tied.v"
         netlist.write_text(prepared_netlist)
         req["netlist"] = str(netlist)

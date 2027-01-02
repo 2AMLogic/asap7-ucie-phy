@@ -217,13 +217,8 @@ def run(out, pdk_archive, drop_post_route_extraction, pad_enclosure_um=None, m1_
     committed = json.loads(regen.REQUEST.read_text())
     req = request_without_post_route_extraction(committed) if drop_post_route_extraction else dict(committed)
     req = request_with_route_pin_access(req, route_pin_access)
-    raw_netlist = (regen.HERE / committed["netlist"]).read_text()
-    tied_netlist = regen.tie_constants(raw_netlist)
-    prepared_netlist = regen.inline_feedthroughs(tied_netlist)
-    # Yosys reads the Liberty path in a script from run_dir. Omit the caller's path.
-    proof = regen.prove_feedthrough_equivalence(
-        run_dir, os.path.relpath(liberty, run_dir),
-        req["hdl_toplevel"], tied_netlist, prepared_netlist)
+    prepared_netlist, proof = regen.prepare_proven_netlist(
+        run_dir, liberty, req["hdl_toplevel"], (regen.HERE / committed["netlist"]).read_text())
     # After the proof: it reads the library as blackboxes, so it cannot see that a TIELOx1
     # driving an INVx1 is the constant a TIEHIx1 drives.
     tie_hi_replaced = 0
