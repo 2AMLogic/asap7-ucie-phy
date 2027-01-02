@@ -6,13 +6,15 @@ Checks sta/slice.two_clock.r2.record.json: both entries pass sta/two_clock.py's 
 reproduces the committed route and the committed target-clock record's per-domain census, the
 counts agree with the listed rows, the figures sta/README.md quotes hold, and a treatment entry
 whose place-and-route request or constraint script lacks `rx_clk` is refused. Also checks that
-sta/target_census.py follows a buffered clock net back to its own port."""
+sta/target_census.py follows a buffered clock net back to its own port, and that timing the same
+scratch routes again stages the pinned Liberty afresh (issue #494)."""
 import copy
 import hashlib
 import importlib.util
 import json
 import pathlib
 import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -158,6 +160,38 @@ DRIVER = {pins["Y"]: (name, "Y") for name, (_, pins) in INST.items() if "Y" in p
 expect("census domain through an rx_clk tree", census.domain(INST, DRIVER, "r"), "rx_clk")
 expect("census domain through a clk tree", census.domain(INST, DRIVER, "s"), "clk")
 expect("census domain of a non-register", census.domain(INST, DRIVER, "g"), None)
+
+# A second staging in the same work directory gets the pinned bytes, whatever the first now holds.
+# The archive reader is a stub; sta/regen.py's own staging writes the files.
+regen = load("regen")
+LIBS = {(c, g): f"library ({g}_{c}) {{\n  cell ({g}_{c}) {{\n  }}\n}}\n"
+        for c in regen.CORNERS for g in regen.L.GROUPS}
+regen.L.fetch = lambda scratch, given: given
+regen.read_members = lambda archive: (LIBS, {name: name.encode() for name in regen.LEFS.values()})
+
+
+def contents(root):
+    return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+load_module = two_clock.load
+two_clock.load = lambda path: regen
+try:
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp)
+        first = two_clock.stage_sta(work, "archive")
+        pinned = contents(first)
+        expect("staged files", len(pinned), len(regen.CORNERS) + len(regen.LEFS) + 1)
+        lib = first / "lib"
+        (lib / "asap7sc7p5t_rvt_TT.lib").write_bytes((lib / "asap7sc7p5t_rvt_SS.lib").read_bytes())
+        altered = contents(first)
+        expect("the first staging was altered", altered != pinned, True)
+        second = two_clock.stage_sta(work, "archive")
+        expect("second staging holds the pinned bytes", contents(second) == pinned, True)
+        expect("first staging is left alone", contents(first) == altered, True)
+        expect("both stagings are under the work directory", {first.parent, second.parent}, {work})
+finally:
+    two_clock.load = load_module
 
 for f in fails:
     print("FAIL", f, file=sys.stderr)

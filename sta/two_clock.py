@@ -28,6 +28,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -272,12 +273,14 @@ def summarise(census, netlist, sta):
 
 
 def stage_sta(work, pdk_archive):
-    """The `klt sta` PDK root under `work` (the pinned RVT Liberty, as sta/regen.py stages it)."""
+    """A fresh `klt sta` PDK root under `work` (the pinned RVT Liberty, as sta/regen.py stages it).
+
+    Never an earlier invocation's directory, whose contents are unverified. It stays in `work`
+    because the Tcl `klt sta` generates for each route names its Liberty by path."""
     sta_regen = load(HERE / "regen.py")
     libs, others = sta_regen.read_members(sta_regen.L.fetch(work, pdk_archive))
-    root = work / "sta_pdk"
-    if not root.exists():
-        sta_regen.stage_pdk(root, libs, others)
+    root = pathlib.Path(tempfile.mkdtemp(dir=work, prefix="sta_pdk-"))
+    sta_regen.stage_pdk(root, libs, others)
     return root
 
 
